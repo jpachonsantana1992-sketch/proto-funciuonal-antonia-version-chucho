@@ -38,9 +38,16 @@
     tabs.classList.toggle('is-single', items.size < 2);
     tabs.innerHTML = Object.keys(KINDS).filter(kind => items.has(kind)).map(kind => `<button type="button" role="tab" data-summary="${kind}" aria-selected="${kind === current}"><i class="sum-icon" style="--icon:url('assets/${TAB_ICONS[kind]}.svg')" aria-hidden="true"></i>${KINDS[kind]}</button>`).join('');
   }
-  const limit = () => Math.round(Math.min(600, (window.visualViewport?.height || innerHeight) * .72));
-  // Alto natural del contenido más la barra inferior, sin pasar del límite de pantalla.
-  const natural = () => Math.max(160, Math.min(limit(), scroll.firstElementChild ? Math.ceil(scroll.firstElementChild.getBoundingClientRect().height) + 28 + bar() : 160));
+  const limit = () => Math.round(Math.min(440, (window.visualViewport?.height || innerHeight) * .54));
+  // Alto del resumen más largo, sin pasar del límite de pantalla: así cambiar de pestaña no mueve el panel.
+  function natural() {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;left:0;right:0'; probe.className = 'summary-scroll'; probe.inert = true;
+    panel.append(probe);
+    const tallest = Math.max(0, ...[...items.values()].map(html => { probe.innerHTML = html; return Math.ceil(probe.firstElementChild?.getBoundingClientRect().height || 0); }));
+    probe.remove();
+    return Math.max(160, Math.min(limit(), tallest + parseFloat(getComputedStyle(scroll).paddingTop) + bar() + 2));
+  }
   function grow(to, done) {
     const from = field.getBoundingClientRect().height;
     motion?.cancel(); motion = null;
@@ -70,10 +77,10 @@
   tabs.addEventListener('click', event => {
     const tab = event.target.closest('[data-summary]');
     if (!tab || tab.dataset.summary === current) return;
+    const play = window.AntoniaTabs?.capture(tabs, scroll);
     current = tab.dataset.summary; render(); scroll.scrollTop = 0;
     tabs.querySelector(`[data-summary="${current}"]`)?.focus({preventScroll: true});
-    scroll.firstElementChild?.animate?.([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: reduce.matches ? 0 : 260, easing: 'ease-out'});
-    grow(natural());
+    grow(natural()); play?.(tabs, scroll);
   });
   document.addEventListener('pointerdown', event => { if (opened && !field.contains(event.target)) close(); }, true);
   document.addEventListener('keydown', event => { if (opened && event.key === 'Escape') { event.preventDefault(); close(true); } });

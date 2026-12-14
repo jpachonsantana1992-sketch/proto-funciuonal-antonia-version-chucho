@@ -27,7 +27,7 @@
     ['.portal-feature-title', {y: 70, at: .02, span: .42, drift: 34, pace: 7}],
     ['.portal-feature-meta', {y: 110, at: .05, span: .4, drift: 22, pace: 10}],
     ['.portal-feature-body', {y: 150, at: .04, span: .42, drift: 14, pace: 8}],
-    ['.portal-feature .portal-btn', {y: 190, at: .02, span: .44, drift: 8, pace: 12}],
+    ['.portal-feature-actions', {y: 190, at: .02, span: .44, drift: 8, pace: 12}],
     // Títulos de sección: flotan por delante del marco.
     ['.portal-section-title', {y: 90, at: .02, span: .34, drift: 46, pace: 7}],
     // Marcos: crecen al entrar mientras el fondo se queda atrás.

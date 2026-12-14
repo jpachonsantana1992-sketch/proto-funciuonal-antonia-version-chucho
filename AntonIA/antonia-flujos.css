@@ -920,10 +920,41 @@ body.af-vivo-on .af-pin { display: none !important; }
 .af-trk-panel .af-vermas-lock-body .af-cta { align-self: stretch; width: 100%; height: 40px; margin-top: 4px; }
 .conversation .af-trk[data-view="historial"] .af-trk-panel > .af-tab-panel { padding-bottom: 12px; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .conversation .af-trk-panel .af-track-meta { gap: 2px 6px; font-size: 12px; line-height: 16px; letter-spacing: -.01em; }
-/* En móvil la vista Mapa deja la hoja corta para que se vea la ruta completa; el detalle está en Historial. */
-@container seguimiento (max-width: 619px) {
-  .conversation .af-trk[data-view="mapa"] .af-trk-panel > .af-tab-panel { display: none; }
-}
 @media (max-width: 760px) { .conversation .af-turn .af-trk:not(.af-trk-island) { height: clamp(500px, calc(100dvh - 236px), 640px); } }
 /* Los créditos del mapa quedan arriba en móvil: abajo los taparía la hoja. */
 @container seguimiento (max-width: 619px) { .af-map .maplibregl-ctrl-bottom-right { inset: 10px auto auto 10px; } }
+
+/* Panel de tamaño fijo: las tres pestañas comparten la misma altura y solo cambia (o se desplaza) el contenido. */
+.af-trk-panel { top: 16px; }
+.conversation .af-trk .af-trk-panel > .af-tab-panel { flex: 1 1 0; display: flex; flex-direction: column; }
+.af-trk-panel > .af-tab-panel > * { flex: none; }
+.af-trk-panel .af-trk-stops { flex: 1 0 auto; gap: 0; }
+.af-trk-panel .af-trk-stops li:not(:last-child) { flex: 1 0 auto; padding-bottom: 16px; }
+.af-trk-panel .af-trk-stops li:not(:last-child)::after { bottom: 2px; }
+.conversation .af-trk .af-trk-panel > .af-tab-panel > .af-vermas-lock-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
+@container seguimiento (max-width: 619px) {
+  .af-trk-panel { top: auto; height: 376px; }
+  .af-trk[data-sheet="closed"] .af-trk-panel { height: auto; }
+  .af-trk-panel .af-trk-stops li { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .af-trk-panel .af-trk-stops li:not(:last-child) { padding-bottom: 14px; }
+  .af-trk-panel .af-vermas-lock-icon { display: none; }
+  .af-trk-panel .af-vermas-card { padding: 12px 16px; }
+}
+/* Resplandor de la ruta: sigue el trazo exacto. */
+.af-map-glow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.af-map-glow path { fill: none; stroke: var(--sf-fefefe, #fefefe); stroke-linecap: round; stroke-linejoin: round; }
+.af-map-glow .wide { stroke-width: 9px; opacity: .3; filter: blur(7px); }
+.af-map-glow .near { stroke-width: 6px; opacity: .34; filter: blur(2.5px); }
+.af-map-glow .near { opacity: .2; }
+.af-map-glow .wide { opacity: .22; }
+@container seguimiento (max-width: 619px) { .af-trk-panel { height: 356px; } }
+@media (max-width: 760px) { .conversation .af-turn .af-trk:not(.af-trk-island) { height: clamp(520px, calc(100dvh - 222px), 680px); } }
+.af-map-spark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.af-map-spark.halo { filter: blur(5px); }
+
+/* Chips del chat: solo cambia el tamaño del texto; forma, márgenes, alto y separación son los originales. */
+.af-bubble-chip, .af-pick { font-size: 15px; }
+.af-island-dd-chip, .af-opt .af-cost { font-size: 14px; }
+.af-island-role-chip { font-size: 13px; }
+/* Con el texto más grande, las tres franjas siguen en una fila en escritorio. */
+@media (min-width: 900px) { .conversation .af-bubble-chips { width: max-content; max-width: 760px; } }

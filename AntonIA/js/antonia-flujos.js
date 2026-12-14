@@ -927,8 +927,8 @@
     const fresh = swapCard(card, trackHTML());
     if (map) fresh.querySelector('.af-map-wrap')?.replaceWith(map);
     const panel = fresh.querySelector('.af-trk-panel'), to = panel?.offsetHeight;
+    if (from !== to) map?.querySelector('.af-map')?.dispatchEvent(new Event('antonia:panel'));
     if (from && to && from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches) panel.animate([{height: `${from}px`}, {height: `${to}px`}], {duration: 380, easing: 'cubic-bezier(.32, .72, 0, 1)'});
-    map?.querySelector('.af-map')?.dispatchEvent(new Event('antonia:panel'));
     if (PROCESS_REFS.tracking === card) PROCESS_REFS.tracking = fresh;
     if (PROCESS_REFS.change === card) PROCESS_REFS.change = fresh;
     if (VIVO.card === card) watchCard(fresh);
@@ -1739,8 +1739,12 @@
     }
     const tab = e.target.closest('[data-tab]');
     if (tab && S.tr) {
+      if (S.tr.tab === tab.dataset.tab && !S.tr.sheetClosed) return;
+      const list = tab.closest('.af-tabs'), play = window.AntoniaTabs?.capture(list, list.parentElement.querySelector(':scope > .af-tab-panel:not(.tab-ghost)'));
       S.tr.tab = tab.dataset.tab; S.tr.sheetClosed = false;
-      refreshTrackCard()?.querySelector(`[data-tab="${S.tr.tab}"]`)?.focus({preventScroll: true});
+      const fresh = refreshTrackCard();
+      fresh?.querySelector(`[data-tab="${S.tr.tab}"]`)?.focus({preventScroll: true});
+      if (fresh) play?.(fresh.querySelector('.af-tabs'), fresh.querySelector('.af-tab-panel'));
       return;
     }
     if (e.target.closest('[data-vermas-verify]') && S.tr?.guia && !S.busy) {

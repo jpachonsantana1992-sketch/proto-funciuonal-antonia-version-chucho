@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../sistema-de-dise-o-caos-main/src/styles/tokens.css">
 <title>Genui · Tus envíos en un solo lugar</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="portal-home.css?v=20261214-parallax3">
+<link rel="stylesheet" href="portal-home.css?v=20261214-omar5">
 <style data-source="style.css">
 @font-face {
   font-family: "Prospero";
@@ -761,7 +761,7 @@ body:has(#home.is-chat) { overflow: hidden; }
 @media (max-width: 760px) {
   .mobile-voice-aurora:not([hidden]) {
     --v-dim: #452b8c; --v-base: #7e4fff; --v-mid: #9872ff; --v-soft: #b295ff; --v-lite: #cbb8ff;
-    display: block; position: fixed; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; z-index: 1;
+    display: block; position: fixed; inset: 0; border-radius: 0; overflow: hidden; pointer-events: none; z-index: 1;
   }
   .mobile-voice-aurora.is-ai-speaking {
     --v-dim: #898e98; --v-base: #e4e7ea; --v-mid: #eef0f2; --v-soft: #f5f6f8; --v-lite: #ffffff;
@@ -795,7 +795,7 @@ body:has(#home.is-chat) { overflow: hidden; }
   }
   .mobile-voice-aurora .phone-vignette { display: none; }
   .mobile-voice-aurora .glow-frame {
-    position: fixed; inset: 0; border-radius: 24px; z-index: 30; pointer-events: none;
+    position: fixed; inset: 0; border-radius: 0; z-index: 30; pointer-events: none;
     transition: box-shadow 150ms ease;
   }
   #home { position: relative; z-index: 4; }
@@ -1567,15 +1567,64 @@ dialog p {
 #home .field.is-compact > .expand { display: grid; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 #home .field.is-compact > .expand img { opacity: 1; transform: none; }
 
-/* Menú del botón principal: hablar o adjuntar. */
-.attachment-menu { width: 208px; height: auto; padding: 7px; border-radius: 20px; border-color: transparent; background: var(--sf-1b1b1b, #1b1b1b); box-shadow: 0 16px 40px -8px rgb(0 0 0 / calc(.7 * var(--shade, 1))); }
-.attachment-menu > button { display: flex; align-items: center; gap: 10px; padding: 10px; }
-.attachment-menu > button svg { flex: none; width: 18px; height: 18px; color: var(--tx-adb0b4, #adb0b4); }
-.attachment-menu > button:is(:hover, :focus-visible) { background: var(--sf-2e3033, #2e3033); }
-@media (prefers-reduced-motion: no-preference) {
-  .attachment-menu:popover-open { animation: main-menu-in 220ms cubic-bezier(.2, 1.1, .4, 1); transform-origin: calc(100% - 20px) var(--menu-origin, 100%); }
+/* Botón de la IA: círculo blanco con dos estrellas. Al pasar el cursor salen sus funciones. */
+.field > .expand img { width: 22px; height: 22px; }
+.field > .expand:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
+
+/* Funciones de la IA en abanico: botones circulares sin trazo que salen al pasar el cursor; en táctil, con un toque.
+   El menú mide cero y queda centrado en el botón; js fija --x y --y de cada opción. */
+.attachment-menu, .attachment-menu:popover-open {
+  display: block; width: 0; height: 0; min-width: 0; max-height: none; padding: 0; border: 0; overflow: visible; background: none; box-shadow: none;
 }
-@keyframes main-menu-in { from { opacity: 0; transform: scale(.86); } }
+.attachment-menu:not(:popover-open) { display: none; }
+.attachment-menu > button {
+  --delay: calc(var(--i) * 45ms);
+  position: absolute; left: -26px; top: -26px; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
+  /* Mismo glass del header: luz que entra por la esquina superior izquierda y se desvanece, sin trazo. */
+  --fan-glass:
+    radial-gradient(circle at 18% 4%, rgb(var(--ink, 255 255 255) / .24) 0%, rgb(var(--ink, 255 255 255) / .1) 42%, transparent 82%),
+    rgb(var(--al-1e1f22, 30 31 34) / .42);
+  background: var(--fan-glass); color: var(--tx-fefefe, #fefefe);
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 14px 34px -10px rgb(0 0 0 / calc(.55 * var(--shade, 1)));
+  opacity: 0; transform: scale(.3);
+}
+.attachment-menu > button svg { width: 22px; height: 22px; color: inherit; transition: transform 240ms cubic-bezier(.25, 1.3, .4, 1); }
+.attachment-menu:popover-open > button { opacity: 1; transform: translate(var(--x), var(--y)); }
+.attachment-menu > button:is(:hover, :focus-visible) {
+  --fan-glass: radial-gradient(circle at 18% 4%, rgb(var(--ink, 255 255 255) / .36), rgb(var(--ink, 255 255 255) / .14) 60%), rgb(var(--al-2e3033, 46 48 51) / .6);
+}
+.attachment-menu > button:is(:hover, :focus-visible) svg { transform: scale(1.14); }
+.attachment-menu > button:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
+/* Nombre de cada función, al pasar el cursor o con teclado. */
+.attachment-menu > button::after {
+  content: attr(data-label); position: absolute; bottom: calc(100% + 8px); left: 50%; padding: 6px 12px; border-radius: 16px; white-space: nowrap; pointer-events: none;
+  background: var(--sf-2e3033, #2e3033); color: var(--tx-fefefe, #fefefe); font: 400 13px/18px var(--font); opacity: 0; transform: translate(-50%, 4px); transition: opacity 160ms ease, transform 160ms ease;
+}
+.attachment-menu > button[data-side="right"]::after { bottom: auto; top: 50%; left: calc(100% + 10px); transform: translate(-4px, -50%); }
+.attachment-menu > button[data-side="left"]::after { bottom: auto; top: 50%; left: auto; right: calc(100% + 10px); transform: translate(4px, -50%); }
+.attachment-menu > button:focus-visible::after { opacity: 1; }
+/* Sin espacio a la derecha el nombre taparía el botón: quedan solo los íconos. */
+.attachment-menu > button[data-side="none"]::after { display: none; }
+@media (hover: hover) { .attachment-menu > button:hover::after { opacity: 1; } }
+/* Velo suave, solo en táctil: separa el abanico del texto que queda debajo. */
+.attachment-menu::backdrop {
+  background: var(--sf-0a0a0a, #0a0a0a); opacity: 0;
+  -webkit-mask: radial-gradient(circle at var(--fan-x, -99px) var(--fan-y, -99px), transparent 20px, #000 21px); mask: radial-gradient(circle at var(--fan-x, -99px) var(--fan-y, -99px), transparent 20px, #000 21px);
+}
+body:has(.attachment-menu[data-way="left"]:popover-open) .summary-toggle { opacity: 0; }
+@media (hover: none) { .attachment-menu:popover-open::backdrop { opacity: .5; } }
+@media (prefers-reduced-motion: no-preference) {
+  .attachment-menu { transition: display 420ms allow-discrete, overlay 420ms allow-discrete; }
+  .attachment-menu::backdrop { transition: opacity 320ms ease, display 420ms allow-discrete, overlay 420ms allow-discrete; }
+  /* Al cerrar se recogen en orden inverso. */
+  .attachment-menu > button { transition: transform 260ms cubic-bezier(.5, 0, .75, .4) calc(90ms - var(--delay)), opacity 200ms ease calc(130ms - var(--delay)), background 160ms ease; }
+  .attachment-menu:popover-open > button { transition: transform 520ms cubic-bezier(.22, 1.35, .36, 1) var(--delay), opacity 180ms ease var(--delay), background 160ms ease; }
+  @starting-style {
+    .attachment-menu:popover-open > button { opacity: 0; transform: scale(.3); }
+    .attachment-menu:popover-open::backdrop { opacity: 0; }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #home .field > :is(.send, .expand) { transition: none !important; }
 }
@@ -1586,7 +1635,7 @@ dialog p {
 .summary-toggle {
   position: absolute; z-index: 5 !important; right: 59px; bottom: 12px; width: 40px; height: 40px; padding: 0;
   display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(var(--al-2e3033, 46 48 51) / .7); color: var(--tx-fefefe, #fefefe); cursor: pointer;
-  transition: right 520ms cubic-bezier(.3, .9, .3, 1), bottom 520ms cubic-bezier(.3, .9, .3, 1), background var(--transition);
+  transition: right 520ms cubic-bezier(.3, .9, .3, 1), bottom 520ms cubic-bezier(.3, .9, .3, 1), background var(--transition), opacity 200ms ease;
 }
 .summary-toggle[hidden], #home:not(.is-chat) .summary-toggle, .field.is-dictating > .summary-toggle { display: none; }
 .summary-toggle:hover { background: var(--sf-45484d, #45484d); }
@@ -1652,8 +1701,8 @@ dialog p {
 /* Tabs CAOS: arriba del contenido y a la izquierda del recorte del botón de cierre. */
 .summary-tabs { flex: none; display: flex; align-self: stretch; gap: 4px; height: 48px; margin: 24px 76px 0 24px; padding: 4px; box-sizing: border-box; border-radius: 48px; background: rgb(var(--al-000000, 0 0 0) / .35); }
 .summary-tabs.is-single { display: none; }
-.summary-tabs:not(.is-single) + .summary-scroll { padding-top: 24px; }
-.summary-tabs:not(.is-single) + .summary-scroll .sum-top { padding-right: 0; }
+.summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 24px; }
+.summary-tabs:not(.is-single) ~ .summary-scroll .sum-top { padding-right: 0; }
 .summary-tabs button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: transparent; color: var(--tx-cfd1d5, #cfd1d5); font: 500 14px/18px var(--sum-text); cursor: pointer; transition: background var(--transition), color var(--transition); }
 .summary-tabs button:hover { color: var(--tx-fefefe, #fefefe); }
 .summary-tabs button[aria-selected="true"] { background: var(--color-ds-background-tab-select-on-canva, #45484d); color: var(--tx-fefefe, #fefefe); }
@@ -1719,6 +1768,29 @@ dialog p {
 .sum-sub { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .sum-sub b { font: 600 16px/20px var(--sum-title); }
 
+/* Cambio de pestaña (js/tab-glide.js): la marca se desliza y la vista anterior se desvanece encima. */
+:is(.summary-tabs, .af-tabs) { position: relative; }
+:is(.summary-tabs, .af-tabs) > [role="tab"] { position: relative; z-index: 1; }
+.tab-mark { position: absolute; z-index: 0; pointer-events: none; }
+.is-gliding > [role="tab"] { background: transparent !important; transition: none !important; }
+.tab-ghost { position: absolute !important; margin: 0 !important; box-sizing: border-box; overflow: hidden !important; pointer-events: none; }
+
+/* Resumen compacto: ocupa poco al desplegarse, con márgenes de 28 para que no se sienta apretado. */
+.summary-scroll { padding: 28px 28px 0; }
+.summary-tabs { height: 44px; margin: 20px 80px 0 28px; }
+.summary-tabs button { height: 36px; }
+.summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 20px; }
+.sum { gap: 22px; padding-bottom: 20px; }
+.sum-head { gap: 16px; }
+.sum-avatar:not(.is-sm) { width: 48px; height: 48px; }
+.sum-title strong { font-size: 36px; line-height: 36px; }
+.sum-track { gap: 12px; }
+.sum-rows > div { min-height: 46px; padding: 7px 0; }
+.sum-rows > div:last-child { min-height: 40px; padding-bottom: 0; }
+/* Con el resumen abierto, los controles del mapa no se asoman por el recorte de la X. */
+.af-map-controls { transition: opacity .25s ease; }
+#home:has(.is-summary-open) .af-map-controls { opacity: 0; pointer-events: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   .summary-toggle:not([hidden]) { animation: summary-arrive 560ms cubic-bezier(.25, 1.4, .4, 1) 300ms backwards; }
 }
@@ -1740,6 +1812,14 @@ dialog p {
   .sum-title > div { flex: 0 1 auto; max-width: none; }
   .sum-title strong { font-size: 28px; line-height: 30px; }
   .sum-title strong.is-text { font-size: 18px; line-height: 22px; }
+  .summary-scroll { padding: 22px 20px 0; }
+  .summary-tabs { margin: 16px 62px 0 14px; }
+  .summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 18px; }
+  .sum { gap: 18px; padding-bottom: 16px; }
+  .sum-head { gap: 14px; }
+  .sum-avatar:not(.is-sm) { width: 44px; height: 44px; }
+  .sum-title strong { font-size: 28px; line-height: 30px; }
+  .sum-rows > div { min-height: 46px; padding: 7px 0; }
   /* En pantallas angostas CAOS deja solo el estado actual y el próximo. */
   .sum-track-labels { display: none; }
 }
@@ -1800,7 +1880,7 @@ html, body { overflow-x: clip; }
 .voice-liquid { display: none; }
 @media (max-width: 760px) {
   .field.is-dictating > .input-liquid { display: none; }
-  .mobile-voice-aurora.has-liquid .voice-liquid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; filter: blur(12px); }
+  .mobile-voice-aurora.has-liquid .voice-liquid { display: block; position: absolute; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px); z-index: 2; filter: blur(14px); }
   .mobile-voice-aurora.has-liquid .glow-frame { box-shadow: none !important; }
 }
 /* Los controles de voz entran con el mismo ritmo, no de golpe. */
@@ -1808,6 +1888,40 @@ html, body { overflow-x: clip; }
   .voice-capture:not([hidden]) .voice-action { animation: voice-control-in 420ms cubic-bezier(.22, 1.2, .36, 1) both; }
   .voice-capture:not([hidden]) #voice-delete { animation-delay: 60ms; }
 }
+/* En voz el trazo usa la misma base que en reposo y focus: al entrar y salir solo cambia de color, sin saltos. */
+#home .field.is-dictating:not(:has(textarea:disabled)) {
+  /* Trazo tenue, para que se lea el reflejo que lo recorre. */
+  --stroke-top: color-mix(in srgb, var(--aurora-tone) 62%, var(--sf-2e3033, #2e3033)); --stroke-mid: color-mix(in srgb, var(--aurora-tone) 42%, var(--sf-2e3033, #2e3033)); --stroke-bottom: color-mix(in srgb, var(--aurora-tone) 30%, var(--sf-2e3033, #2e3033));
+  border-color: transparent !important;
+  background:
+    linear-gradient(var(--sf-0a0a0a, #0a0a0a), var(--sf-0a0a0a, #0a0a0a)) padding-box,
+    linear-gradient(180deg, var(--stroke-top), var(--stroke-mid) 55%, var(--stroke-bottom)) border-box,
+    var(--sf-0a0a0a, #0a0a0a);
+}
+@media (max-width: 760px) {
+  /* Por encima del chat: sus fundidos de arriba y abajo tapaban parte del marco. */
+  body:has(#home.is-chat) .mobile-voice-aurora:not([hidden]) { z-index: 40; }
+  .mobile-voice-aurora { transition: opacity 600ms var(--focus-ease, ease); }
+  .mobile-voice-aurora.is-leaving { opacity: 0; }
+  .mobile-voice-aurora:not([hidden], .is-leaving) { animation: voice-light-in 700ms ease both; }
+}
+@keyframes voice-light-in { from { opacity: 0; } }
+.voice-turn { position: absolute; top: 22px; left: 22px; margin: 0; color: var(--tx-fefefe, #fefefe); font: 400 var(--composer-text-size)/var(--composer-text-line-height) var(--font); }
+.field.is-voice-closing > .voice-capture { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .field.is-voice-closing .voice-action { animation: voice-control-out 420ms cubic-bezier(.4, 0, .2, 1) both !important; }
+  .field.is-voice-closing .voice-turn { animation: voice-turn-out 220ms ease both; }
+  .field.is-voice-closing #voice-delete { animation-delay: 50ms !important; }
+  .field.is-voice-closing > :is(label, textarea) { animation: voice-light-in 420ms cubic-bezier(.4, 0, .2, 1) 160ms both; }
+  .field.is-voice-closing > .summary-toggle { animation: voice-light-in 360ms ease 240ms both; }
+  /* El círculo se llena mientras el ícono cambia, en lugar de aparecer de golpe. */
+  .field.is-voice-closing > :is(.send, .expand) { animation: voice-button-back 460ms cubic-bezier(.4, 0, .2, 1) both; }
+  .field.is-voice-closing > :is(.send, .expand) img { animation: voice-icon-back 420ms cubic-bezier(.4, 0, .2, 1) 80ms both; }
+}
+@keyframes voice-turn-out { to { opacity: 0; } }
+@keyframes voice-control-out { to { opacity: 0; transform: translateX(14px) scale(.7); } }
+@keyframes voice-button-back { from { background: transparent; box-shadow: inset 0 0 0 1px var(--tx-fefefe, #fefefe); } to { box-shadow: inset 0 0 0 1px transparent; } }
+@keyframes voice-icon-back { from { opacity: 0; transform: scale(.6) rotate(-45deg); } }
 @keyframes voice-control-in { from { opacity: 0; transform: translateX(14px) scale(.7); } }
 </style>
 </head>
@@ -1860,10 +1974,11 @@ html, body { overflow-x: clip; }
 <label id="message-label" for="message" aria-live="polite">Cuéntame qué necesitas</label>
 <textarea id="message" name="message" rows="1" enterkeyhint="send" required maxlength="2000" aria-describedby="message-error"></textarea>
 <button class="round-button send" type="submit" aria-label="Enviar mensaje"><img src="assets/send.svg" alt="" width="16" height="16"></button>
-<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-ai.svg" alt="" width="16" height="16"></button>
+<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-ai.svg?v=2" alt="" width="22" height="22"></button>
 <!-- Controles CAOS del modo voz: micrófono, adjuntar, sonido de IA y terminar. -->
 <div class="voice-capture" id="voice-capture" role="group" aria-label="Controles de conversación por voz" hidden>
   <button class="round-button voice-action" id="voice-delete" type="button" aria-label="Eliminar grabación" title="Eliminar grabación"><img src="assets/caos-voice-speaker.svg" alt="" width="16" height="16"></button>
+  <p class="voice-turn" id="voice-turn" role="status"></p>
   <div class="voice-signal">
     <canvas id="voice-waveform" height="26" aria-hidden="true"></canvas>
     <p class="voice-transcript" id="voice-transcript" hidden></p>
@@ -1875,9 +1990,9 @@ html, body { overflow-x: clip; }
 </div>
 <!-- Menú del botón principal: se mantiene dentro del viewport al abrirse. -->
 <div class="attachment-menu" id="attachment-menu" popover="auto" role="menu" aria-label="Hablar o adjuntar">
-  <button type="button" role="menuitem" data-voice autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Hablar con AntonIA</button>
-  <button type="button" role="menuitem" data-accept="image/*"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg>Adjuntar imagen</button>
-  <button type="button" role="menuitem" data-accept="application/pdf,.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5L13.5 3Z"/><path d="M13.5 3v5.5H19M9 13h6M9 16.5h4"/></svg>Adjuntar PDF</button>
+  <button type="button" role="menuitem" data-voice aria-label="Hablar con AntonIA" data-label="Hablar" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+  <button type="button" role="menuitem" data-accept="image/*" aria-label="Adjuntar imagen" data-label="Imagen" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg></button>
+  <button type="button" role="menuitem" data-accept="application/pdf,.pdf" aria-label="Adjuntar PDF" data-label="PDF" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.2-8.6 8.6a5.4 5.4 0 0 1-7.7-7.7l8.6-8.6a3.6 3.6 0 0 1 5.1 5.1l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
 </div>
 <p class="error" id="message-error" role="alert" hidden><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJjbG9zZS1jaXJjbGUiPgo8cGF0aCBpZD0iX3ZlY3RvciIgZD0iTTcgMS4xNjY2N0MxMC4yMTQyIDEuMTY2NjcgMTIuODMzMyAzLjc4NTgzIDEyLjgzMzMgN0MxMi44MzMzIDEwLjIxNDIgMTAuMjE0MiAxMi44MzMzIDcgMTIuODMzM0MzLjc4NTgzIDEyLjgzMzMgMS4xNjY2NyAxMC4yMTQyIDEuMTY2NjcgN0MxLjE2NjY3IDMuNzg1ODMgMy43ODU4MyAxLjE2NjY3IDcgMS4xNjY2N1pNOC45NjAyMSA1LjAzOThDOC43OTEwNSA0Ljg3MDY0IDguNTEwNzIgNC44NzA2NyA4LjM0MTU1IDUuMDM5OEw3IDYuMzgxOTJMNS42NTg0NSA1LjAzOThDNS40ODkyOCA0Ljg3MDY3IDUuMjA4OTUgNC44NzA2NCA1LjAzOTggNS4wMzk4QzQuODcwNjQgNS4yMDg5NSA0Ljg3MDY3IDUuNDg5MjggNS4wMzk4IDUuNjU4NDVMNi4zODE5MiA3TDUuMDM5OCA4LjM0MTU1QzQuODcwNjcgOC41MTA3MiA0Ljg3MDY0IDguNzkxMDUgNS4wMzk4IDguOTYwMjFDNS4xMjcyOCA5LjA0NzY5IDUuMjM4MyA5LjA4ODM3IDUuMzQ5MTIgOS4wODgzOEM1LjQ1OTk0IDkuMDg4MzggNS41NzA5NSA5LjA0NzY3IDUuNjU4NDUgOC45NjAyMUw3IDcuNjE4MDhMOC4zNDE1NSA4Ljk2MDIxQzguNDI5MDUgOS4wNDc2NyA4LjU0MDA3IDkuMDg4MzggOC42NTA4OCA5LjA4ODM4QzguNzYxNyA5LjA4ODM3IDguODcyNzIgOS4wNDc2OSA4Ljk2MDIxIDguOTYwMjFDOS4xMjkzNiA4Ljc5MTA1IDkuMTI5MzMgOC41MTA3MiA4Ljk2MDIxIDguMzQxNTVMNy42MTgwOCA3TDguOTYwMjEgNS42NTg0NUM5LjEyOTMzIDUuNDg5MjggOS4xMjkzNiA1LjIwODk1IDguOTYwMjEgNS4wMzk4WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNGNTYyNjIiLz4KPC9nPgo8L3N2Zz4K" alt="" width="14" height="14"><span>Escribe un mensaje para continuar.</span></p>
 <div class="attachments" id="attachments" data-remove-label="Quitar " data-remove-symbol="×" hidden></div>
@@ -1899,15 +2014,19 @@ html, body { overflow-x: clip; }
       <source media="(max-width: 760px)" srcset="assets/portal/omar/omar-mobile.jpg" width="656" height="1288">
       <img class="portal-feature-media" src="assets/portal/omar/omar-desktop.jpg" width="2560" height="1440" alt="" decoding="async">
     </picture>
+    <video class="portal-feature-media portal-feature-video" data-omar-video data-src="assets/portal/omar/omar-trailer.mp4" data-src-mobile="assets/portal/omar/omar-trailer-mobile.mp4" muted playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
     <div class="portal-feature-scrim" aria-hidden="true"></div>
     <div class="portal-feature-copy">
-      <h2 class="portal-feature-title" id="portal-omar-title"><img src="assets/portal/omar/omar-logo.svg" width="795" height="155" alt="Inter Rapidísimo presenta: Omar"></h2>
+      <h2 class="portal-feature-title" id="portal-omar-title"><span class="portal-feature-kicker">Inter Rapidísimo presenta:</span> <img src="assets/portal/omar/omar-logo.svg?v=2" width="795" height="92" alt="Omar"></h2>
       <ul class="portal-feature-meta" aria-label="Ficha técnica">
-        <li>2026</li><li class="is-rating">TP</li><li>Cortometraje</li><li>15 min</li>
-        <li class="portal-seal is-4k" aria-label="4K Ultra HD"><b>4K</b><small>Ultra HD</small></li><li class="portal-seal"><b>HDR</b></li><li class="portal-seal"><b>5.1</b></li>
+        <li>2026</li><li class="is-rating">TP</li><li>Cortometraje</li><li>17,1 min</li>
+        <li class="portal-seal is-4k" aria-label="4K Ultra HD"><b>4K</b><small>Ultra HD</small></li><li class="portal-seal"><b>ESTÉREO</b></li>
       </ul>
       <p class="portal-feature-body">En Navidad y siempre será mejor entregar que recibir. Felices fiestas.</p>
-      <a href="#omar" class="portal-btn portal-btn-play" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 12V8.440c0-4.420 3.130-6.230 6.960-4.020l3.090 1.780 3.090 1.780c3.830 2.210 3.830 5.830 0 8.040l-3.090 1.780-3.090 1.780C7.130 21.790 4 19.980 4 15.560V12Z"/></svg>Reproducir</a>
+      <div class="portal-feature-actions">
+        <button type="button" class="portal-volume" data-omar-volume aria-pressed="false" aria-label="Activar el sonido del tráiler" title="Activar el sonido"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4c0 2 1 3 3 3h1.430c.370 0 .740.110 1.060.300l2.920 1.830c2.520 1.580 4.590.430 4.590-2.540V7.410c0-2.980-2.070-4.120-4.590-2.540L7.490 6.700c-.320.190-.690.300-1.060.300H5c-2 0-3 1-3 3Z"/><g class="is-on"><path d="M18 8a6.660 6.660 0 0 1 0 8"/><path d="M19.830 5.500a10.830 10.830 0 0 1 0 13"/></g><path class="is-off" d="m22 9.960-4.080 4.080M22 14.040l-4.080-4.080"/></svg></button>
+        <a href="#omar" class="portal-btn portal-btn-play" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 12V8.440c0-4.420 3.130-6.230 6.960-4.020l3.090 1.780 3.090 1.780c3.830 2.210 3.830 5.830 0 8.040l-3.090 1.780-3.090 1.780C7.130 21.790 4 19.980 4 15.560V12Z"/></svg>Reproducir</a>
+      </div>
     </div>
   </section>
 
@@ -2507,22 +2626,23 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   function closeAttachmentMenu() {
     if (attachmentMenu.matches(':popover-open')) attachmentMenu.hidePopover();
   }
-  // Abre hacia abajo en el inicio y hacia arriba si el compositor está junto al borde inferior.
+  // Abanico: siempre el mismo cuarto de círculo, con las opciones a igual distancia y ángulo. Hablar, la principal, queda siempre arriba.
+  // Con el input al centro abre hacia abajo; con el input abajo, hacia arriba, en espejo. Sin espacio a la derecha, se refleja a la izquierda.
+  const FAN = {radius: 84, half: 26, margin: 8};
   function positionAttachmentMenu(opening = false) {
     if (opening !== true && !attachmentMenu.matches(':popover-open')) return;
-    const anchor = attachmentToggle.getBoundingClientRect();
-    const menuStyle = getComputedStyle(attachmentMenu);
-    const menuWidth = attachmentMenu.offsetWidth || parseFloat(menuStyle.width);
-    const menuHeight = attachmentMenu.offsetHeight || 124;
-    const viewport = window.visualViewport;
-    const left = viewport?.offsetLeft || 0, top = viewport?.offsetTop || 0;
-    const right = left + (viewport?.width || innerWidth);
-    const bottom = top + (viewport?.height || innerHeight);
-    const below = anchor.bottom + 20;
-    const y = below + menuHeight <= bottom - 8 ? below : anchor.top - menuHeight - 20;
-    attachmentMenu.style.setProperty('--menu-origin', y === below ? '0%' : '100%');
-    attachmentMenu.style.left = `${Math.max(left + 8, Math.min(anchor.right - menuWidth, right - menuWidth - 8))}px`;
-    attachmentMenu.style.top = `${Math.max(top + 8, Math.min(y, bottom - menuHeight - 8))}px`;
+    const anchor = attachmentToggle.getBoundingClientRect(), viewport = window.visualViewport;
+    const x = anchor.left + anchor.width / 2, y = anchor.top + anchor.height / 2, reach = FAN.radius + FAN.half + FAN.margin;
+    const right = (viewport?.offsetLeft || 0) + (viewport?.width || innerWidth), bottom = (viewport?.offsetTop || 0) + (viewport?.height || innerHeight);
+    const toRight = x + reach <= right, down = y + reach <= bottom, sx = toRight ? 1 : -1, sy = down ? 1 : -1;
+    const points = (down ? [0, 45, 90] : [90, 45, 0]).map(deg => [Math.cos(deg * Math.PI / 180) * FAN.radius * sx, Math.sin(deg * Math.PI / 180) * FAN.radius * sy]);
+    attachmentMenu.dataset.way = toRight ? 'right' : 'left';
+    // El nombre de cada función sale hacia afuera del arco, si cabe.
+    const room = x + reach + 70 <= right;
+    attachmentItems.forEach((item, i) => { item.dataset.side = !toRight ? 'none' : i === (down ? 2 : 0) ? 'left' : room ? 'right' : 'none'; });
+    attachmentItems.forEach((item, i) => { item.style.setProperty('--x', `${points[i][0].toFixed(1)}px`); item.style.setProperty('--y', `${points[i][1].toFixed(1)}px`); });
+    attachmentMenu.style.left = `${x}px`; attachmentMenu.style.top = `${y}px`;
+    attachmentMenu.style.setProperty('--fan-x', `${x}px`); attachmentMenu.style.setProperty('--fan-y', `${y}px`);
   }
   function openAttachmentMenu(index = 0) {
     if (input.disabled) return;
@@ -2547,8 +2667,8 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   attachmentMenu.addEventListener('keydown', event => {
     const current = attachmentItems.indexOf(document.activeElement);
     let next;
-    if (event.key === 'ArrowDown') next = (current + 1) % attachmentItems.length;
-    if (event.key === 'ArrowUp') next = (current - 1 + attachmentItems.length) % attachmentItems.length;
+    if (['ArrowDown', 'ArrowRight'].includes(event.key)) next = (current + 1) % attachmentItems.length;
+    if (['ArrowUp', 'ArrowLeft'].includes(event.key)) next = (current - 1 + attachmentItems.length) % attachmentItems.length;
     if (event.key === 'Home') next = 0;
     if (event.key === 'End') next = attachmentItems.length - 1;
     if (next !== undefined) { event.preventDefault(); attachmentItems[next].focus(); }
@@ -2561,10 +2681,32 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   });
   // El botón principal abre el menú; la voz solo arranca desde «Hablar con AntonIA».
   let startVoice = false;
+  let pointer = '', hoverTimer = 0;
+  attachmentToggle.addEventListener('pointerdown', event => { pointer = event.pointerType; });
   attachmentToggle.addEventListener('click', event => {
-    if (startVoice) event.preventDefault();
-    else event.stopImmediatePropagation();
+    if (startVoice) { event.preventDefault(); return; }
+    event.stopImmediatePropagation();
+    if (event.detail === 0) { // Teclado: abre y deja el foco en la primera función.
+      if (!attachmentMenu.matches(':popover-open')) { event.preventDefault(); openAttachmentMenu(); }
+    } else if (pointer === 'mouse') { event.preventDefault(); showFan(); } // Con cursor el clic no cierra lo que abrió el hover.
   });
+  // Con cursor, el abanico se abre al pasar sobre el botón y se cierra al salir de su zona.
+  const showFan = () => { if (!input.disabled && !attachmentToggle.disabled && !attachmentMenu.matches(':popover-open')) attachmentMenu.showPopover(); };
+  const hoverLater = (action, delay) => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => { hoverTimer = 0; action(); }, delay); };
+  function inFanZone(event) {
+    const anchor = attachmentToggle.getBoundingClientRect(), dx = event.clientX - anchor.left - anchor.width / 2, dy = event.clientY - anchor.top - anchor.height / 2;
+    const distance = Math.hypot(dx, dy), [ax, ay] = ['--x', '--y'].map(name => parseFloat(attachmentItems[1].style.getPropertyValue(name)) / FAN.radius);
+    return distance < 32 || attachmentMenu.contains(event.target) || (distance < FAN.radius + 40 && dx * ax + dy * ay > distance * .45);
+  }
+  attachmentToggle.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hoverLater(showFan, 70); });
+  attachmentToggle.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && !attachmentMenu.matches(':popover-open')) clearTimeout(hoverTimer); });
+  let leaving = false;
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || !attachmentMenu.matches(':popover-open')) { leaving = false; return; }
+    if (inFanZone(event)) { if (leaving) { clearTimeout(hoverTimer); leaving = false; } }
+    else if (!leaving) { leaving = true; hoverLater(() => { leaving = false; closeAttachmentMenu(); }, 240); }
+  }, {passive: true});
+  document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hoverLater(closeAttachmentMenu, 240); });
   attachmentItems.forEach(item => item.addEventListener('click', () => {
     if ('voice' in item.dataset) {
       closeAttachmentMenu();
@@ -2802,7 +2944,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   const FINAL_RESULT_WAIT_MS = 4000;
   const network = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const originalTabIndex = input.getAttribute('tabindex');
-  let session = null, writing = false, sendingVoiceTurn = false, noticeTimer = 0, outputMuted = false, aiSpeaking = false, networkWarning = false;
+  let session = null, writing = false, sendingVoiceTurn = false, noticeTimer = 0, outputMuted = false, aiSpeaking = false, networkWarning = false, closeTimer = 0;
 
   const mobileAurora = document.querySelector('#mobile-voice-aurora');
   const mobileAuroraBlob = document.querySelector('#mobile-aurora-blob');
@@ -2830,11 +2972,11 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   function tickMobileAurora() {
     if (!session || !isMobileAuroraViewport()) {
       mobileAuroraRaf = 0;
-      if (mobileAurora) mobileAurora.hidden = true;
+      if (mobileAurora && !field.classList.contains('is-voice-closing')) mobileAurora.hidden = true;
       return;
     }
     if (mobileAurora) mobileAurora.hidden = false;
-    mobileSpeechEnergy *= 0.92;
+    mobileSpeechEnergy *= 0.965; // Baja despacio: entre palabra y palabra la luz no se apaga.
     let target = 0.18 + 0.07 * Math.sin(performance.now() * 0.0024);
     if (aiSpeaking) {
       target = 0.65 + 0.18 * Math.sin(performance.now() * 0.006);
@@ -2844,16 +2986,17 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     mobileAuroraLevel += (target - mobileAuroraLevel) * 0.16;
     applyMobileAurora(mobileAuroraLevel, aiSpeaking);
     if (!canMeter) {
-      // En móvil no hay medidor: el reconocimiento marca cuándo hay voz y las ondas la acompañan.
-      const t = performance.now() / 1000, level = session.phase === 'recording' ? mobileAuroraLevel : 0;
-      Object.assign(voiceSignal, {level, low: level * (.5 + .3 * Math.sin(t * 3.3)), mid: level * (.45 + .35 * Math.sin(t * 4.9 + 1)), high: level * (.3 + .25 * Math.sin(t * 7.1 + 2))});
+      // En móvil no hay medidor: el reconocimiento marca cuándo hay voz. En silencio queda la luz base; al hablar crece y late suave.
+      const t = performance.now() / 1000, voice = session.phase === 'recording' ? mobileSpeechEnergy : 0;
+      voiceSignal.level += (Math.max(0, voice * (.72 + .28 * Math.sin(t * 5.2)) - .04) - voiceSignal.level) * .18;
     }
     mobileAuroraRaf = requestAnimationFrame(tickMobileAurora);
   }
   function syncMobileAurora() {
     if (!mobileAurora) return;
     const active = Boolean(session && isMobileAuroraViewport());
-    mobileAurora.hidden = !active;
+    mobileAurora.classList.toggle('is-leaving', !active && field.classList.contains('is-voice-closing'));
+    if (active || !field.classList.contains('is-voice-closing')) mobileAurora.hidden = !active;
     if (active && !mobileAuroraRaf) mobileAuroraRaf = requestAnimationFrame(tickMobileAurora);
     if (!active && mobileAuroraRaf) { cancelAnimationFrame(mobileAuroraRaf); mobileAuroraRaf = 0; }
   }
@@ -2874,7 +3017,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     field.style.setProperty('--voice-aura-spread', `${3 + level * 10}px`);
     field.style.setProperty('--voice-aura-ripple', (1 + level * .24).toFixed(3));
   }
-  function setAiSpeaking(active) { aiSpeaking = !!active; syncAuraState(); }
+  function setAiSpeaking(active) { aiSpeaking = !!active; syncAuraState(); syncTurn(); }
+  // Dice de quién es el turno, en el lugar del texto del campo.
+  const turn = document.querySelector('#voice-turn');
+  function syncTurn() {
+    if (!session) return; // Al cerrar conserva el último texto mientras se desvanece.
+    const text = aiSpeaking ? 'AntonIA está hablando' : {recording: 'Te escucho', paused: 'Micrófono en pausa', preparing: 'Conectando', finishing: 'Un momento', waiting: 'Un momento'}[session.phase] || '';
+    if (turn.textContent === text) return;
+    turn.textContent = text; turn.getAnimations().forEach(animation => animation.cancel());
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) turn.animate([{opacity: 0, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.22, .8, .24, 1)'});
+  }
   window.GenuiVoice = Object.assign(window.GenuiVoice || {}, {setAiSpeaking});
   document.addEventListener('genui:ai-response-start', () => setAiSpeaking(true));
   document.addEventListener('genui:ai-response-end', () => {
@@ -2886,6 +3038,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     const audio = event.detail instanceof HTMLMediaElement ? event.detail : event.detail?.audio;
     if (audio instanceof HTMLMediaElement) audio.muted = outputMuted;
   });
+  window.matchMedia('(max-width: 760px)').addEventListener?.('change', syncMobileAurora);
   window.addEventListener('online', syncAuraState);
   window.addEventListener('offline', syncAuraState);
   network?.addEventListener?.('change', syncAuraState);
@@ -2934,10 +3087,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   }
   function syncControls() {
     const current = session, active = !!current;
-    panel.hidden = !active; field.classList.toggle('is-dictating', active);
+    // Al cerrar, los controles y el resplandor se van con un fundido y el campo vuelve a su forma normal.
+    const closing = !active && field.classList.contains('is-dictating');
+    if (active || closing) { clearTimeout(closeTimer); panel.hidden = false; field.classList.toggle('is-voice-closing', closing); }
+    if (closing) closeTimer = setTimeout(() => { panel.hidden = true; if (mobileAurora) mobileAurora.hidden = true; field.classList.remove('is-voice-closing'); }, 620);
+    else if (!active && !field.classList.contains('is-voice-closing')) panel.hidden = true;
+    panel.inert = !active;
+    field.classList.toggle('is-dictating', active);
     field.classList.toggle('is-listening', current?.phase === 'recording');
     microphone.setAttribute('aria-pressed', String(current?.phase === 'recording'));
-    syncMobileAurora();
+    syncMobileAurora(); syncTurn();
     if (active) {
       input.tabIndex = -1; panel.dataset.state = current.phase;
       const paused = current.phase === 'paused';
@@ -3303,17 +3462,19 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-mapa4">
-    <link rel="stylesheet" href="theme-light.css?v=20261214-6">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-chips4">
+    <link rel="stylesheet" href="theme-light.css?v=20261214-8">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
-<script src="js/antonia-map.js?v=20261214-mapa4"></script>
+<script src="js/antonia-map.js?v=20261214-mapa10"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
-<script src="js/antonia-flujos.js?v=20261214-mapa1"></script>
-<script src="js/input-liquid.js?v=20261214-6"></script>
+<script src="js/tab-glide.js?v=20261214-1"></script>
+<script src="js/antonia-flujos.js?v=20261214-tabs1"></script>
+<script src="js/input-liquid.js?v=20261214-14"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261214-6"></script>
+<script src="js/input-summary.js?v=20261214-9"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
-<script src="js/home-parallax.js?v=20261214-2"></script>
+<script src="js/omar-trailer.js?v=20261214-1"></script>
+<script src="js/home-parallax.js?v=20261214-3"></script>
 <script src="js/theme.js?v=20261214-1"></script>
 </body>
 </html>

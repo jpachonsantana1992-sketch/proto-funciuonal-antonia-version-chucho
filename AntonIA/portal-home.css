@@ -69,13 +69,15 @@ body:has(#home.is-chat) .portal-home {
 .portal-feature-copy { display: flex; flex-direction: column; align-items: flex-start; width: min(100%, clamp(380px, 33vw, 620px)); }
 .portal-feature-title { width: 100%; line-height: 0; }
 .portal-feature-title img { display: block; width: min(100%, 560px); height: auto; }
+.portal-feature-kicker { display: block; margin-bottom: 20px; color: var(--p-white); font: 600 clamp(16px, 1.35vw, 22px)/1.25 var(--p-font-display); }
 .portal-feature-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 32px 0 0; padding: 0; list-style: none; color: #dbdde0; font: 500 15px/20px var(--font); }
 .portal-feature-meta .is-rating { padding: 2px 8px; border-radius: 4px; background: rgb(254 254 254 / .18); color: var(--p-white); font-size: 13px; }
 .portal-seal { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 7px; border: 1px solid rgb(254 254 254 / .55); border-radius: 5px; color: var(--p-white); line-height: 1; }
 .portal-seal b { font-size: 13px; font-weight: 700; letter-spacing: .02em; }
 .portal-seal small { padding-left: 6px; border-left: 1px solid rgb(254 254 254 / .4); font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .portal-feature-body { margin-top: 24px !important; color: #dbdde0; font-size: clamp(16px, 1.15vw, 20px); line-height: 1.45; text-wrap: pretty; }
-.portal-feature .portal-btn { margin-top: 32px; min-height: 48px; }
+.portal-feature-actions { display: flex; align-items: center; gap: 12px; margin-top: 32px; }
+.portal-feature .portal-btn { min-height: 48px; }
 
 .portal-space-lg {
   height: 96px;
@@ -532,13 +534,14 @@ body:has(#home.is-chat) .portal-home {
   .portal-feature-scrim { background: linear-gradient(180deg, #0a0a0a 0%, transparent 14%), linear-gradient(0deg, #000 0%, rgb(0 4 12 / .6) 30%, transparent 56%); }
   .portal-feature-copy { width: 100%; }
   .portal-feature-title img { width: min(100%, 300px); }
+  .portal-feature-kicker { margin-bottom: 14px; font-size: 16px; }
   .portal-feature-meta { margin-top: 20px; gap: 6px 7px; font-size: 12px; line-height: 18px; }
   .portal-feature-meta .is-rating, .portal-seal b { font-size: 11px; }
   .portal-feature-meta .is-rating { padding: 2px 6px; }
   .portal-seal { height: 22px; padding: 0 5px; }
   .portal-seal small { display: none; }
   .portal-feature-body { margin-top: 16px !important; font-size: 15px; }
-  .portal-feature .portal-btn { margin-top: 24px; }
+  .portal-feature-actions { margin-top: 24px; }
   .portal-section { padding: 0 16px; gap: 24px; }
   .portal-frame,
   .portal-frame--tall { min-height: 540px; border-radius: 28px; }
@@ -571,3 +574,26 @@ body:has(#home.is-chat) .portal-home {
 /* El margen de este título lo anulaba ".portal-home h2" y quedaba pegado al video. */
 .portal-home .portal-stories-heading { margin: 80px 0 40px; }
 @media (max-width: 760px) { .portal-home .portal-stories-heading { margin: 48px 0 24px; } }
+
+/* Omar: la ficha técnica va en una sola línea en tablet y escritorio. */
+@media (min-width: 761px) { .portal-feature-meta { width: max-content; flex-wrap: nowrap; white-space: nowrap; } }
+
+/* Omar: la imagen se disuelve hacia el tráiler y vuelve al terminar · js/omar-trailer.js */
+.portal-feature-video { object-position: 50% 50%; opacity: 0; pointer-events: none; transition: opacity 1.6s cubic-bezier(.45, 0, .35, 1); }
+.portal-feature.is-trailer .portal-feature-video { opacity: 1; }
+.portal-volume {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: .5px solid rgb(254 254 254 / .24); border-radius: 50%;
+  background: rgb(16 16 18 / .5); color: #fefefe; cursor: pointer; transition: background .2s;
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+}
+.portal-volume:hover { background: rgb(46 48 51 / .7); }
+.portal-volume:focus-visible { outline: 2px solid #fefefe; outline-offset: 3px; }
+.portal-volume .is-on, .portal-volume[aria-pressed="true"] .is-off { display: none; }
+.portal-volume[aria-pressed="true"] .is-on { display: inline; }
+/* En móvil el video horizontal usa un cuadro más bajo que la foto, para no recortarlo tanto. */
+@media (max-width: 760px) { .portal-feature-video { aspect-ratio: 4 / 5; -webkit-mask-image: linear-gradient(#000 62%, transparent 100%); mask-image: linear-gradient(#000 62%, transparent 100%); } }
+/* La foto es más alta que el video: se retira cuando el video ya la cubre y reaparece debajo antes de que este se vaya. */
+@media (max-width: 760px) {
+  .portal-feature picture .portal-feature-media { transition: opacity .5s ease; }
+  .portal-feature.is-trailer picture .portal-feature-media { opacity: 0; transition: opacity 1s ease .7s; }
+}

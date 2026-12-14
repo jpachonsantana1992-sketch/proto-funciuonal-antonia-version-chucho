@@ -76,15 +76,18 @@
   function goals() {
     const list = field.classList;
     if (input.disabled || list.contains('invalid')) return {base: 0, wave: 0, glow: 0, pace: .4, trail: 0, level: 0};
-    if (list.contains('is-ai-speaking')) {
-      const pulse = .42 + .16 * Math.sin(clock * 3.1) + .1 * Math.sin(clock * 5.3);
-      return {base: pulse * 4, wave: 5 + pulse * 6, glow: .42, pace: .95, trail: 3, level: pulse};
+    // Voz: el mismo borde sutil del reposo, sin resplandor alrededor. Con la voz el borde sube apenas de intensidad,
+    // y cuando habla AntonIA late con otro tono y ritmo.
+    if (list.contains('is-dictating')) {
+      // En móvil la luz va en el marco de la pantalla, que sí necesita más recorrido.
+      const framed = mobile.matches && frame && !mobileVoice.hidden, light = Math.max(0, body.level.value);
+      const voice = framed ? {base: 0, wave: 0, glow: .2 + light * .58, pace: .8 + light * .7, trail: 9}
+        : {base: -6 + light * 4, wave: 2.5 + light * 1.5, glow: .3 + light * .2, pace: .6 + light * .5, trail: 12};
+      if (list.contains('is-ai-speaking')) return {...voice, level: .5 + .34 * Math.sin(clock * 2.9)};
+      // La voz normal ocupa la parte baja del medidor: la curva la sube para que se note sin tener que gritar.
+      if (list.contains('is-listening')) return {...voice, level: .06 + .94 * Math.pow(Math.min(1, Math.max(0, signal.level)), .55)};
+      return {...voice, level: 0};
     }
-    if (list.contains('is-listening')) {
-      const breath = .1 + .05 * Math.sin(clock * 1.6), level = Math.max(breath, signal.level);
-      return {base: -1 + level * 5, wave: 5 + level * 10, glow: .36 + level * .18, pace: .7 + level * .9, trail: 3, level};
-    }
-    if (list.contains('is-dictating')) return {base: -4, wave: 4, glow: .3, pace: .45, trail: 6, level: 0};
     if (field.contains(document.activeElement)) return {base: -6, wave: 2.5, glow: .4, pace: .6, trail: 13, level: 0};
     // En reposo y focus solo se ve una luz tenue que recorre el contorno, sin halo alrededor.
     return {base: -7, wave: 2.5, glow: .28, pace: .45, trail: 12, level: 0};
@@ -103,11 +106,11 @@
     height *= point.ny > 0 ? .85 : 1; // Algo más de presencia arriba.
     return height;
   }
-  function trace(ctx, surface, shift, grow, inward) {
+  function trace(ctx, surface, shift, grow) {
     const {points} = surface, limit = surface.pad ? surface.pad - 26 : 90, coords = [];
     for (const point of points) {
-      const height = Math.max(-24, Math.min(limit, swell(point, shift) * grow)), way = inward ? -1 : 1;
-      coords.push(point.x + point.nx * height * way, point.y + point.ny * height * way);
+      const height = Math.max(-24, Math.min(limit, swell(point, shift) * grow));
+      coords.push(point.x + point.nx * height, point.y + point.ny * height);
     }
     const n = coords.length;
     ctx.moveTo((coords[n - 2] + coords[0]) / 2, (coords[n - 1] + coords[1]) / 2);
@@ -122,14 +125,15 @@
     if (!ctx || !width) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(SCALE, 0, 0, SCALE, pad * SCALE, pad * SCALE);
-    const glow = Math.max(0, Math.min(1, body.glow.value)), grow = inward ? 1.5 : 1;
+    const glow = Math.max(0, Math.min(1, body.glow.value));
     // Tres capas desfasadas dan volumen: fondo oscuro, cuerpo y brillo.
     for (const [shift, size, fill] of [
       [1.9, 1.35, tone(.35, 0, glow * .55)], [0, 1, tone(0, 0, glow * .8)], [-1.1, .62, tone(.45, 255, glow * .6)]
     ]) {
       ctx.beginPath();
-      if (inward) ctx.rect(-40, -40, width + 80, height + 80);
-      trace(ctx, surface, shift, size * grow, inward);
+      if (inward) { // Voz en móvil: marco recto, pegado a los bordes de la pantalla.
+        const edge = (4 + 20 * Math.max(0, body.level.value)) * size; ctx.rect(-40, -40, width + 80, height + 80); ctx.rect(edge, edge, width - edge * 2, height - edge * 2);
+      } else trace(ctx, surface, shift, size);
       ctx.fillStyle = fill; ctx.fill(inward ? 'evenodd' : 'nonzero');
     }
     // Luces que derivan dentro del líquido, sin salirse de él.
@@ -150,14 +154,21 @@
     const {ctx, canvas, width, height, points} = sheen, dpr = canvas.width / (width || 1), n = points.length;
     if (!ctx || !width) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineWidth = 1; const strength = Math.min(.75, body.glow.value * 1.7);
+    const voice = field.classList.contains('is-dictating'), light = document.documentElement.dataset.theme === 'light';
+    ctx.lineWidth = voice ? 1.25 : 1; const strength = Math.min(voice ? .9 : .75, body.glow.value * (voice ? 2.4 : 1.7)) * Math.max(0, Math.min(1, body.trail.value / 9));
+    // Todo el borde gana intensidad con la voz.
+    const lift = voice ? Math.max(0, Math.min(1, body.level.value)) : 0;
+    if (lift > .02) {
+      ctx.beginPath(); points.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x - p.nx * .5, p.y - p.ny * .5)); ctx.closePath();
+      ctx.strokeStyle = tone(light ? 0 : .3, 255, lift * .85); ctx.stroke();
+    }
     if (strength <= .01) return;
     for (let i = 0; i < n; i++) {
       const a = points[i], b = points[(i + 1) % n], gap = ((a.s - tour + 1.5) % 1) - .5, spread = gap > 0 ? .035 : .09;
       const alpha = strength * Math.exp(-(gap * gap) / (2 * spread * spread));
       if (alpha < .01) continue;
       ctx.beginPath(); ctx.moveTo(a.x - a.nx * .5, a.y - a.ny * .5); ctx.lineTo(b.x - b.nx * .5, b.y - b.ny * .5);
-      ctx.strokeStyle = tone(.62, 255, alpha); ctx.stroke();
+      ctx.strokeStyle = !voice ? tone(.62, 255, alpha) : light ? tone(.3, 0, alpha) : tone(.85, 255, alpha); ctx.stroke();
     }
   }
 
@@ -165,18 +176,20 @@
     raf = 0;
     if (reduce.matches || document.hidden || !visible) { last = 0; return; }
     const dt = last ? Math.min(.033, (now - last) / 1000) : 1 / 60; last = now; clock += dt;
-    const goal = goals(), talking = field.classList.contains('is-listening'), speaking = field.classList.contains('is-ai-speaking');
+    const goal = goals();
     for (const key of ['base', 'wave', 'glow', 'pace', 'trail', 'level']) step(body[key], goal[key], dt);
-    for (const key of ['low', 'mid', 'high']) step(body[key], talking ? signal[key] : speaking ? goal.level * .6 : 0, dt);
+    for (const key of ['low', 'mid', 'high']) step(body[key], 0, dt);
     // La fase se acumula: cambiar de velocidad nunca provoca saltos.
     const pace = Math.max(.2, body.pace.value);
     phase[0] += dt * .75 * pace; phase[1] += dt * 1.15 * pace; phase[2] += dt * 1.7 * pace; phase[3] += dt * .9 * pace;
     tour = (tour + dt * .13 * pace) % 1; // Una vuelta completa tarda unos 13 s en focus y 17 s en reposo.
     for (let i = 0; i < 3; i++) color[i] += (goalColor[i] - color[i]) * (1 - Math.exp(-dt * 5));
     if (frame && mobile.matches && !mobileVoice.hidden) {
-      if (frame.width !== innerWidth || frame.height !== innerHeight) measure(frame, innerWidth, innerHeight, 28, 0);
+      if (frame.width !== innerWidth || frame.height !== innerHeight) measure(frame, innerWidth, innerHeight, 1, 32);
       paint(frame, true);
-    } else { paint(halo, false); paintSheen(); }
+    }
+    if (!frame || !mobile.matches || !field.classList.contains('is-dictating')) paint(halo, false);
+    paintSheen();
     raf = requestAnimationFrame(tick);
   }
   function wake() {

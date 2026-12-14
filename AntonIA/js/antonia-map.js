@@ -35,8 +35,8 @@
       el.append(controls, status);
       map.on('load', () => {
         map.addSource('ruta-ejemplo', {type:'geojson', data:{type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:route}}});
-        map.addLayer({id:'ruta-halo',type:'line',source:'ruta-ejemplo',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#7e4fff','line-width':10,'line-opacity':0.3}});
-        map.addLayer({id:'ruta',type:'line',source:'ruta-ejemplo',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#a58bff','line-width':5}});
+        map.addLayer({id:'ruta-halo',type:'line',source:'ruta-ejemplo',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fefefe','line-width':11,'line-opacity':0.16}});
+        map.addLayer({id:'ruta',type:'line',source:'ruta-ejemplo',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fefefe','line-width':5}});
         for (const [coordinate,type] of [[route[0],'origin'],[route[route.length-1],'destination']]) {
           const pin=document.createElement('span'); pin.className='af-map-pin '+type; pin.innerHTML='<span></span>'; pin.setAttribute('aria-label',type==='origin'?'Origen de ejemplo':'Destino de ejemplo');
           new maplibregl.Marker({element:pin, anchor:'center'}).setLngLat(coordinate).addTo(map);

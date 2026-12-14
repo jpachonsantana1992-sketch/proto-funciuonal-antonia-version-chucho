@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../sistema-de-dise-o-caos-main/src/styles/tokens.css">
 <title>Genui · Tus envíos en un solo lugar</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="portal-home.css?v=20261210-home3">
+<link rel="stylesheet" href="portal-home.css?v=20261214-parallax2">
 <style data-source="style.css">
 @font-face {
   font-family: "Prospero";
@@ -402,7 +402,7 @@ body:has(#home.is-chat) { overflow: hidden; }
 }
 #home.is-chat > .intro { display: none; }
 .interaction-sentinel { width: 100%; height: 0; pointer-events: none; }
-#home.is-floating-composer:not(.is-chat) .interaction-sentinel { height: var(--floating-composer-h, 118px); }
+#home.is-floating-composer:not(.is-chat) .interaction-sentinel { height: var(--floating-composer-h, 118px); margin-bottom: var(--floating-composer-gap, 24px); }
 #home.is-floating-composer:not(.is-chat) { position: relative; z-index: 15; }
 #home.is-chat > .interaction,
 #home.is-floating-composer:not(.is-chat) > .interaction {
@@ -416,15 +416,15 @@ body:has(#home.is-chat) { overflow: hidden; }
   max-width: none;
 }
 #home.is-floating-composer:not(.is-chat) > .interaction {
-  animation: floating-composer-in .52s cubic-bezier(.34, 1.4, .64, 1) both;
+  animation: floating-composer-in .46s cubic-bezier(.22, .8, .24, 1) both;
   will-change: transform, opacity;
 }
 #home.is-floating-composer:not(.is-chat) .field {
   box-shadow: 0 12px 36px rgba(0, 0, 0, .55);
 }
 @keyframes floating-composer-in {
-  0% { opacity: 0; transform: translate(-50%, 56px) scale(.96); }
-  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  0% { opacity: 0; transform: translate(-50%, 56px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   #home.is-floating-composer:not(.is-chat) > .interaction { animation: none; }
@@ -1493,6 +1493,322 @@ dialog p {
   .site-header:not(.is-process) .header-artifact:not([hidden]) { top:50%; right:-56px; transform:translateY(-50%); width:48px; height:48px; }
 }
 </style>
+<style data-source="ajustes-input">
+/* === Input · ajustes estéticos === */
+/* Reposo: trazo morado con más presencia arriba. Focus: morado completo y uniforme. Error y voz conservan su borde. */
+.field:not(.invalid):not(.is-dictating):not(.is-listening):not(:has(textarea:disabled)) {
+  --stroke-top: color-mix(in srgb, var(--field-active) 70%, transparent);
+  --stroke-mid: color-mix(in srgb, var(--field-active) 24%, rgb(255 255 255 / .06));
+  --stroke-bottom: color-mix(in srgb, var(--field-active) 14%, rgb(255 255 255 / .08));
+  border-color: transparent !important;
+  background:
+    linear-gradient(#0a0a0a, #0a0a0a) padding-box,
+    linear-gradient(180deg, var(--stroke-top), var(--stroke-mid) 55%, var(--stroke-bottom)) border-box,
+    #0a0a0a;
+}
+.field:not(.invalid):not(.is-dictating):not(.is-listening):not(:has(textarea:disabled)):focus-within {
+  --stroke-top: var(--field-active);
+  --stroke-mid: var(--field-active);
+  --stroke-bottom: var(--field-active);
+}
+/* Reposo: resplandor en ambos bordes, algo mayor arriba. En focus se conserva la aurora original. */
+.field:not(.invalid):not(.is-dictating):not(:focus-within):not(:has(textarea:disabled)) > .input-aura { inset: -6px 0 -3px; }
+
+/* Transición de focus: trazo, resplandor e ícono cambian juntos, al entrar y al salir. */
+@property --stroke-top { syntax: '<color>'; initial-value: transparent; inherits: false; }
+@property --stroke-mid { syntax: '<color>'; initial-value: transparent; inherits: false; }
+@property --stroke-bottom { syntax: '<color>'; initial-value: transparent; inherits: false; }
+.field {
+  --focus-time: 480ms;
+  --focus-ease: cubic-bezier(.4, 0, .2, 1);
+  transition: --stroke-top var(--focus-time) var(--focus-ease), --stroke-mid var(--focus-time) var(--focus-ease), --stroke-bottom var(--focus-time) var(--focus-ease), transform .25s cubic-bezier(.2, .8, .2, 1);
+}
+.field > .input-aura { transition: opacity var(--focus-time) var(--focus-ease), inset var(--focus-time) var(--focus-ease); }
+.field > .input-aura::before { transition: filter var(--focus-time) var(--focus-ease); }
+
+/* En focus o con texto, enviar aparece sobre el botón de IA. El círculo blanco no parpadea:
+   el botón de IA sigue debajo hasta que termina el fundido. */
+.field:not(.is-dictating) > :is(.send, .expand) {
+  transition: opacity 320ms var(--focus-ease), visibility 0s, background var(--transition);
+}
+.field:not(.is-dictating) > :is(.send, .expand) img { transition: opacity 320ms var(--focus-ease), transform 320ms var(--focus-ease); }
+.field:not(.is-dictating) > .send { z-index: 3; }
+.field:not(.is-dictating):not(.filled):not(:has(textarea:focus)) > .send { opacity: 0; visibility: hidden; transition-delay: 0s, 320ms, 0s; }
+.field:not(.is-dictating):not(.filled):not(:has(textarea:focus)) > .send img { transform: scale(.6) rotate(-30deg); }
+.field:not(.is-dictating):is(.filled, :has(textarea:focus)) > .send { visibility: visible; pointer-events: auto; }
+.field:not(.is-dictating):is(.filled, :has(textarea:focus)) > .expand { display: grid; visibility: hidden; pointer-events: none; transition-delay: 0s, 320ms, 0s; }
+.field:not(.is-dictating):is(.filled, :has(textarea:focus)) > .expand img { opacity: 0; transform: scale(.6) rotate(45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .field, .field > .input-aura, .field > .input-aura::before, .field > :is(.send, .expand), .field > :is(.send, .expand) img { transition: none !important; }
+}
+
+</style>
+<style data-source="input-compacto">
+/* === Input compacto al hacer scroll · js/input-dock.js ===
+   El campo se recoge hasta el botón principal y se abre como una píldora de una línea. */
+#home:is(.is-chat, .is-floating-composer) > .interaction { pointer-events: none; }
+#home:is(.is-chat, .is-floating-composer) .composer > * { pointer-events: auto; }
+#home:is(.is-chat, .is-floating-composer) .composer-row { justify-content: center; pointer-events: none; }
+#home:is(.is-chat, .is-floating-composer) .field { flex: none; width: 100%; pointer-events: auto; }
+#home.is-landing { position: relative; z-index: 15; }
+#home.is-landing .composer-row { justify-content: center; }
+#home.is-landing .field { flex: none; width: 100%; box-shadow: 0 12px 36px rgba(0, 0, 0, .55); }
+#home .field.is-compact { width: min(300px, 100%); height: 56px; cursor: text; }
+#home:is(.is-chat, .is-floating-composer, .is-landing) .field > :is(.send, .expand) {
+  transition: bottom 420ms var(--focus-ease), right 420ms var(--focus-ease), opacity 320ms var(--focus-ease), visibility 0s, background var(--transition);
+}
+#home .field.is-compact > :is(.send, .expand) { right: 7px; bottom: 7px; }
+#home .field.is-compact.is-settled > :is(.send, .expand) { transition: none; }
+#home .field.is-compact label { top: 17px; left: 22px; right: auto; max-width: calc(100% - 78px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#home .field.is-compact textarea { padding: 17px 56px 17px 22px; overflow: hidden; }
+/* Compacto siempre muestra el botón de AntonIA, aunque el campo conserve el foco. */
+#home .field.is-compact > .send { opacity: 0; visibility: hidden; pointer-events: none; }
+#home .field.is-compact > .expand { display: grid; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+#home .field.is-compact > .expand img { opacity: 1; transform: none; }
+
+/* Menú del botón principal: hablar o adjuntar. */
+.attachment-menu { width: 208px; height: auto; padding: 7px; border-radius: 20px; border-color: transparent; background: #1b1b1b; box-shadow: 0 16px 40px -8px rgb(0 0 0 / .7); }
+.attachment-menu > button { display: flex; align-items: center; gap: 10px; padding: 10px; }
+.attachment-menu > button svg { flex: none; width: 18px; height: 18px; color: #adb0b4; }
+.attachment-menu > button:is(:hover, :focus-visible) { background: #2e3033; }
+@media (prefers-reduced-motion: no-preference) {
+  .attachment-menu:popover-open { animation: main-menu-in 220ms cubic-bezier(.2, 1.1, .4, 1); transform-origin: calc(100% - 20px) var(--menu-origin, 100%); }
+}
+@keyframes main-menu-in { from { opacity: 0; transform: scale(.86); } }
+@media (prefers-reduced-motion: reduce) {
+  #home .field > :is(.send, .expand) { transition: none !important; }
+}
+</style>
+<style data-source="resumen-flujo">
+/* === Resumen del flujo · js/input-summary.js ===
+   El campo se convierte en un panel glass y conserva su barra inferior, como una sola pieza. */
+.summary-toggle {
+  position: absolute; z-index: 5 !important; right: 59px; bottom: 12px; width: 40px; height: 40px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(46 48 51 / .7); color: #fefefe; cursor: pointer;
+  transition: right 520ms cubic-bezier(.3, .9, .3, 1), bottom 520ms cubic-bezier(.3, .9, .3, 1), background var(--transition);
+}
+.summary-toggle[hidden], #home:not(.is-chat) .summary-toggle, .field.is-dictating > .summary-toggle { display: none; }
+.summary-toggle:hover { background: #45484d; }
+.summary-toggle:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
+.summary-toggle svg { width: 20px; height: 20px; }
+.summary-toggle :is(.summary-list, .summary-close) { transform-origin: center; transition: opacity 240ms ease, transform 420ms cubic-bezier(.25, 1.1, .35, 1); }
+.summary-toggle .summary-close { opacity: 0; transform: rotate(-90deg) scale(.5); }
+.is-summary-open > .summary-toggle .summary-close { opacity: 1; transform: none; }
+.is-summary-open > .summary-toggle .summary-list { opacity: 0; transform: rotate(60deg) scale(.5); }
+/* Resumen nuevo sin abrir: punto de notificación con un pulso breve; se va al abrir el resumen. */
+.summary-new { position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: #7e4fff; box-shadow: 0 0 0 2px #0a0a0a; opacity: 0; transform: scale(0); transition: opacity 180ms ease, transform 320ms cubic-bezier(.25, 1.4, .4, 1); pointer-events: none; }
+.summary-toggle.is-new .summary-new { opacity: 1; transform: none; }
+.summary-new::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .summary-toggle.is-new .summary-new::after { animation: summary-ping 1.6s ease-out 700ms 3; }
+  .summary-toggle.is-new .summary-list circle { animation: summary-dot 900ms ease-in-out 700ms 2; }
+  .summary-toggle.is-new .summary-list circle:nth-child(2) { animation-delay: 820ms; }
+  .summary-toggle.is-new .summary-list circle:nth-child(3) { animation-delay: 940ms; }
+}
+@keyframes summary-ping { from { opacity: .7; transform: none; } to { opacity: 0; transform: scale(2.8); } }
+@keyframes summary-dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-3px); } }
+/* Abierto, el botón sube al recorte superior derecho: es el Button corner de la Card CAOS. */
+.field.is-summary-open > .summary-toggle { right: -1px; bottom: calc(100% - 39px); background: #1d1c1c; background: var(--color-ds-background-container-default-on-canva, #1d1c1c); }
+.field.is-summary-open > .summary-toggle:hover { background: var(--color-ds-background-container-hover-on-canva, #45484d); }
+#home.is-chat .field.has-summary label { right: auto; max-width: calc(100% - 44px); }
+
+/* El fondo opaco se disuelve sobre el glass: al abrir y cerrar no hay cambio brusco. */
+.field::after { transition: opacity 420ms cubic-bezier(.4, 0, .2, 1); }
+.field > :is(.input-liquid, .input-sheen) { transition: opacity 320ms ease; }
+@property --notch { syntax: "<length>"; inherits: true; initial-value: 0px; }
+#home .field.is-summary {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cpath d='M0 0a24 24 0 0 1 24 24a24 24 0 0 0 24 24a24 24 0 0 1 24 24H0z'/%3E%3Ccircle cx='52' cy='20' r='20'/%3E%3C/svg%3E");
+  --cut: var(--corner) top right / var(--notch) var(--notch) no-repeat, linear-gradient(#000 0 0) top left / calc(100% - var(--notch) + .5px) 100% no-repeat, linear-gradient(#000 0 0) bottom right / calc(var(--notch) + 1px) calc(100% - var(--notch) + .5px) no-repeat;
+  -webkit-mask: var(--cut); mask: var(--cut);
+  transition: --notch 460ms cubic-bezier(.3, .9, .3, 1);
+  border-color: rgb(255 255 255 / .15) !important;
+  background:
+    radial-gradient(ellipse 60% 90% at 4% -6%, rgb(255 255 255 / .13) 0%, rgb(255 255 255 / .05) 40%, transparent 100%),
+    rgb(16 16 18 / .5) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  box-shadow: 0 24px 60px -16px rgb(0 0 0 / .7);
+}
+/* El radio de esa esquina coincide con el botón (20): con uno mayor, la máscara le recortaba el borde. */
+#home .field.is-summary-open { --notch: 72px; border-top-right-radius: 20px; }
+.field.is-summary-open > .field-summary { border-top-right-radius: 19px; }
+.field.is-summary-open::after { opacity: 0; }
+.field.is-summary-open::before { opacity: 0 !important; }
+.field.is-summary-open > .input-liquid { opacity: 0; }
+.field > :is(textarea, label) { transition: opacity 260ms ease; }
+.field.is-summary-open > :is(textarea, label) { opacity: 0 !important; pointer-events: none; }
+#home .field.is-summary-open > :is(.send, .expand) { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.6); }
+#home.is-chat::after { transition: opacity 420ms ease; }
+#home.is-chat:has(.is-summary-open)::after { opacity: 0; }
+
+.field-summary { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; overflow: hidden; border-radius: 31px; opacity: 0; transition: opacity 200ms ease; pointer-events: none; text-align: left; }
+.field-summary[hidden] { display: none; }
+.is-summary-open > .field-summary { opacity: 1; pointer-events: auto; transition: opacity 320ms ease 140ms; }
+.summary-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 28px 0; outline: 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.summary-scroll::-webkit-scrollbar { display: none; }
+.summary-notch { position: absolute; top: -1px; right: -1px; width: 72px; height: 72px; pointer-events: none; }
+.summary-notch path { stroke: rgb(255 255 255 / .15); stroke-width: 2; }
+/* Tabs CAOS: arriba del contenido y a la izquierda del recorte del botón de cierre. */
+.summary-tabs { flex: none; display: flex; align-self: stretch; gap: 4px; height: 48px; margin: 24px 76px 0 24px; padding: 4px; box-sizing: border-box; border-radius: 48px; background: rgb(0 0 0 / .35); }
+.summary-tabs.is-single { display: none; }
+.summary-tabs:not(.is-single) + .summary-scroll { padding-top: 24px; }
+.summary-tabs:not(.is-single) + .summary-scroll .sum-top { padding-right: 0; }
+.summary-tabs button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: transparent; color: #cfd1d5; font: 500 14px/18px var(--sum-text); cursor: pointer; transition: background var(--transition), color var(--transition); }
+.summary-tabs button:hover { color: #fefefe; }
+.summary-tabs button[aria-selected="true"] { background: var(--color-ds-background-tab-select-on-canva, #45484d); color: #fefefe; }
+.summary-tabs button:focus-visible { outline: 2px solid var(--field-active); outline-offset: -2px; }
+
+/* Contenido con piezas CAOS (documentación aprobada en Figma): Card, Avatar icon, Tag, List item y Status tracker. */
+@font-face { font-family: "CAOS Text"; src: url("caos/src/assets/fonts/HelveticaNeue-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "CAOS Text"; src: url("caos/src/assets/fonts/HelveticaNeue-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "CAOS Title"; src: url("caos/src/assets/fonts/Prospero-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+.field-summary {
+  --sum-title: "CAOS Title", "Prospero", var(--font);
+  --sum-text: "CAOS Text", "Helvetica Neue", var(--font);
+  --sum-heading: var(--color-ds-text-neutral-heading, #fefefe);
+  --sum-body: var(--color-ds-text-neutral-body, #dbdde0);
+  --sum-gray: var(--color-ds-text-neutral-gray, #cfd1d5);
+  --sum-line: var(--color-ds-border-general-default-on-card, #45484d);
+  --sum-accent: var(--color-ds-background-acent-tertiary, #7e4fff);
+  --sum-accent-soft: var(--color-ds-background-acent-secondary, #d6ccff);
+}
+.sum { display: grid; gap: 24px; padding-bottom: 28px; color: var(--sum-heading); font-family: var(--sum-text); }
+.sum-icon { flex: none; display: block; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.sum-avatar { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-ds-background-icon-default-on-card, #45484d); color: #fefefe; }
+.sum-avatar .sum-icon { width: 24px; height: 24px; }
+.sum-avatar.is-sm { width: 32px; height: 32px; }
+.sum-avatar.is-sm .sum-icon { width: 16px; height: 16px; }
+
+/* Tag: cápsula de 32, ícono de 14 y texto Helvetica Neue Medium 12. */
+.sum-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.sum-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 48px; font: 500 12px/16px var(--sum-text); white-space: nowrap; }
+.sum-tag .sum-icon { width: 14px; height: 14px; }
+.sum-tag.is-default { background: #d6ccff; color: #150066; }
+.sum-tag.is-info { background: #c4f6ff; color: #01414e; }
+.sum-tag.is-success { background: #c3feea; color: #084732; }
+.sum-tag.is-alert { background: #ffebc4; color: #664400; }
+
+.sum-head { display: grid; gap: 20px; }
+.sum-top { display: flex; align-items: center; gap: 16px; padding-right: 44px; }
+.sum-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.sum-title > div { flex: none; max-width: 64%; }
+.sum-title > div > span { display: block; color: var(--sum-gray); font-size: 14px; line-height: 18px; }
+.sum-title h3 { margin: 4px 0 0; font: 600 24px/28px var(--sum-title); }
+.sum-title strong { font: 600 40px/40px var(--sum-title); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.sum-title strong.is-text { color: var(--sum-accent-soft); font-size: 20px; line-height: 24px; white-space: normal; text-wrap: balance; }
+
+/* List item: trazo superior, avatar, etiqueta y dato. */
+.sum-rows { margin: 0; }
+.sum-rows > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 0; box-sizing: border-box; border-top: .5px solid var(--sum-line); font-size: 14px; line-height: 18px; }
+.sum-rows > div:last-child { padding-bottom: 0; min-height: 40px; }
+.sum-rows dt { flex: none; max-width: 62%; display: flex; align-items: center; gap: 12px; color: var(--sum-body); }
+.sum-rows dd { margin: 0; min-width: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.sum-rows .sum-tag { height: 24px; }
+
+/* Status tracker horizontal: tramo recorrido en blanco, degradado desde el paso actual y nodo morado. */
+.sum-track { display: grid; gap: 10px; }
+.sum-track-bar { position: relative; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); align-items: center; height: 16px; border-radius: 48px; background: linear-gradient(90deg, #fefefe calc((var(--step) / var(--steps)) * 100% + 12px), var(--color-ds-background-container-default-on-card, #2e3033) calc(((var(--step) + 1) / var(--steps)) * 100%)); }
+.sum-track-bar i { width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: #7e8187; }
+.sum-track-bar i.ok { background: #1d1c1c; }
+.sum-track-bar i.cur { background: var(--sum-accent); box-shadow: 0 0 0 2px var(--sum-accent-soft); }
+.sum-track-labels { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); color: var(--sum-gray); font: 600 12px/16px var(--sum-title); }
+.sum-track-labels span { padding-right: 8px; }
+.sum-track-labels .ok { color: #fefefe; }
+.sum-track-labels .cur { color: var(--sum-accent-soft); }
+.sum-sub { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.sum-sub b { font: 600 16px/20px var(--sum-title); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .summary-toggle:not([hidden]) { animation: summary-arrive 560ms cubic-bezier(.25, 1.4, .4, 1) 300ms backwards; }
+}
+@keyframes summary-arrive { from { opacity: 0; transform: translateX(28px) scale(.5); } }
+@media (max-width: 760px) {
+  .summary-toggle { right: 54px; }
+  .summary-scroll { padding: 20px 20px 0; }
+  .summary-tabs { margin: 16px 60px 0 12px; gap: 0; }
+  .summary-tabs button { padding: 0 8px; font-size: 13px; }
+  .summary-tabs .sum-icon { display: none; }
+  .sum { gap: 20px; }
+  .sum-head { gap: 16px; }
+  .sum-top { gap: 12px; padding-right: 36px; }
+  .sum-avatar:not(.is-sm) { width: 48px; height: 48px; }
+  .sum-tags { gap: 4px; }
+  .sum-top .sum-tag { height: 24px; } /* Tag CAOS en su tamaño pequeño. */
+  .sum-title { gap: 12px; }
+  .sum-title h3 { font-size: 20px; line-height: 24px; }
+  .sum-title > div { flex: 0 1 auto; max-width: none; }
+  .sum-title strong { font-size: 28px; line-height: 30px; }
+  .sum-title strong.is-text { font-size: 18px; line-height: 22px; }
+  /* En pantallas angostas CAOS deja solo el estado actual y el próximo. */
+  .sum-track-labels { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summary-toggle, .summary-toggle *, .field-summary, .field::after, .field > * { transition: none !important; animation: none !important; }
+}
+/* Sin soporte de desenfoque: fondo casi opaco para no perder lectura. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #home .field.is-summary { background: #17171a !important; } }
+</style>
+<style data-source="volver-al-chat">
+/* La luz del input sobresale del campo: sin este recorte ensancha la página en móvil y descoloca lo fijo. */
+html, body { overflow-x: clip; }
+/* === Volver al chat · js/chat-return.js ===
+   Mosca glass junto al header: solo en el home y solo con una conversación abierta. */
+.chat-return-badge { position: absolute; top: -2px; right: -2px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 48px; background: #7e4fff; color: #fefefe; font: 500 11px/14px var(--font); }
+.chat-return-badge[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .header-artifact:not([hidden]) { animation: chat-return-in 480ms cubic-bezier(.22, .8, .24, 1) backwards; }
+}
+/* Sale desde el header, como si se desprendiera de él. */
+@keyframes chat-return-in { from { opacity: 0; translate: -40px 0; scale: .6; } }
+</style>
+<style data-source="ajustes-header">
+/* === Header · efecto glass sin trazo ===
+   Iluminación solo en el extremo superior izquierdo, que se disuelve sin línea de borde. */
+.site-header:not(.is-process),
+.site-header.is-scrolled:not(.is-process) { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+/* El glass del header vive en una capa propia: si el header mismo desenfoca, el desenfoque de la mosca (que está dentro) no alcanza a ver la página. */
+.site-header:not(.is-process)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.site-header:not(.is-process)::before,
+.site-header:not(.is-process) .header-artifact:not([hidden]) {
+  background:
+    radial-gradient(ellipse 50% 120% at 5% -5%, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / .12) 28%, rgb(255 255 255 / .045) 62%, transparent 100%),
+    rgb(30 31 34 / .42);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 14px 34px -10px rgb(0 0 0 / .55);
+}
+/* En un círculo tan pequeño la luz necesita más alcance para leerse igual que en el header. */
+.site-header:not(.is-process) .header-artifact:not([hidden]) {
+  background:
+    radial-gradient(circle at 18% 4%, rgb(255 255 255 / .24) 0%, rgb(255 255 255 / .1) 42%, transparent 82%),
+    rgb(30 31 34 / .42);
+}
+.site-header:not(.is-process) .header-artifact:not([hidden]):hover { background: radial-gradient(circle at 18% 4%, rgb(255 255 255 / .32), rgb(255 255 255 / .12) 60%), rgb(46 48 51 / .5) !important; }
+/* Sin soporte de desenfoque: fondo casi opaco para no perder lectura. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header:not(.is-process)::before, .site-header:not(.is-process) .header-artifact:not([hidden]) { background: #1b1b1b; }
+}
+</style>
+<style data-source="input-liquido">
+/* === Resplandor líquido del input · js/input-liquid.js ===
+   Con movimiento reducido se conserva la aurora original, quieta. */
+.input-liquid { position: absolute; z-index: 0; left: -72px; top: -72px; width: calc(100% + 144px); height: calc(100% + 144px); pointer-events: none; filter: blur(9px); }
+.field:not(.has-liquid) > .input-liquid, .field.has-liquid > .input-aura { display: none !important; }
+.input-sheen { position: absolute; z-index: 3; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
+.field:not(.has-liquid) > .input-sheen { display: none; }
+.voice-liquid { display: none; }
+@media (max-width: 760px) {
+  .field.is-dictating > .input-liquid { display: none; }
+  .mobile-voice-aurora.has-liquid .voice-liquid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; filter: blur(12px); }
+  .mobile-voice-aurora.has-liquid .glow-frame { box-shadow: none !important; }
+}
+/* Los controles de voz entran con el mismo ritmo, no de golpe. */
+@media (prefers-reduced-motion: no-preference) {
+  .voice-capture:not([hidden]) .voice-action { animation: voice-control-in 420ms cubic-bezier(.22, 1.2, .36, 1) both; }
+  .voice-capture:not([hidden]) #voice-delete { animation-delay: 60ms; }
+}
+@keyframes voice-control-in { from { opacity: 0; transform: translateX(14px) scale(.7); } }
+</style>
 </head>
 <body>
 <div class="mobile-voice-aurora" id="mobile-voice-aurora" aria-hidden="true" hidden>
@@ -1520,7 +1836,7 @@ dialog p {
     <span class="header-process-count" hidden></span>
     <svg class="header-process-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
   </button>
-  <button class="header-artifact" type="button" hidden aria-label="Volver a la cotización" title="Volver a la cotización"><img src="assets/chat-document.svg" alt="" width="16" height="16"></button>
+  <button class="header-artifact" type="button" hidden aria-label="Volver al chat" title="Volver al chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 19H8c-4 0-6-1-6-6V8c0-4 2-6 6-6h8c4 0 6 2 6 6v5c0 4-2 6-6 6h-.500c-.310 0-.610.150-.800.400l-1.500 2c-.660.880-1.740.880-2.400 0l-1.500-2c-.160-.220-.530-.400-.800-.400Z"/><path d="M15.995 11h.009M11.995 11h.009M7.995 11h.008" stroke-width="2"/></svg><b class="chat-return-badge" hidden></b></button>
 </header>
 <!-- Contenido principal -->
 <main id="home">
@@ -1540,11 +1856,10 @@ dialog p {
 <div class="composer-row">
 <div class="field" id="message-field">
 <span class="input-aura" aria-hidden="true"></span>
-<button class="input-add" id="attachment-toggle" type="button" popovertarget="attachment-menu" aria-label="Adjuntar archivo" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTggMkM4LjM2ODE5IDIgOC42NjY2NyAyLjI5ODQ4IDguNjY2NjcgMi42NjY2N1Y3LjMzMzMzSDEzLjMzMzNDMTMuNzAxNSA3LjMzMzMzIDE0IDcuNjMxODEgMTQgOEMxNCA4LjM2ODE5IDEzLjcwMTUgOC42NjY2NyAxMy4zMzMzIDguNjY2NjdIOC42NjY2N1YxMy4zMzMzQzguNjY2NjcgMTMuNzAxNSA4LjM2ODE5IDE0IDggMTRDNy42MzE4MSAxNCA3LjMzMzMzIDEzLjcwMTUgNy4zMzMzMyAxMy4zMzMzVjguNjY2NjdIMi42NjY2N0MyLjI5ODQ4IDguNjY2NjcgMiA4LjM2ODE5IDIgOEMyIDcuNjMxODEgMi4yOTg0OCA3LjMzMzMzIDIuNjY2NjcgNy4zMzMzM0g3LjMzMzMzVjIuNjY2NjdDNy4zMzMzMyAyLjI5ODQ4IDcuNjMxODEgMiA4IDJaIiBmaWxsPSIjRkVGRUZFIi8+Cjwvc3ZnPgo=" alt="" width="16" height="16"></button>
 <label id="message-label" for="message" aria-live="polite">Cuéntame qué necesitas</label>
 <textarea id="message" name="message" rows="1" enterkeyhint="send" required maxlength="2000" aria-describedby="message-error"></textarea>
 <button class="round-button send" type="submit" aria-label="Enviar mensaje"><img src="assets/send.svg" alt="" width="16" height="16"></button>
-<button class="round-button expand" id="expand" type="button" aria-label="Dictar mensaje" aria-pressed="false" aria-controls="voice-capture"><img src="assets/input-microphone.svg" alt="" width="16" height="16"></button>
+<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-ai.svg" alt="" width="16" height="16"></button>
 <!-- Controles CAOS del modo voz: micrófono, adjuntar, sonido de IA y terminar. -->
 <div class="voice-capture" id="voice-capture" role="group" aria-label="Controles de conversación por voz" hidden>
   <button class="round-button voice-action" id="voice-delete" type="button" aria-label="Eliminar grabación" title="Eliminar grabación"><img src="assets/caos-voice-speaker.svg" alt="" width="16" height="16"></button>
@@ -1557,11 +1872,11 @@ dialog p {
 </div>
 </div>
 </div>
-<!-- Dropdown CAOS del botón +: se mantiene dentro del viewport al abrirse. -->
-<div class="attachment-menu" id="attachment-menu" popover="auto" role="menu" aria-label="Tipo de archivo adjunto">
-  <button type="button" role="menuitem" data-accept="image/*" autofocus>Imagen</button>
-  <button type="button" role="menuitem" data-accept="application/pdf,.pdf">PDF</button>
-  <button type="button" role="menuitem" data-accept="application/xml,text/xml,.xml">XML</button>
+<!-- Menú del botón principal: se mantiene dentro del viewport al abrirse. -->
+<div class="attachment-menu" id="attachment-menu" popover="auto" role="menu" aria-label="Hablar o adjuntar">
+  <button type="button" role="menuitem" data-voice autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Hablar con AntonIA</button>
+  <button type="button" role="menuitem" data-accept="image/*"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg>Adjuntar imagen</button>
+  <button type="button" role="menuitem" data-accept="application/pdf,.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5L13.5 3Z"/><path d="M13.5 3v5.5H19M9 13h6M9 16.5h4"/></svg>Adjuntar PDF</button>
 </div>
 <p class="error" id="message-error" role="alert" hidden><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJjbG9zZS1jaXJjbGUiPgo8cGF0aCBpZD0iX3ZlY3RvciIgZD0iTTcgMS4xNjY2N0MxMC4yMTQyIDEuMTY2NjcgMTIuODMzMyAzLjc4NTgzIDEyLjgzMzMgN0MxMi44MzMzIDEwLjIxNDIgMTAuMjE0MiAxMi44MzMzIDcgMTIuODMzM0MzLjc4NTgzIDEyLjgzMzMgMS4xNjY2NyAxMC4yMTQyIDEuMTY2NjcgN0MxLjE2NjY3IDMuNzg1ODMgMy43ODU4MyAxLjE2NjY3IDcgMS4xNjY2N1pNOC45NjAyMSA1LjAzOThDOC43OTEwNSA0Ljg3MDY0IDguNTEwNzIgNC44NzA2NyA4LjM0MTU1IDUuMDM5OEw3IDYuMzgxOTJMNS42NTg0NSA1LjAzOThDNS40ODkyOCA0Ljg3MDY3IDUuMjA4OTUgNC44NzA2NCA1LjAzOTggNS4wMzk4QzQuODcwNjQgNS4yMDg5NSA0Ljg3MDY3IDUuNDg5MjggNS4wMzk4IDUuNjU4NDVMNi4zODE5MiA3TDUuMDM5OCA4LjM0MTU1QzQuODcwNjcgOC41MTA3MiA0Ljg3MDY0IDguNzkxMDUgNS4wMzk4IDguOTYwMjFDNS4xMjcyOCA5LjA0NzY5IDUuMjM4MyA5LjA4ODM3IDUuMzQ5MTIgOS4wODgzOEM1LjQ1OTk0IDkuMDg4MzggNS41NzA5NSA5LjA0NzY3IDUuNjU4NDUgOC45NjAyMUw3IDcuNjE4MDhMOC4zNDE1NSA4Ljk2MDIxQzguNDI5MDUgOS4wNDc2NyA4LjU0MDA3IDkuMDg4MzggOC42NTA4OCA5LjA4ODM4QzguNzYxNyA5LjA4ODM3IDguODcyNzIgOS4wNDc2OSA4Ljk2MDIxIDguOTYwMjFDOS4xMjkzNiA4Ljc5MTA1IDkuMTI5MzMgOC41MTA3MiA4Ljk2MDIxIDguMzQxNTVMNy42MTgwOCA3TDguOTYwMjEgNS42NTg0NUM5LjEyOTMzIDUuNDg5MjggOS4xMjkzNiA1LjIwODk1IDguOTYwMjEgNS4wMzk4WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNGNTYyNjIiLz4KPC9nPgo8L3N2Zz4K" alt="" width="14" height="14"><span>Escribe un mensaje para continuar.</span></p>
 <div class="attachments" id="attachments" data-remove-label="Quitar " data-remove-symbol="×" hidden></div>
@@ -1577,7 +1892,25 @@ dialog p {
 </div>
 </main>
 <div class="portal-home" id="portal-home" aria-label="Contenido institucional Inter Rapidísimo">
-  <div class="portal-space-sm" aria-hidden="true"></div>
+  <!-- 0. Omar · destacado a pantalla completa. Los textos y sellos son provisionales. -->
+  <section class="portal-feature" aria-labelledby="portal-omar-title">
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/portal/omar/omar-mobile.jpg" width="656" height="1288">
+      <img class="portal-feature-media" src="assets/portal/omar/omar-desktop.jpg" width="2560" height="1440" alt="" decoding="async">
+    </picture>
+    <div class="portal-feature-scrim" aria-hidden="true"></div>
+    <div class="portal-feature-copy">
+      <h2 class="portal-feature-title" id="portal-omar-title"><img src="assets/portal/omar/omar-logo.svg" width="795" height="155" alt="Inter Rapidísimo presenta: Omar"></h2>
+      <ul class="portal-feature-meta" aria-label="Ficha técnica">
+        <li>2026</li><li class="is-rating">TP</li><li>Cortometraje</li><li>15 min</li>
+        <li class="portal-seal is-4k" aria-label="4K Ultra HD"><b>4K</b><small>Ultra HD</small></li><li class="portal-seal"><b>HDR</b></li><li class="portal-seal"><b>5.1</b></li>
+      </ul>
+      <p class="portal-feature-body">En Navidad y siempre será mejor entregar que recibir. Felices fiestas.</p>
+      <a href="#omar" class="portal-btn portal-btn-play" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 12V8.440c0-4.420 3.130-6.230 6.960-4.020l3.090 1.780 3.090 1.780c3.830 2.210 3.830 5.830 0 8.040l-3.090 1.780-3.090 1.780C7.130 21.790 4 19.980 4 15.560V12Z"/></svg>Reproducir</a>
+    </div>
+  </section>
+
+  <div class="portal-space-lg" aria-hidden="true"></div>
 
   <!-- 1. Entregas Pro -->
   <section class="portal-section" aria-labelledby="portal-entregas-pro-title">
@@ -1794,9 +2127,13 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     if (!floating && interaction.offsetHeight > 0) {
       homeEl.style.setProperty('--floating-composer-h', `${interaction.offsetHeight}px`);
     }
-    const rect = sentinel.getBoundingClientRect();
-    const shouldFloat = floating ? rect.bottom <= 0 : (rect.top + interaction.offsetHeight) <= 0;
-    if (shouldFloat !== floating) homeEl.classList.toggle('is-floating-composer', shouldFloat);
+    // Al bajar flota cuando su lugar sale de la pantalla; al subir regresa cuando ese lugar ya se ve completo.
+    const gap = parseFloat(getComputedStyle(homeEl).rowGap) || 0, slotTop = sentinel.getBoundingClientRect().top + gap;
+    homeEl.style.setProperty('--floating-composer-gap', `${gap}px`);
+    const shouldFloat = floating ? slotTop < 84 && window.scrollY > 8 : slotTop + interaction.offsetHeight <= 0;
+    if (shouldFloat === floating) return;
+    if (floating) homeEl.dispatchEvent(new Event('antonia:undock'));
+    homeEl.classList.toggle('is-floating-composer', shouldFloat);
   };
   window.addEventListener('scroll', syncFloatingComposer, { passive: true });
   window.addEventListener('resize', syncFloatingComposer, { passive: true });
@@ -1813,6 +2150,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   };
   composerEl?.addEventListener('submit', captureScrollBeforeChat, { capture: true });
   composerEl?.addEventListener('genui:voice-submit', captureScrollBeforeChat, { capture: true });
+  homeEl.addEventListener('antonia:enter-chat', captureScrollBeforeChat);
   backScrollBtn?.addEventListener('click', () => {
     const targetY = savedScrollY;
     document.querySelector('.float-island:not([hidden]) .float-island__close')?.click();
@@ -2161,7 +2499,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 
   // Dropdown de adjuntos: usa la capa superior del navegador para no recortar la aurora.
   const attachmentMenu = document.querySelector('#attachment-menu');
-  const attachmentToggle = document.querySelector('#attachment-toggle');
+  const attachmentToggle = document.querySelector('#expand');
   const attachmentItems = [...attachmentMenu.querySelectorAll('[role="menuitem"]')];
   attachmentItems.forEach(item => { item.tabIndex = -1; });
 
@@ -2171,18 +2509,18 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   // Abre hacia abajo en el inicio y hacia arriba si el compositor está junto al borde inferior.
   function positionAttachmentMenu(opening = false) {
     if (opening !== true && !attachmentMenu.matches(':popover-open')) return;
-    const anchor = form.querySelector('.composer-row').getBoundingClientRect();
-    const menu = attachmentMenu.getBoundingClientRect();
+    const anchor = attachmentToggle.getBoundingClientRect();
     const menuStyle = getComputedStyle(attachmentMenu);
-    const menuWidth = menu.width || parseFloat(menuStyle.width);
-    const menuHeight = menu.height || parseFloat(menuStyle.height);
+    const menuWidth = attachmentMenu.offsetWidth || parseFloat(menuStyle.width);
+    const menuHeight = attachmentMenu.offsetHeight || 124;
     const viewport = window.visualViewport;
     const left = viewport?.offsetLeft || 0, top = viewport?.offsetTop || 0;
     const right = left + (viewport?.width || innerWidth);
     const bottom = top + (viewport?.height || innerHeight);
-    const below = anchor.bottom + 4;
-    const y = below + menuHeight <= bottom - 8 ? below : anchor.top - menuHeight - 4;
-    attachmentMenu.style.left = `${Math.max(left + 8, Math.min(anchor.left, right - menuWidth - 8))}px`;
+    const below = anchor.bottom + 20;
+    const y = below + menuHeight <= bottom - 8 ? below : anchor.top - menuHeight - 20;
+    attachmentMenu.style.setProperty('--menu-origin', y === below ? '0%' : '100%');
+    attachmentMenu.style.left = `${Math.max(left + 8, Math.min(anchor.right - menuWidth, right - menuWidth - 8))}px`;
     attachmentMenu.style.top = `${Math.max(top + 8, Math.min(y, bottom - menuHeight - 8))}px`;
   }
   function openAttachmentMenu(index = 0) {
@@ -2220,7 +2558,18 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   attachmentMenu.addEventListener('focusout', event => {
     if (!attachmentMenu.contains(event.relatedTarget) && event.relatedTarget !== attachmentToggle) closeAttachmentMenu();
   });
+  // El botón principal abre el menú; la voz solo arranca desde «Hablar con AntonIA».
+  let startVoice = false;
+  attachmentToggle.addEventListener('click', event => {
+    if (startVoice) event.preventDefault();
+    else event.stopImmediatePropagation();
+  });
   attachmentItems.forEach(item => item.addEventListener('click', () => {
+    if ('voice' in item.dataset) {
+      closeAttachmentMenu();
+      startVoice = true; attachmentToggle.click(); startVoice = false;
+      return;
+    }
     picker.accept = item.dataset.accept;
     closeAttachmentMenu();
     picker.click();
@@ -2493,6 +2842,11 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     }
     mobileAuroraLevel += (target - mobileAuroraLevel) * 0.16;
     applyMobileAurora(mobileAuroraLevel, aiSpeaking);
+    if (!canMeter) {
+      // En móvil no hay medidor: el reconocimiento marca cuándo hay voz y las ondas la acompañan.
+      const t = performance.now() / 1000, level = session.phase === 'recording' ? mobileAuroraLevel : 0;
+      Object.assign(voiceSignal, {level, low: level * (.5 + .3 * Math.sin(t * 3.3)), mid: level * (.45 + .35 * Math.sin(t * 4.9 + 1)), high: level * (.3 + .25 * Math.sin(t * 7.1 + 2))});
+    }
     mobileAuroraRaf = requestAnimationFrame(tickMobileAurora);
   }
   function syncMobileAurora() {
@@ -2510,8 +2864,11 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     field.classList.toggle('is-ai-speaking', aiSpeaking && !lost && !unstable);
     syncMobileAurora();
   }
-  function setVoiceLevel(value = 0) {
+  // El resplandor líquido (js/input-liquid.js) lee el volumen y los graves, medios y agudos de la voz.
+  const voiceSignal = window.GenuiVoiceSignal = window.GenuiVoiceSignal || {level: 0, low: 0, mid: 0, high: 0};
+  function setVoiceLevel(value = 0, bands = null) {
     const level = Math.max(0, Math.min(1, (value - .025) / .34));
+    Object.assign(voiceSignal, {level, low: bands ? bands[0] * level : 0, mid: bands ? bands[1] * level : 0, high: bands ? bands[2] * level : 0});
     field.style.setProperty('--voice-aura-opacity', (0.24 + level * .55).toFixed(3));
     field.style.setProperty('--voice-aura-spread', `${3 + level * 10}px`);
     field.style.setProperty('--voice-aura-ripple', (1 + level * .24).toFixed(3));
@@ -2719,7 +3076,12 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     current.sampleTime = now;
     const blend = 1 - Math.exp(-dt / (level > (current.smoothedLevel || 0) ? 70 : 180));
     current.smoothedLevel = (current.smoothedLevel || 0) + (level - (current.smoothedLevel || 0)) * blend;
-    setVoiceLevel(current.smoothedLevel);
+    const average = (from, to) => {
+      let sum = 0, count = 0;
+      for (let i = Math.ceil(from / binHz); i < Math.min(current.frequencies.length, Math.ceil(to / binHz)); i++) { sum += current.frequencies[i] / 255; count++; }
+      return count ? Math.min(1, sum / count * 1.5) : 0;
+    };
+    setVoiceLevel(current.smoothedLevel, [average(80, 400), average(400, 1500), average(1500, 4000)]);
   }
   function updateRecording(current) {
     if (session !== current || current.phase !== 'recording') return;
@@ -2940,11 +3302,15 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261207-gpu-morph">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261211-track-ui3">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-map3">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
-<script src="js/antonia-map.js?v=20261129-1030"></script>
+<script src="js/antonia-map.js?v=20261214-white1"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
-<script src="js/float-island.js?v=20261207-gpu-morph2"></script>
-<script src="js/antonia-flujos.js?v=20261211-track-ui4"></script>
+<script src="js/antonia-flujos.js?v=20261214-caos12"></script>
+<script src="js/input-liquid.js?v=20261214-6"></script>
+<script src="js/input-dock.js?v=20261214-6"></script>
+<script src="js/input-summary.js?v=20261214-6"></script>
+<script src="js/chat-return.js?v=20261214-4"></script>
+<script src="js/home-parallax.js?v=20261214-1"></script>
 </body>
 </html>

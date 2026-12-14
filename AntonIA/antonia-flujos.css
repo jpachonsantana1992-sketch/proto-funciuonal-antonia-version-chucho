@@ -212,10 +212,11 @@
 .af-map-icon { background: transparent; border: 0; }
 .af-map .maplibregl-ctrl-attrib { background: rgba(20,20,20,.8); color: #eee; }
 .af-map .maplibregl-ctrl-attrib a { color: #eee; }
-.af-map-controls { position: absolute; z-index: 3; top: 50%; right: 0; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 24px 0 0 24px; background: #000; }
+/* Recorte orgánico del mapa: usa el color de la tarjeta para que se lea como un corte real, no como un bloque negro encima. */
+.af-map-controls { position: absolute; z-index: 3; top: 50%; right: 0; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 24px 0 0 24px; background: var(--af-reply-surface, #0f0f0f); }
 .af-map-controls::before, .af-map-controls::after { content: ''; position: absolute; right: 0; width: 24px; height: 24px; pointer-events: none; }
-.af-map-controls::before { bottom: 100%; background: radial-gradient(circle at top left, transparent 24px, #000 24.5px); }
-.af-map-controls::after { top: 100%; background: radial-gradient(circle at bottom left, transparent 24px, #000 24.5px); }
+.af-map-controls::before { bottom: 100%; background: radial-gradient(circle at top left, transparent 24px, var(--af-reply-surface, #0f0f0f) 24.5px); }
+.af-map-controls::after { top: 100%; background: radial-gradient(circle at bottom left, transparent 24px, var(--af-reply-surface, #0f0f0f) 24.5px); }
 .af-map-control { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-ds-border-button-secondary-low-default, #adb0b4); border-radius: 50%; background: transparent; cursor: pointer; }
 .af-map-control:hover { background: rgba(255,255,255,.1); }
 .af-map-control:focus-visible { outline: 2px solid var(--af-accent); outline-offset: 2px; }
@@ -406,8 +407,8 @@
   .af-map-control { width: 32px; height: 32px; }
   .af-map-controls { border-radius: 24px 0 0 24px; }
   .af-map-controls::before, .af-map-controls::after { width: 24px; height: 24px; }
-  .af-map-controls::before { background: radial-gradient(circle at top left, transparent 24px, #000 24.5px); }
-  .af-map-controls::after { background: radial-gradient(circle at bottom left, transparent 24px, #000 24.5px); }
+  .af-map-controls::before { background: radial-gradient(circle at top left, transparent 24px, var(--af-reply-surface, #0f0f0f) 24.5px); }
+  .af-map-controls::after { background: radial-gradient(circle at bottom left, transparent 24px, var(--af-reply-surface, #0f0f0f) 24.5px); }
   .conversation .af-trk { width: min(100%, 656px); margin-inline: auto; align-items: stretch; }
   .conversation .af-trk .af-map { height: clamp(300px, 38vh, 360px); }
   .conversation .af-trk .af-evs { max-width: 100%; }
@@ -421,8 +422,8 @@
   .af-map-control { width: 40px; height: 40px; }
   .af-map-controls { border-radius: 28px 0 0 28px; }
   .af-map-controls::before, .af-map-controls::after { width: 28px; height: 28px; }
-  .af-map-controls::before { background: radial-gradient(circle at top left, transparent 28px, #000 28.5px); }
-  .af-map-controls::after { background: radial-gradient(circle at bottom left, transparent 28px, #000 28.5px); }
+  .af-map-controls::before { background: radial-gradient(circle at top left, transparent 28px, var(--af-reply-surface, #0f0f0f) 28.5px); }
+  .af-map-controls::after { background: radial-gradient(circle at bottom left, transparent 28px, var(--af-reply-surface, #0f0f0f) 28.5px); }
   .af-track-meta { align-items: flex-start; flex-direction: column; gap: 8px; }
   .af-track-meta .af-desc { margin-left: 0; text-align: left; }
   .af-txt { font-size: 16px; line-height: 18px; }
@@ -757,4 +758,89 @@ body.af-vivo-on .af-pin { display: none !important; }
   .af-trk-island .af-qcard-head { flex-wrap: wrap; gap: 4px 10px; padding-right: 48px; }
   .af-quote-card.is-collapsed .af-qcard-head { flex-wrap: wrap; gap: 6px 10px; font-size: 14px; }
   .af-quote-card.is-collapsed .af-qcard-summary { max-width: none; }
+}
+
+/* === Respuestas de Antonia en el chat: sin trazo, sobre un gris más suave que la burbuja del usuario (#1b1b1b) ===
+   El borde queda transparente para no mover medidas. Campos, opciones y divisores internos conservan el suyo. */
+.conversation { --af-reply-surface: #0f0f0f; --af-reply-note: #0c0c0c; }
+.conversation :is(.af-card, .af-card.af-quote-card, .af-frm, .af-trk:not(.af-trk-island)) { border-color: transparent; background: var(--af-reply-surface); }
+.conversation .af-result-stack { background: var(--af-reply-note); }
+.conversation .af-result-stack > .af-note { background: transparent; }
+.conversation .af-car :is(.af-opt, .af-choice) { background: var(--af-reply-surface); }
+.conversation .af-turn .af-car :is(.af-opt, .af-choice):not(:hover):not(:focus-within) { border-color: transparent; }
+
+/* Resultados dentro del chat: una tarjeta anterior queda como registro, sin acciones. */
+.conversation .is-past :is(button, input):disabled { cursor: default; opacity: .5; }
+.conversation .af-quote-result .af-svc-cards { margin-bottom: 4px; }
+.conversation .af-turn .af-trk { margin-inline: 0; }
+.conversation .af-trk .af-track-meta { display: flex; flex-flow: row wrap; align-items: center; gap: 2px 8px; }
+.conversation .af-quote-result .af-result-values { align-items: flex-start; }
+.conversation .af-quote-result .af-f:not(.af-r) { max-width: 64%; }
+.conversation .af-quote-result .af-f .af-val { overflow: visible; white-space: normal; }
+
+/* === Más aire en los organismos del chat ===
+   Padding de 32 (24 en móvil) y una separación interna siempre menor que el padding, como pide CAOS. */
+.af-card.af-quote-card, .af-card.af-rcp, .conversation .af-trk, .af-frm { padding: 32px; }
+.af-card.af-quote-card, .af-result-stack { width: min(100%, 640px); }
+.conversation .af-trk { width: min(100%, 696px); gap: 24px; }
+.af-frm { width: min(100%, 528px); gap: 28px; }
+.af-card.af-rcp { gap: 16px; }
+.af-card.af-quote-card, .af-qcard-body { gap: 20px; }
+.af-result-stack > .af-quote-result { gap: 24px; }
+.af-result-detail { gap: 20px; }
+.af-quote-result .af-fees { gap: 10px; }
+.af-quote-result .af-total { margin-top: 0; padding-top: 20px; }
+.af-result-stack > .af-note { padding: 20px 32px; }
+.af-parcel-row { padding-block: 18px; }
+.af-quote-card.is-collapsed { padding-block: 24px; }
+.af-trk-head { gap: 8px; }
+.af-frm-fields { gap: 20px; }
+/* Títulos, etiquetas y valores del formulario comparten el mismo borde izquierdo. */
+.af-frm :is(.af-fld, .af-slot, .af-frm-h, .af-frm-note, .af-frm-consent) { padding-inline: 0; }
+@media (max-width: 600px) {
+  .af-card.af-quote-card, .af-card.af-rcp, .conversation .af-trk, .af-frm { padding: 24px; }
+  .af-quote-card.is-collapsed { padding-block: 20px; }
+  .af-result-stack > .af-note { padding: 16px 24px; }
+  .af-frm { gap: 24px; border-radius: 32px; }
+}
+
+/* === Opciones seleccionables ===
+   Cada opción es independiente y usa el mismo gris de la burbuja del usuario (#1b1b1b). */
+.conversation :is(.af-parcel-list, .af-service-list, .af-changes-list) { display: flex; flex-direction: column; gap: 8px; max-height: none; margin-top: 0; padding: 0; border: 0; overflow: visible; }
+.conversation :is(.af-parcel-row, .af-service-row, .af-change-item) { box-sizing: border-box; padding: 16px 20px; border: 0; border-radius: 16px; background: #1b1b1b; transition: background .18s, opacity .18s; }
+.conversation :is(.af-parcel-row, .af-service-row, .af-change-item):hover:not(:disabled) { opacity: 1; background: #26272a; }
+.conversation :is(.af-parcel-row, .af-service-row, .af-change-item):focus-visible { outline: 2px solid var(--af-accent); outline-offset: 2px; }
+.conversation :is(.af-parcel-row, .af-service-row)[aria-pressed="true"] { opacity: 1; background: #2e3033; }
+@media (max-width: 600px) {
+  .conversation :is(.af-parcel-row, .af-service-row, .af-change-item) { padding: 14px 16px; }
+}
+
+/* Diagramación común: qué es y su detalle a la izquierda; el dato para comparar, en una columna a la derecha. */
+.conversation :is(.af-parcel-row, .af-service-row, .af-change-item) { display: flex; align-items: center; justify-content: flex-start; gap: 16px; min-height: 72px; }
+.af-row-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #2e3033; }
+.conversation .af-row-icon img { width: 20px; height: 20px; }
+.conversation :is(.af-parcel-row:hover:not(:disabled), .af-parcel-row[aria-pressed="true"]) .af-row-icon { background: #45484d; }
+.af-row-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.af-row-copy b { color: #fefefe; font: 600 16px/20px var(--font, sans-serif); }
+.af-row-copy span { color: #adb0b4; font: 400 14px/18px var(--font, sans-serif); }
+.af-row-value { flex: none; color: #fefefe; font: 500 14px/18px var(--font, sans-serif); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.af-row-value.is-price { font-weight: 600; font-size: 18px; line-height: 22px; }
+/* Tag CAOS pequeño (Alert). */
+.af-row-tag { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 48px; background: #ffebc4; color: #664400; font: 500 12px/16px var(--font, sans-serif); white-space: nowrap; }
+@media (max-width: 600px) {
+  .conversation :is(.af-parcel-row, .af-service-row, .af-change-item) { gap: 12px; }
+  .af-row-value.is-price { font-size: 16px; line-height: 20px; }
+}
+
+/* === Resultado de la cotización: el costo es el dato principal de la tarjeta ===
+   Sube a tamaño de titular y el desglose baja de peso para no competir. */
+.conversation .af-quote-result .af-total { align-items: center; gap: 12px; padding-top: 24px; }
+.conversation .af-quote-result .af-total > span:first-child { color: #dbdde0; font: 500 16px/20px var(--font, sans-serif); }
+.conversation .af-quote-result .af-total-end { gap: 8px; }
+.conversation .af-quote-result .af-total .af-total-value { color: #fefefe; font: 600 40px/44px 'Prospero', var(--font, sans-serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.conversation .af-quote-result .af-fees-toggle { width: 32px; height: 32px; margin-right: -8px; }
+.conversation .af-quote-result .af-fees .af-pair span { color: #adb0b4; font: 400 14px/18px var(--font, sans-serif); }
+@media (max-width: 600px) {
+  .conversation .af-quote-result .af-total > span:first-child { font-size: 14px; line-height: 18px; }
+  .conversation .af-quote-result .af-total .af-total-value { font-size: 34px; line-height: 38px; }
 }

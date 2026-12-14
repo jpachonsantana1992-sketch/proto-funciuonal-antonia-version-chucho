@@ -563,11 +563,11 @@ body:has(#home.is-chat) .portal-home {
 .portal-eco-card--contain .portal-eco-media { background-size: contain; background-position: bottom center; }
 .portal-btn { opacity: var(--in, 1); }
 .portal-btn:hover { opacity: calc(var(--in, 1) * .72); }
-.has-parallax .portal-bg-media { inset: -12% 0; height: 124%; }
-.has-parallax .portal-eco-card:not(.portal-eco-card--contain) .portal-eco-media { inset: -10% 0; }
-.has-parallax .portal-reel-wrap video { position: relative; top: -9%; height: 118%; }
-@media (min-width: 761px) { .has-parallax .portal-feature-media { inset: -11% 0; height: 122%; } }
-@media (max-width: 760px) { .has-parallax .portal-feature-media { top: -9%; } }
+.has-parallax .portal-bg-media { inset: -6% 0; height: 112%; }
+.has-parallax .portal-eco-card:not(.portal-eco-card--contain) .portal-eco-media { inset: -5% 0; }
+.has-parallax .portal-reel-wrap video { position: relative; top: -4.5%; height: 109%; }
+@media (min-width: 761px) { .has-parallax .portal-feature-media { inset: -5.5% 0; height: 111%; } }
+@media (max-width: 760px) { .has-parallax .portal-feature-media { top: -5%; } }
 /* El margen de este título lo anulaba ".portal-home h2" y quedaba pegado al video. */
 .portal-home .portal-stories-heading { margin: 80px 0 40px; }
 @media (max-width: 760px) { .portal-home .portal-stories-heading { margin: 48px 0 24px; } }

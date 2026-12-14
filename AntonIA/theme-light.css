@@ -1,0 +1,106 @@
+/* AntonIA · modo claro.
+   El oscuro es la base: cada color fijo de las hojas quedó como var(--familia-hex, #hex), así que sin este tema nada cambia.
+   Aquí se definen esas variables con los valores Light de CAOS (caos/src/styles/tokens.css).
+   Familias: tx = texto, bd = borde, sf = superficie, al = superficie translúcida, ink = tinta translúcida. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --page: #fafbfc;
+  --ink: 29 28 28;
+  --shade: .22;
+
+  --tx-fefefe: #1d1c1c; --tx-f6f8f9: #1d1c1c; --tx-f1f0ef: #1d1c1c; --tx-e4e7ea: #2e3033; --tx-dbdde0: #45484d;
+  --tx-d2d2d2: #2e3033; --tx-cfd1d5: #5e6165; --tx-bcbab8: #45484d; --tx-adb0b4: #5e6165; --tx-898e98: #5e6165; --tx-7e8187: #5e6165;
+  --tx-45484d: #adb0b4; --tx-2e3033: #fefefe; --tx-1d1c1c: #fefefe; --tx-000000: #fefefe;
+  --tx-d6ccff: #4d2bd6; --tx-b295ff: #4d2bd6; --tx-b69cff: #4d2bd6; --tx-61a7f2: #2977cc; --tx-ffc2c2: #990000; --tx-f56262: #d62b2b;
+
+  --bd-fefefe: #1d1c1c; --bd-aeb1b5: #7e8187; --bd-adb0b4: #898e98; --bd-7e8187: #adb0b4; --bd-5e6165: #cfd1d5;
+  --bd-45484d: #dbdde0; --bd-2e3033: #e4e7ea; --bd-f56262: #d62b2b;
+
+  --sf-fefefe: #1d1c1c; --sf-fafbfc: #1d1c1c; --sf-f6f8f9: #1d1c1c; --sf-f0f2f4: #45484d; --sf-ededed: #2e3033; --sf-e4e7ea: #2e3033;
+  --sf-adb0b4: #898e98; --sf-898e98: #cfd1d5; --sf-7e8187: #adb0b4; --sf-5e6165: #cfd1d5;
+  --sf-45484d: #e4e7ea; --sf-2e3033: #eaedef; --sf-26272a: #eaedef; --sf-232325: #eaedef; --sf-1d1c1c: #fefefe; --sf-1b1b1b: #fefefe; --sf-17171a: #fefefe;
+  --sf-121212: #f6f8f9; --sf-0a0a0a: var(--page); --sf-000000: #fefefe;
+
+  --al-000000: 234 237 239; --al-0a0a0a: 250 251 252; --al-101012: 254 254 254; --al-111111: 254 254 254; --al-1d1c1c: 254 254 254;
+  --al-1e1d1c: 254 254 254; --al-1e1f22: 254 254 254; --al-2e3033: 234 237 239; --al-45484d: 69 72 77;
+
+  --white: #1d1c1c; --body: #5e6165; --surface: var(--page); --background-default-on-canva: #fefefe; --on-card: #f0f2f4;
+  --text-field-label: #2e3033; --text-field-label-secondary: #5e6165; --text-neutral-body: #5e6165; --text-disabled: #5e6165;
+  --border-fifth: #cfd1d5; --field-border: #cfd1d5; --field-disabled: #e4e7ea; --input-border-default: #e4e7ea; --border-general-tertiary: #898e98; --border-general-gray-fourth: #adb0b4;
+  --background-field-hover: rgb(234 237 239 / .6); --background-container-surface-opacity: #fefefecc;
+  --background-icon-low-contrast: #f0f2f4; --background-icon-high-contrast: #eaedef;
+  --error: #d62b2b; --error-text: #990000;
+  --bg-artifacts: rgb(254 254 254 / .78); --float-island-shadow-color: rgb(29 28 28 / .14);
+
+  --color-ds-text-neutral-white: #1d1c1c; --color-ds-text-neutral-heading: #1d1c1c; --color-ds-text-neutral-body: #45484d; --color-ds-text-neutral-gray: #5e6165;
+  --color-ds-text-neutral-gray-second: #5e6165; --color-ds-text-neutral-disabled-on-canva: #5e6165; --color-ds-text-field-label: #2e3033;
+  --color-ds-text-semantic-error: #990000; --color-ds-text-semantic-error-second: #990000; --color-ds-text-button-link-default: #2977cc;
+  --color-ds-border-general-default-on-canvas: #e4e7ea; --color-ds-border-general-default-on-card: #e4e7ea; --color-ds-border-general-gray-fourth: #cfd1d5; --color-ds-border-general-gray-fifth: #dbdde0;
+  --color-ds-border-field-default: #cfd1d5; --color-ds-border-button-secondary-low-default: #cfd1d5;
+  --color-ds-background-general-gray-secondary: #1d1c1c; --color-ds-background-general-gray-fifth: #cfd1d5; --color-ds-background-general-gray-sixth: #e4e7ea;
+  --color-ds-background-field-active-high-contrast: #2e3033; --color-ds-background-container-default-on-canva: #fefefe; --color-ds-background-container-hover-on-canva: #eaedef;
+  --color-ds-background-container-default-on-card: #e4e7ea; --color-ds-background-icon-default-on-card: #eaedef; --color-ds-background-tab-select-on-canva: #eaedef;
+}
+html[data-theme="light"] :is(.af-turn, .af-spin, .af-scrim, .af-sheet, .af-vivo, .af-pin) {
+  --af-surface: #fefefe; --af-on-canvas: #fefefe; --af-on-card: #f0f2f4; --af-gray-6: #e4e7ea; --af-gray-5: #adb0b4; --af-gray-4: #5e6165;
+  --af-white: #1d1c1c; --af-txt-gray: #45484d; --af-txt-body: #45484d; --af-txt-gray-2: #5e6165; --af-txt-disabled: #5e6165; --af-field-label: #2e3033;
+  --af-border-field: #dbdde0; --af-border-high: #cfd1d5; --af-border-chip: #cfd1d5; --af-btn-dark: #fefefe; --af-accent-soft: #4d2bd6;
+}
+/* Tarjeta gris suave sin trazo, con los seleccionables en blanco encima: el mismo escalón del oscuro. */
+html[data-theme="light"] .conversation { --af-reply-surface: #f0f2f4; --af-reply-note: #eaedef; }
+html[data-theme="light"] .message-user { background: #e4e7ea; }
+html[data-theme="light"] .field-summary { --sum-accent-soft: #4d2bd6; }
+html[data-theme="light"] #home .field { --stroke-mid: color-mix(in srgb, var(--field-active) 30%, #e4e7ea); --stroke-bottom: color-mix(in srgb, var(--field-active) 18%, #e4e7ea); }
+
+/* Glass claro: header, mosca y resúmenes. */
+html[data-theme="light"] .site-header:not(.is-process)::before,
+html[data-theme="light"] .site-header:not(.is-process) .header-artifact:not([hidden]) {
+  background: radial-gradient(ellipse 50% 120% at 5% -5%, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .4) 40%, transparent 100%), rgb(250 251 252 / .74) !important;
+  border-color: rgb(29 28 28 / .08); box-shadow: 0 14px 34px -14px rgb(29 28 28 / .28), inset 0 0 0 .5px rgb(29 28 28 / .06) !important;
+}
+html[data-theme="light"] #home .field.is-summary {
+  border-color: rgb(29 28 28 / .1) !important;
+  background: radial-gradient(ellipse 60% 90% at 4% -6%, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .4) 40%, transparent 100%), rgb(250 251 252 / .84) !important;
+}
+html[data-theme="light"] .summary-tabs { background: rgb(29 28 28 / .06); }
+html[data-theme="light"] .summary-tabs button[aria-selected="true"] { background: #fefefe; }
+
+/* Íconos SVG blancos: se invierten conservando el tono de los que tienen color. */
+html[data-theme="light"] :is(.site-header, .conversation, .composer, .interaction, .float-island, .portal-footer, .af-city-popup, .af-sheet) img[src$=".svg"],
+html[data-theme="light"] .intro-logo { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="light"] .field :is(.send, .expand) img { filter: brightness(0) invert(1) !important; }
+html[data-theme="light"] :is(.af-parcel-row, .af-service-row, .af-island-option) img[src*="rate-"] { filter: grayscale(1) brightness(1.1); }
+html[data-theme="light"] .af-track-place img { filter: brightness(0) opacity(.8); }
+
+/* Home: cambia la página; las fotos y sus textos blancos se conservan. */
+html[data-theme="light"] :is(.portal-home, .portal-stories, .portal-footer) { background: var(--page); }
+html[data-theme="light"] :is(.portal-section-title, .portal-stories-heading, .portal-footer-col h6) { color: #1d1c1c; }
+html[data-theme="light"] :is(.portal-footer-col a, .portal-footer-col span, .portal-copy) { color: #5e6165; }
+html[data-theme="light"] .portal-footer-bottom { border-top-color: #e4e7ea; }
+html[data-theme="light"] .portal-footer .portal-btn { background: #1d1c1c; color: #fefefe; }
+/* Omar pasa a tarjeta: un degradado a blanco sobre el agua oscura se vería lavado. */
+html[data-theme="light"] .portal-feature { width: calc(100% - 96px); margin-inline: auto; padding-left: clamp(40px, 5vw, 120px); border-radius: 40px; background: #00050c; }
+html[data-theme="light"] .portal-feature-scrim { background: linear-gradient(0deg, rgb(0 4 12 / .5) 0%, transparent 30%), linear-gradient(90deg, rgb(0 4 12 / .72) 0%, rgb(0 4 12 / .5) 30%, transparent 58%); }
+@media (max-width: 760px) {
+  html[data-theme="light"] .portal-feature { width: calc(100% - 32px); padding: 112vw 20px 40px; border-radius: 28px; }
+  html[data-theme="light"] .portal-feature-scrim { background: linear-gradient(0deg, #00050c 0%, rgb(0 4 12 / .6) 34%, transparent 58%); }
+}
+
+/* Cambio de tema: el color se abre en círculo desde el botón. */
+html.is-theming::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html.is-theming::view-transition-new(root) { mix-blend-mode: normal; animation: theme-reveal .7s cubic-bezier(.4, 0, .1, 1) both; }
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--tx0, 50%) var(--ty0, 0)); } to { clip-path: circle(150vmax at var(--tx0, 50%) var(--ty0, 0)); } }
+
+/* Créditos del mapa en claro. */
+html[data-theme="light"] .af-map .maplibregl-ctrl-attrib { background: rgb(254 254 254 / .8); color: #45484d; }
+html[data-theme="light"] .af-map .maplibregl-ctrl-attrib a { color: #45484d; }
+html[data-theme="light"] .af-map .maplibregl-ctrl-attrib-button { filter: none; }
+/* Los campos se leen en blanco sobre la tarjeta gris. */
+html[data-theme="light"] :is(.af-route-field, .af-route-swap, .af-value-input, .af-otp-digit, .af-pick:not([aria-checked="true"])) { background: #fefefe; }
+html[data-theme="light"] :is(.af-otp-digit, .af-pick):not(:focus) { border-color: #cfd1d5; }
+html[data-theme="light"] .af-otp.is-error .af-otp-digit { border-color: #d62b2b; }
+/* Seguimiento sobre el mapa claro. */
+html[data-theme="light"] .af-trk { --panel-shine: .9; --panel-fill: .74; --tab-on: 254 254 254; --tab-on-a: 1; }
+html[data-theme="light"] .af-trk:not(.af-trk-island) { --af-reply-surface: #f6f8f9; }
+html[data-theme="light"] .af-map-pin.destination img { filter: none; }
+html[data-theme="light"] .af-map-pin .pin-body { fill: #1d1c1c; stroke: #fefefe; }

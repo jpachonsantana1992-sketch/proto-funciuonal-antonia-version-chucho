@@ -55,10 +55,13 @@
     ['.portal-marquee-track', {slide: 260, pace: 5}]
   ];
 
+  // Intensidad general: 1 = el recorrido completo de la tabla. Los fondos se regulan aparte porque dependen del sobrante en CSS.
+  const FORCE = .38, DEPTH = .5;
   const items = [], paces = new Map();
   for (const [selector, opts] of SCENES) document.querySelectorAll(selector).forEach(el => {
-    paces.set(opts.pace, null);
-    items.push({el, ...opts, box: opts.bg !== undefined || opts.slide ? el.parentElement : opts.column ? el.parentElement : el});
+    const pace = 9 + opts.pace * .4; // Inercias cercanas entre sí: se nota el desfase, no el retraso.
+    paces.set(pace, null);
+    items.push({el, ...opts, pace, box: opts.bg !== undefined || opts.slide ? el.parentElement : opts.column ? el.parentElement : el});
   });
 
   let vh = innerHeight, running = false, last = 0, frame = 0;
@@ -76,22 +79,22 @@
     const s = it.el.style; s.translate = s.scale = s.opacity = s.willChange = ''; s.removeProperty('--in'); it.key = '';
   }
   function paint(it) {
-    const s = paces.get(it.pace), amount = small.matches ? .5 : 1, style = it.el.style;
+    const s = paces.get(it.pace), amount = FORCE * (small.matches ? .6 : 1), style = it.el.style;
     const near = it.boxTop < s + vh * 1.6 && it.boxTop + it.boxH > s - vh * .6;
     if (!near) { if (it.near !== false) { it.near = false; style.willChange = ''; } if (it.key && it.boxTop < s) return; }
     else if (!it.near) { it.near = true; style.willChange = 'translate, scale, opacity'; }
     let x = 0, y = 0, scale = 1, alpha = 1;
     const across = clamp((it.boxTop + it.boxH / 2 - s - vh / 2) / (vh / 2 + it.boxH / 2), -1, 1); // 1 entra por abajo, -1 sale por arriba
-    if (it.bg !== undefined) y = -across * it.bg * it.boxH;
+    if (it.bg !== undefined) y = -across * it.bg * DEPTH * it.boxH;
     else if (it.slide) x = -(1 - across) / 2 * it.slide * amount;
     else if (it.leave) { const t = clamp(s / (vh * .6), 0, 1); y = it.leave * t * amount; alpha = 1 - t; }
     else {
       const t = clamp((s + vh * (1 - it.at) - it.top) / (vh * it.span), 0, 1), rest = (1 - t) ** 3;
       x = (it.x || 0) * rest * amount; y = it.y * rest * amount;
-      if (it.zoom) scale = 1 - it.zoom * rest;
+      if (it.zoom) scale = 1 - it.zoom * FORCE * rest;
       if (it.drift) y += it.drift * across * amount;
-      if (it.column && !stacked.matches) y += it.column * across;
-      if (!it.solid) alpha = clamp(t * 1.7, 0, 1);
+      if (it.column && !stacked.matches) y += it.column * FORCE * across;
+      if (!it.solid) alpha = clamp(t * 2.4, 0, 1);
     }
     const key = `${x.toFixed(1)} ${y.toFixed(1)} ${scale.toFixed(4)} ${alpha.toFixed(3)}`;
     if (key === it.key) return;

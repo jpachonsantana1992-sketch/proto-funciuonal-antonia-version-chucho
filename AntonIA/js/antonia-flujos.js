@@ -263,7 +263,7 @@
     if ((S.step === 4 && d.value != null) || showControls) {
       const routeLabel = d.route ? `${d.route.o} → ${d.route.d}` : 'Origen → Destino';
       const val = d.value != null ? fmt(d.value) : '';
-      return `<div class="af-card af-progress af-quote-card af-value-card" data-quote-step="3">${quoteCardHead(routeLabel, {collapsible: true})}<div class="af-qcard-body"><form class="af-value-form" data-value-form novalidate><input type="text" inputmode="numeric" enterkeyhint="send" class="af-value-input" data-declared-input placeholder="Ingresa el valor declarado" value="${esc(val)}" aria-label="Ingresa el valor declarado" autocomplete="off"><button type="submit" class="af-value-submit" data-value-submit aria-label="Confirmar valor declarado"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d1c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form><p class="af-value-error" data-value-error hidden></p></div></div>`;
+      return `<div class="af-card af-progress af-quote-card af-value-card" data-quote-step="3">${quoteCardHead(routeLabel, {collapsible: true})}<div class="af-qcard-body"><form class="af-value-form" data-value-form novalidate><input type="text" inputmode="numeric" enterkeyhint="send" class="af-value-input" data-declared-input placeholder="Ingresa el valor declarado" value="${esc(val)}" aria-label="Ingresa el valor declarado" autocomplete="off"><button type="submit" class="af-value-submit" data-value-submit aria-label="Confirmar valor declarado"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--tx-1d1c1c, #1d1c1c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form><p class="af-value-error" data-value-error hidden></p></div></div>`;
     }
     return '';
   }
@@ -600,11 +600,13 @@
     };
     const tabs = [['mapa', 'Mapa'], ['historial', 'Historial'], ['vermas', 'Ver más']];
     const head = `<div class="af-trk-head"><div class="af-trk-title-row"><strong>Guía ${esc(t.guia)}</strong><strong>Medellín → Abejorral</strong></div><div class="af-track-meta"><span class="af-track-service">Mensajería expresa</span><span class="af-track-dot">·</span><span>${esc(estado()[0] || 'Entrega en dirección')}</span><span class="af-track-dot">·</span><span>Sin cobro</span></div></div>`;
-    let h = `<div class="af-trk${isIsland ? ' af-trk-island' : ''}">${head}`;
+    // El mapa es el contenedor; todo lo demás vive en un panel flotante (hoja inferior en móvil).
+    let h = `<div class="af-trk${isIsland ? ' af-trk-island' : ''}" data-view="${t.tab}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}<section class="af-trk-panel" aria-label="Detalle del envío"><button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}`;
     h += `<div class="af-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="af-tab" role="tab" data-tab="${k}" aria-selected="${t.tab === k}">${tabIcons[k]}${l}</button>`).join('')}</div>`;
     h += '<div class="af-tab-panel">';
     if (t.tab === 'mapa') {
-      h += mapHTML(false);
+      const now = TRACK_STEPS[trackStepIndex()];
+      h += `<ol class="af-trk-stops"><li class="is-from"><b>Medellín</b><span>Origen</span></li><li class="is-now"><b>${esc(now.title)}</b><span>${esc(now.date || now.description)}</span></li><li class="is-to"><b>Abejorral</b><span>Destino</span></li></ol>`;
     } else if (t.tab === 'historial') {
       const activeStep = trackStepIndex();
       const events = TRACK_STEPS.map((step, index) => {
@@ -616,9 +618,9 @@
     } else {
       const unlocked = Boolean(t.verMasVerified || t.auth === 'ok');
       if (!unlocked) {
-        const lockIcon = `<div class="af-vermas-lock-icon" aria-hidden="true"><span class="af-vermas-lock-solid"></span><span class="af-vermas-lock-dashed"></span><span class="af-vermas-lock-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d6ccff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg></span></div>`;
+        const lockIcon = `<div class="af-vermas-lock-icon" aria-hidden="true"><span class="af-vermas-lock-solid"></span><span class="af-vermas-lock-dashed"></span><span class="af-vermas-lock-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx-d6ccff, #d6ccff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg></span></div>`;
         h += `<div class="af-vermas-card af-vermas-lock-card"><span class="af-vermas-card-title">Datos del envío</span><div class="af-vermas-lock-body">${lockIcon}<strong>Verifica tu identidad</strong><p>Para acceder a la información completa de este envío debes ser el remitente o el destinatario</p><button type="button" class="af-cta af-cta--sm" data-vermas-verify>Recibir código</button></div></div>`;
-        return h + '</div></div>';
+        return h + '</div></section></div>';
       } else {
         const envioOpen = t.envioOpen !== false;
         const envioRows = [
@@ -679,10 +681,10 @@
             </button>
           </div>
         </div>`;
-        return h + '</div></div>';
+        return h + '</div></section></div>';
       }
     }
-    return h + '</div><button type="button" class="af-cta" data-modify>Modificar envío</button></div>';
+    return h + '</div><button type="button" class="af-cta" data-modify>Modificar envío</button></section></div>';
   }
   function itemHTML(v) {
     switch (v.t) {
@@ -920,7 +922,13 @@
   function refreshTrackCard() {
     const card = currentCard('.af-trk');
     if (!card || !S.tr?.guia) return null;
+    // El mapa se conserva entre vistas: solo cambia el panel, que anima su altura.
+    const map = card.querySelector('.af-map-wrap'), from = card.querySelector('.af-trk-panel')?.offsetHeight;
     const fresh = swapCard(card, trackHTML());
+    if (map) fresh.querySelector('.af-map-wrap')?.replaceWith(map);
+    const panel = fresh.querySelector('.af-trk-panel'), to = panel?.offsetHeight;
+    if (from && to && from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches) panel.animate([{height: `${from}px`}, {height: `${to}px`}], {duration: 380, easing: 'cubic-bezier(.32, .72, 0, 1)'});
+    map?.querySelector('.af-map')?.dispatchEvent(new Event('antonia:panel'));
     if (PROCESS_REFS.tracking === card) PROCESS_REFS.tracking = fresh;
     if (PROCESS_REFS.change === card) PROCESS_REFS.change = fresh;
     if (VIVO.card === card) watchCard(fresh);
@@ -1731,7 +1739,7 @@
     }
     const tab = e.target.closest('[data-tab]');
     if (tab && S.tr) {
-      S.tr.tab = tab.dataset.tab;
+      S.tr.tab = tab.dataset.tab; S.tr.sheetClosed = false;
       refreshTrackCard()?.querySelector(`[data-tab="${S.tr.tab}"]`)?.focus({preventScroll: true});
       return;
     }
@@ -1740,6 +1748,11 @@
       S.tr.auth = 'role';
       userBubble('Recibir código');
       agent('Para ver los datos completos del envío necesito validar tu identidad. Indícame si eres <b>remitente</b> o <b>destinatario</b>:', [], [{t: 'role-chips'}, {t: 'alert', html: 'Por seguridad, solo quien envía o recibe el paquete puede ver esta información.'}]);
+      return;
+    }
+    if (e.target.closest('[data-trk-handle]') && S.tr?.guia) {
+      S.tr.sheetClosed = !S.tr.sheetClosed;
+      refreshTrackCard()?.querySelector('[data-trk-handle]')?.focus({preventScroll: true});
       return;
     }
     if (e.target.closest('[data-toggle-envio]') && S.tr?.guia) {

@@ -757,53 +757,8 @@ body:has(#home.is-chat) { overflow: hidden; }
 /* === Aurora Body Animation (solo voz en móvil) · #7E4FFF usuario / #E4E7EA sistema === */
 @property --shimmer-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 @property --shimmer-orbit { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-.mobile-voice-aurora { display: none; }
 @media (max-width: 760px) {
-  .mobile-voice-aurora:not([hidden]) {
-    --v-dim: #452b8c; --v-base: #7e4fff; --v-mid: #9872ff; --v-soft: #b295ff; --v-lite: #cbb8ff;
-    display: block; position: fixed; inset: 0; border-radius: 0; overflow: hidden; pointer-events: none; z-index: 1;
-  }
-  .mobile-voice-aurora.is-ai-speaking {
-    --v-dim: #898e98; --v-base: #e4e7ea; --v-mid: #eef0f2; --v-soft: #f5f6f8; --v-lite: #ffffff;
-  }
-  .mobile-voice-aurora .aurora-ring { display: none; }
-  .mobile-voice-aurora .aurora-blob {
-    position: absolute; inset: -48px;
-    border-radius: 38% 62% 54% 46% / 65% 35% 58% 42%;
-    background:
-      radial-gradient(ellipse at 20% 20%, rgba(178, 149, 255, .55), transparent 62%),
-      conic-gradient(
-        from calc(var(--shimmer-angle) + var(--shimmer-orbit)) at 43% 64%,
-        var(--v-dim) 0deg, var(--v-base) 55deg, var(--v-mid) 115deg,
-        var(--v-soft) 165deg, var(--v-lite) 195deg, var(--v-base) 265deg, var(--v-dim) 360deg
-      );
-    background-size: 145% 180%, 100% 100%;
-    background-position: 0% 40%, center;
-    filter: blur(40px) saturate(130%);
-    opacity: .55;
-    transition: opacity 160ms ease;
-    animation: shimmer-flow 5000ms linear infinite, shimmer-orbit 20000ms linear infinite, shimmer-plasma 5700ms linear infinite;
-  }
-  .mobile-voice-aurora.is-ai-speaking .aurora-blob {
-    background:
-      radial-gradient(ellipse at 20% 20%, rgba(228, 231, 234, .45), transparent 62%),
-      conic-gradient(
-        from calc(var(--shimmer-angle) + var(--shimmer-orbit)) at 43% 64%,
-        var(--v-dim) 0deg, var(--v-base) 55deg, var(--v-mid) 115deg,
-        var(--v-soft) 165deg, var(--v-lite) 195deg, var(--v-base) 265deg, var(--v-dim) 360deg
-      );
-  }
-  .mobile-voice-aurora .phone-vignette { display: none; }
-  .mobile-voice-aurora .glow-frame {
-    position: fixed; inset: 0; border-radius: 0; z-index: 30; pointer-events: none;
-    transition: box-shadow 150ms ease;
-  }
   #home { position: relative; z-index: 4; }
-  body:has(#mobile-voice-aurora:not([hidden])) .input-aura,
-  .field.is-dictating > .input-aura { display: none; }
-  .field.is-dictating,
-  .field.is-dictating.is-listening,
-  .field.is-dictating:focus-within:not(:has(textarea:disabled)) { border-color: rgb(var(--ink, 255 255 255) / .14) !important; }
   .voice-capture #voice-delete { display: none; }
 }
 @keyframes shimmer-flow { from { --shimmer-angle: 0deg; } to { --shimmer-angle: 360deg; } }
@@ -813,7 +768,6 @@ body:has(#home.is-chat) { overflow: hidden; }
   35% { opacity: .8; transform: translate(2px, -2px) scale(1.005, 1.13); border-radius: 57% 43% 65% 35% / 35% 60% 40% 65%; background-position: 70% 60%, center; }
   72% { opacity: .65; transform: translate(-1px, 2px) scale(.997, 1.06); border-radius: 45% 55% 30% 70% / 55% 40% 65% 35%; background-position: 100% 30%, center; }
 }
-@media (prefers-reduced-motion: reduce) { .mobile-voice-aurora .aurora-blob { animation: none; } }
 
 /* === Botón + y dropdown CAOS · Figma 2520:34691 === */
 .field > .input-add {
@@ -1877,12 +1831,6 @@ html, body { overflow-x: clip; }
 .field:not(.has-liquid) > .input-liquid, .field.has-liquid > .input-aura { display: none !important; }
 .input-sheen { position: absolute; z-index: 3; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
 .field:not(.has-liquid) > .input-sheen { display: none; }
-.voice-liquid { display: none; }
-@media (max-width: 760px) {
-  .field.is-dictating > .input-liquid { display: none; }
-  .mobile-voice-aurora.has-liquid .voice-liquid { display: block; position: absolute; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px); z-index: 2; filter: blur(14px); }
-  .mobile-voice-aurora.has-liquid .glow-frame { box-shadow: none !important; }
-}
 /* Los controles de voz entran con el mismo ritmo, no de golpe. */
 @media (prefers-reduced-motion: no-preference) {
   .voice-capture:not([hidden]) .voice-action { animation: voice-control-in 420ms cubic-bezier(.22, 1.2, .36, 1) both; }
@@ -1897,13 +1845,6 @@ html, body { overflow-x: clip; }
     linear-gradient(var(--sf-0a0a0a, #0a0a0a), var(--sf-0a0a0a, #0a0a0a)) padding-box,
     linear-gradient(180deg, var(--stroke-top), var(--stroke-mid) 55%, var(--stroke-bottom)) border-box,
     var(--sf-0a0a0a, #0a0a0a);
-}
-@media (max-width: 760px) {
-  /* Por encima del chat: sus fundidos de arriba y abajo tapaban parte del marco. */
-  body:has(#home.is-chat) .mobile-voice-aurora:not([hidden]) { z-index: 40; }
-  .mobile-voice-aurora { transition: opacity 600ms var(--focus-ease, ease); }
-  .mobile-voice-aurora.is-leaving { opacity: 0; }
-  .mobile-voice-aurora:not([hidden], .is-leaving) { animation: voice-light-in 700ms ease both; }
 }
 @keyframes voice-light-in { from { opacity: 0; } }
 .voice-turn { position: absolute; top: 22px; left: 22px; margin: 0; color: var(--tx-fefefe, #fefefe); font: 400 var(--composer-text-size)/var(--composer-text-line-height) var(--font); }
@@ -1926,11 +1867,6 @@ html, body { overflow-x: clip; }
 </style>
 </head>
 <body>
-<div class="mobile-voice-aurora" id="mobile-voice-aurora" aria-hidden="true" hidden>
-  <div class="aurora-ring"><div class="aurora-blob" id="mobile-aurora-blob"></div></div>
-  <div class="phone-vignette"></div>
-  <div class="glow-frame" id="mobile-glow-frame"></div>
-</div>
 <!-- Enlace de accesibilidad -->
 <a class="skip" href="#message">Ir al mensaje</a>
 <!-- Fondo de puntos: spotlight, magnetismo y ondas de opacidad -->
@@ -2946,67 +2882,23 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   const originalTabIndex = input.getAttribute('tabindex');
   let session = null, writing = false, sendingVoiceTurn = false, noticeTimer = 0, outputMuted = false, aiSpeaking = false, networkWarning = false, closeTimer = 0;
 
-  const mobileAurora = document.querySelector('#mobile-voice-aurora');
-  const mobileAuroraBlob = document.querySelector('#mobile-aurora-blob');
-  const mobileGlowFrame = document.querySelector('#mobile-glow-frame');
-  const isMobileAuroraViewport = () => window.matchMedia('(max-width: 760px)').matches;
-  let mobileAuroraRaf = 0, mobileSpeechEnergy = 0, mobileAuroraLevel = 0.18;
-  function applyMobileAurora(v, speakingAi) {
-    if (!mobileAurora || !mobileAuroraBlob || !mobileGlowFrame) return;
-    mobileAurora.classList.toggle('is-ai-speaking', speakingAi);
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const clamped = Math.max(0, Math.min(1, v));
-    mobileAuroraBlob.style.opacity = lerp(0.45, 1.0, clamped).toFixed(3);
-    const rgb = speakingAi ? '228,231,234' : '126,79,255';
-    const s = lerp(0.32, 0.95, clamped).toFixed(3);
-    const m = lerp(0.20, 0.70, clamped).toFixed(3);
-    const l = lerp(0.10, 0.46, clamped).toFixed(3);
-    const xl = lerp(0.04, 0.22, clamped).toFixed(3);
-    mobileGlowFrame.style.boxShadow = [
-      `inset 0 0 1px 1.5px rgba(${rgb},${s})`,
-      `inset 0 0 4px 3px rgba(${rgb},${m})`,
-      `inset 0 0 10px 5px rgba(${rgb},${l})`,
-      `inset 0 0 26px 10px rgba(${rgb},${xl})`
-    ].join(',');
-  }
-  function tickMobileAurora() {
-    if (!session || !isMobileAuroraViewport()) {
-      mobileAuroraRaf = 0;
-      if (mobileAurora && !field.classList.contains('is-voice-closing')) mobileAurora.hidden = true;
-      return;
-    }
-    if (mobileAurora) mobileAurora.hidden = false;
+  // En celular no hay medidor de volumen: el reconocimiento marca cuándo hay voz. En silencio el borde queda tenue; al hablar sube y late suave.
+  let estimateRaf = 0, mobileSpeechEnergy = 0;
+  function estimateVoice() {
+    estimateRaf = 0;
+    if (!session) { voiceSignal.level = 0; return; }
     mobileSpeechEnergy *= 0.965; // Baja despacio: entre palabra y palabra la luz no se apaga.
-    let target = 0.18 + 0.07 * Math.sin(performance.now() * 0.0024);
-    if (aiSpeaking) {
-      target = 0.65 + 0.18 * Math.sin(performance.now() * 0.006);
-    } else if (session.phase === 'recording') {
-      target = Math.max(0.28, mobileSpeechEnergy);
-    }
-    mobileAuroraLevel += (target - mobileAuroraLevel) * 0.16;
-    applyMobileAurora(mobileAuroraLevel, aiSpeaking);
-    if (!canMeter) {
-      // En móvil no hay medidor: el reconocimiento marca cuándo hay voz. En silencio queda la luz base; al hablar crece y late suave.
-      const t = performance.now() / 1000, voice = session.phase === 'recording' ? mobileSpeechEnergy : 0;
-      voiceSignal.level += (Math.max(0, voice * (.72 + .28 * Math.sin(t * 5.2)) - .04) - voiceSignal.level) * .18;
-    }
-    mobileAuroraRaf = requestAnimationFrame(tickMobileAurora);
+    const t = performance.now() / 1000, voice = session.phase === 'recording' ? mobileSpeechEnergy : 0;
+    voiceSignal.level += (Math.max(0, voice * (.72 + .28 * Math.sin(t * 5.2)) - .04) - voiceSignal.level) * .18;
+    estimateRaf = requestAnimationFrame(estimateVoice);
   }
-  function syncMobileAurora() {
-    if (!mobileAurora) return;
-    const active = Boolean(session && isMobileAuroraViewport());
-    mobileAurora.classList.toggle('is-leaving', !active && field.classList.contains('is-voice-closing'));
-    if (active || !field.classList.contains('is-voice-closing')) mobileAurora.hidden = !active;
-    if (active && !mobileAuroraRaf) mobileAuroraRaf = requestAnimationFrame(tickMobileAurora);
-    if (!active && mobileAuroraRaf) { cancelAnimationFrame(mobileAuroraRaf); mobileAuroraRaf = 0; }
-  }
+  function syncVoiceEstimate() { if (!canMeter && session && !estimateRaf) estimateRaf = requestAnimationFrame(estimateVoice); }
   function syncAuraState() {
     const lost = navigator.onLine === false;
     const unstable = !lost && (networkWarning || ['slow-2g', '2g'].includes(network?.effectiveType) || network?.rtt > 500 || (network?.downlink > 0 && network.downlink < .6));
     field.classList.toggle('is-connection-lost', lost);
     field.classList.toggle('is-connection-unstable', unstable);
     field.classList.toggle('is-ai-speaking', aiSpeaking && !lost && !unstable);
-    syncMobileAurora();
   }
   // El resplandor líquido (js/input-liquid.js) lee el volumen y los graves, medios y agudos de la voz.
   const voiceSignal = window.GenuiVoiceSignal = window.GenuiVoiceSignal || {level: 0, low: 0, mid: 0, high: 0};
@@ -3038,7 +2930,6 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     const audio = event.detail instanceof HTMLMediaElement ? event.detail : event.detail?.audio;
     if (audio instanceof HTMLMediaElement) audio.muted = outputMuted;
   });
-  window.matchMedia('(max-width: 760px)').addEventListener?.('change', syncMobileAurora);
   window.addEventListener('online', syncAuraState);
   window.addEventListener('offline', syncAuraState);
   network?.addEventListener?.('change', syncAuraState);
@@ -3090,13 +2981,13 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     // Al cerrar, los controles y el resplandor se van con un fundido y el campo vuelve a su forma normal.
     const closing = !active && field.classList.contains('is-dictating');
     if (active || closing) { clearTimeout(closeTimer); panel.hidden = false; field.classList.toggle('is-voice-closing', closing); }
-    if (closing) closeTimer = setTimeout(() => { panel.hidden = true; if (mobileAurora) mobileAurora.hidden = true; field.classList.remove('is-voice-closing'); }, 620);
+    if (closing) closeTimer = setTimeout(() => { panel.hidden = true; field.classList.remove('is-voice-closing'); }, 620);
     else if (!active && !field.classList.contains('is-voice-closing')) panel.hidden = true;
     panel.inert = !active;
     field.classList.toggle('is-dictating', active);
     field.classList.toggle('is-listening', current?.phase === 'recording');
     microphone.setAttribute('aria-pressed', String(current?.phase === 'recording'));
-    syncMobileAurora(); syncTurn();
+    syncVoiceEstimate(); syncTurn();
     if (active) {
       input.tabIndex = -1; panel.dataset.state = current.phase;
       const paused = current.phase === 'paused';
@@ -3462,14 +3353,14 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-chips4">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-hitos1">
     <link rel="stylesheet" href="theme-light.css?v=20261214-8">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
 <script src="js/antonia-map.js?v=20261214-mapa10"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261214-1"></script>
 <script src="js/antonia-flujos.js?v=20261214-tabs1"></script>
-<script src="js/input-liquid.js?v=20261214-14"></script>
+<script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
 <script src="js/input-summary.js?v=20261214-9"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>

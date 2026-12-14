@@ -527,26 +527,6 @@
   /* Conserva el grupo con su path curvo; solo quedan ocultos zoom + y zoom −. */
   .af-map-controls > .af-map-control[aria-label="Acercar mapa"],
   .af-map-controls > .af-map-control[aria-label="Alejar mapa"] { display: none; }
-
-  /* Durante voz, la aurora llega a ambos bordes seguros del viewport móvil. */
-  .field.is-dictating > .input-aura {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: var(--genui-viewport-height, 100dvh);
-    translate: none;
-    scale: 1;
-    opacity: var(--voice-aura-opacity);
-  }
-
-  .field.is-dictating > .input-aura::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    box-shadow: inset 0 0 72px 18px color-mix(in srgb, var(--aurora-tone) 40%, transparent);
-    opacity: .8;
-  }
 }
 
 
@@ -929,7 +909,7 @@ body.af-vivo-on .af-pin { display: none !important; }
 .conversation .af-trk .af-trk-panel > .af-tab-panel { flex: 1 1 0; display: flex; flex-direction: column; }
 .af-trk-panel > .af-tab-panel > * { flex: none; }
 .af-trk-panel .af-trk-stops { flex: 1 0 auto; gap: 0; }
-.af-trk-panel .af-trk-stops li:not(:last-child) { flex: 1 0 auto; padding-bottom: 16px; }
+.af-trk-panel .af-trk-stops li:not(:last-child) { flex: none; padding-bottom: 32px; }
 .af-trk-panel .af-trk-stops li:not(:last-child)::after { bottom: 2px; }
 .conversation .af-trk .af-trk-panel > .af-tab-panel > .af-vermas-lock-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 @container seguimiento (max-width: 619px) {

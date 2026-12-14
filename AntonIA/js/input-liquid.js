@@ -7,8 +7,6 @@
   const field = document.querySelector('#message-field'), input = document.querySelector('#message');
   if (!field || !input) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width: 760px)');
-  const mobileVoice = document.querySelector('#mobile-voice-aurora');
   const signal = window.GenuiVoiceSignal = window.GenuiVoiceSignal || {level: 0, low: 0, mid: 0, high: 0};
   const TAU = Math.PI * 2, PAD = 72, SCALE = .5; // El desenfoque CSS permite dibujar a media resolución.
 
@@ -21,7 +19,6 @@
   const halo = makeCanvas('input-liquid', field);
   // Brillo nítido sobre el trazo; va encima del campo y avanza con la misma luz.
   const sheen = makeCanvas('input-sheen', field); field.append(sheen.canvas);
-  const frame = mobileVoice ? makeCanvas('voice-liquid', mobileVoice) : null;
   if (!halo.ctx) { halo.canvas.remove(); return; }
 
   // Perímetro redondeado con posición, normal y avance (0–1) de cada punto.
@@ -79,10 +76,8 @@
     // Voz: el mismo borde sutil del reposo, sin resplandor alrededor. Con la voz el borde sube apenas de intensidad,
     // y cuando habla AntonIA late con otro tono y ritmo.
     if (list.contains('is-dictating')) {
-      // En móvil la luz va en el marco de la pantalla, que sí necesita más recorrido.
-      const framed = mobile.matches && frame && !mobileVoice.hidden, light = Math.max(0, body.level.value);
-      const voice = framed ? {base: 0, wave: 0, glow: .2 + light * .58, pace: .8 + light * .7, trail: 9}
-        : {base: -6 + light * 4, wave: 2.5 + light * 1.5, glow: .3 + light * .2, pace: .6 + light * .5, trail: 12};
+      const light = Math.max(0, body.level.value);
+      const voice = {base: -6 + light * 4, wave: 2.5 + light * 1.5, glow: .3 + light * .2, pace: .6 + light * .5, trail: 12};
       if (list.contains('is-ai-speaking')) return {...voice, level: .5 + .34 * Math.sin(clock * 2.9)};
       // La voz normal ocupa la parte baja del medidor: la curva la sube para que se note sin tener que gritar.
       if (list.contains('is-listening')) return {...voice, level: .06 + .94 * Math.pow(Math.min(1, Math.max(0, signal.level)), .55)};
@@ -120,7 +115,7 @@
     }
     ctx.closePath();
   }
-  function paint(surface, inward) {
+  function paint(surface) {
     const {ctx, canvas, width, height, pad} = surface;
     if (!ctx || !width) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -131,10 +126,8 @@
       [1.9, 1.35, tone(.35, 0, glow * .55)], [0, 1, tone(0, 0, glow * .8)], [-1.1, .62, tone(.45, 255, glow * .6)]
     ]) {
       ctx.beginPath();
-      if (inward) { // Voz en móvil: marco recto, pegado a los bordes de la pantalla.
-        const edge = (4 + 20 * Math.max(0, body.level.value)) * size; ctx.rect(-40, -40, width + 80, height + 80); ctx.rect(edge, edge, width - edge * 2, height - edge * 2);
-      } else trace(ctx, surface, shift, size);
-      ctx.fillStyle = fill; ctx.fill(inward ? 'evenodd' : 'nonzero');
+      trace(ctx, surface, shift, size);
+      ctx.fillStyle = fill; ctx.fill();
     }
     // Luces que derivan dentro del líquido, sin salirse de él.
     ctx.globalCompositeOperation = 'source-atop';
@@ -184,17 +177,12 @@
     phase[0] += dt * .75 * pace; phase[1] += dt * 1.15 * pace; phase[2] += dt * 1.7 * pace; phase[3] += dt * .9 * pace;
     tour = (tour + dt * .13 * pace) % 1; // Una vuelta completa tarda unos 13 s en focus y 17 s en reposo.
     for (let i = 0; i < 3; i++) color[i] += (goalColor[i] - color[i]) * (1 - Math.exp(-dt * 5));
-    if (frame && mobile.matches && !mobileVoice.hidden) {
-      if (frame.width !== innerWidth || frame.height !== innerHeight) measure(frame, innerWidth, innerHeight, 1, 32);
-      paint(frame, true);
-    }
-    if (!frame || !mobile.matches || !field.classList.contains('is-dictating')) paint(halo, false);
+    paint(halo);
     paintSheen();
     raf = requestAnimationFrame(tick);
   }
   function wake() {
     field.classList.toggle('has-liquid', !reduce.matches);
-    mobileVoice?.classList.toggle('has-liquid', !reduce.matches);
     if (!raf && !reduce.matches && !document.hidden && visible) raf = requestAnimationFrame(tick);
   }
 
@@ -204,7 +192,7 @@
     measure(halo, field.clientWidth, field.clientHeight, radius, PAD);
     Object.assign(sheen, {width, height, points: outline(width, height, radius, 480)});
     sheen.canvas.width = Math.round(width * dpr); sheen.canvas.height = Math.round(height * dpr);
-    if (raf) { paint(halo, false); paintSheen(); } // Cambiar el tamaño borra el lienzo: se repinta en el mismo cuadro.
+    if (raf) { paint(halo); paintSheen(); } // Cambiar el tamaño borra el lienzo: se repinta en el mismo cuadro.
   }).observe(field);
   new MutationObserver(readColor).observe(field, {attributes: true, attributeFilter: ['class']});
   new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; wake(); }, {rootMargin: '80px'}).observe(field);

@@ -636,8 +636,6 @@ body:has(#home.is-chat) { overflow: hidden; }
 
 .field .send {
   position: absolute;
-  right: 11px;
-  bottom: 12px;
   top: auto;
   transform: none;
   width: 40px;
@@ -689,8 +687,6 @@ body:has(#home.is-chat) { overflow: hidden; }
 
 .field > .expand {
   position: absolute;
-  right: 11px;
-  bottom: 12px;
   top: auto;
   transform: none;
   width: 40px;
@@ -699,7 +695,11 @@ body:has(#home.is-chat) { overflow: hidden; }
   border: 0;
   border-radius: 50%;
 }
-.field > :is(.send, .expand) { background: var(--color-ds-primitives-color-primary-b01, #fefefe); }
+.field > :is(.send, .expand) {
+  right: 12px;
+  bottom: 12px;
+  background: var(--color-ds-primitives-color-primary-b01, #fefefe);
+}
 .field > :is(.send, .expand):hover { background: var(--color-ds-primitives-color-primary-g04, #eaedef); border-color: transparent; }
 .field > :is(.send, .expand) img { width: 20px; height: 20px; filter: brightness(0); }
 
@@ -1242,8 +1242,6 @@ dialog p {
   #home.is-otp-entry > .interaction { display: none; }
   .field label { left: 22px; right: 22px; }
   .field textarea { padding-inline: 22px; }
-  .field > .expand { right: 6px; width: 40px; height: 40px; }
-  .field > .send { right: 6px; width: 40px; height: 40px; }
   .field > .input-add { left: 6px; width: 44px; height: 44px; }
   .voice-capture { inset: 0; gap: 0; padding: 0; }
   .voice-action { flex-basis: 44px; width: 44px; height: 44px; }
@@ -1593,7 +1591,7 @@ dialog p {
 /* === Resumen del flujo · js/input-summary.js ===
    El campo se convierte en un panel glass y conserva su barra inferior, como una sola pieza. */
 .summary-toggle {
-  position: absolute; z-index: 5 !important; right: 59px; bottom: 12px; width: 40px; height: 40px; padding: 0;
+  position: absolute; z-index: 5 !important; right: 60px; bottom: 12px; width: 40px; height: 40px; padding: 0;
   display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(var(--al-2e3033, 46 48 51) / .7); color: var(--tx-fefefe, #fefefe); cursor: pointer;
   transition: right 520ms cubic-bezier(.3, .9, .3, 1), bottom 520ms cubic-bezier(.3, .9, .3, 1), background var(--transition), opacity 200ms ease;
 }
@@ -1763,7 +1761,6 @@ dialog p {
 }
 @keyframes summary-arrive { from { opacity: 0; transform: translateX(28px) scale(.5); } }
 @media (max-width: 760px) {
-  .summary-toggle { right: 54px; }
   .summary-scroll { padding: 20px 20px 0; }
   .summary-tabs { margin: 16px 60px 0 12px; gap: 0; }
   .summary-tabs button { padding: 0 8px; font-size: 13px; }

@@ -1141,6 +1141,12 @@ dialog p {
   border-radius: 24px;
 }
 
+.camera-dialog { background: var(--on-card); color: var(--tx-fefefe, #fefefe); }
+.camera-dialog video { display: block; width: 100%; max-height: 52dvh; border-radius: 16px; background: var(--sf-2e3033, #2e3033); }
+.camera-dialog video[hidden], .camera-dialog p:empty { display: none; }
+.camera-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.camera-actions .dialog-close:disabled { opacity: .45; }
+
 /* === Diseño adaptable === */
 @media (min-width: 1600px) {
   main {
@@ -1479,7 +1485,7 @@ dialog p {
 .field:not(.is-dictating) > :is(.send, .expand) {
   transition: opacity 320ms var(--focus-ease), visibility 0s, background var(--transition);
 }
-.field:not(.is-dictating) > :is(.send, .expand) img { transition: opacity 320ms var(--focus-ease), transform 320ms var(--focus-ease); }
+.field:not(.is-dictating) > :is(.send, .expand) img { transition: opacity 320ms var(--focus-ease), transform 320ms var(--focus-ease), rotate 600ms var(--focus-ease); }
 .field:not(.is-dictating) > .send { z-index: 3; }
 .field:not(.is-dictating):not(.filled):not(:has(textarea:focus)) > .send { opacity: 0; visibility: hidden; transition-delay: 0s, 320ms, 0s; }
 .field:not(.is-dictating):not(.filled):not(:has(textarea:focus)) > .send img { transform: scale(.6) rotate(-30deg); }
@@ -1515,18 +1521,21 @@ dialog p {
 #home .field.is-compact > .expand img { opacity: 1; transform: none; }
 
 /* Botón de la IA: al pasar el cursor salen sus funciones. */
-.field > .expand img { width: 22px; height: 22px; }
+.field > .expand img { width: 22px; height: 22px; transform-origin: center; }
 .field > .expand:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
 
 /* Funciones de la IA en abanico: botones circulares sin trazo que salen al pasar el cursor; en táctil, con un toque.
    El menú mide cero y queda centrado en el botón; js fija --x y --y de cada opción. */
+.attachment-menu { --fan-size: 52px; --fan-radius: 116px; }
 .attachment-menu, .attachment-menu:popover-open {
   display: block; width: 0; height: 0; min-width: 0; max-height: none; padding: 0; border: 0; overflow: visible; background: none; box-shadow: none;
 }
+@media (max-width: 760px) { .attachment-menu { --fan-size: 44px; --fan-radius: 104px; } }
 .attachment-menu:not(:popover-open) { display: none; }
 .attachment-menu > button {
-  --delay: calc(var(--i) * 45ms);
-  position: absolute; left: -26px; top: -26px; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
+  --delay: calc(var(--i) * 30ms);
+  position: absolute; left: calc(var(--fan-size) / -2); top: calc(var(--fan-size) / -2); display: grid; place-items: center;
+  width: var(--fan-size); height: var(--fan-size); padding: 0; border: 0; border-radius: 50%;
   /* Mismo glass del header: luz que entra por la esquina superior izquierda y se desvanece, sin trazo. */
   --fan-glass:
     radial-gradient(circle at 18% 4%, rgb(var(--ink, 255 255 255) / .24) 0%, rgb(var(--ink, 255 255 255) / .1) 42%, transparent 82%),
@@ -1541,6 +1550,10 @@ dialog p {
 .attachment-menu > button:is(:hover, :focus-visible) {
   --fan-glass: radial-gradient(circle at 18% 4%, rgb(var(--ink, 255 255 255) / .36), rgb(var(--ink, 255 255 255) / .14) 60%), rgb(var(--al-2e3033, 46 48 51) / .6);
 }
+.attachment-menu > button[data-voice] {
+  background: var(--color-ds-primitives-color-primary-b01, #fefefe);
+  color: var(--color-ds-primitives-color-primary-n01, #000);
+}
 .attachment-menu > button:is(:hover, :focus-visible) svg { transform: scale(1.14); }
 .attachment-menu > button:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
 /* Nombre de cada función, al pasar el cursor o con teclado. */
@@ -1551,7 +1564,7 @@ dialog p {
 .attachment-menu > button[data-side="right"]::after { bottom: auto; top: 50%; left: calc(100% + 10px); transform: translate(-4px, -50%); }
 .attachment-menu > button[data-side="left"]::after { bottom: auto; top: 50%; left: auto; right: calc(100% + 10px); transform: translate(4px, -50%); }
 .attachment-menu > button:focus-visible::after { opacity: 1; }
-/* Sin espacio a la derecha el nombre taparía el botón: quedan solo los íconos. */
+/* Oculta la etiqueta visual si no cabe junto al botón. */
 .attachment-menu > button[data-side="none"]::after { display: none; }
 @media (hover: hover) { .attachment-menu > button:hover::after { opacity: 1; } }
 /* Velo suave, solo en táctil: separa el abanico del texto que queda debajo. */
@@ -1559,9 +1572,9 @@ dialog p {
   background: var(--sf-0a0a0a, #0a0a0a); opacity: 0;
   -webkit-mask: radial-gradient(circle at var(--fan-x, -99px) var(--fan-y, -99px), transparent 20px, #000 21px); mask: radial-gradient(circle at var(--fan-x, -99px) var(--fan-y, -99px), transparent 20px, #000 21px);
 }
-body:has(.attachment-menu[data-way="left"]:popover-open) .summary-toggle { opacity: 0; }
 @media (hover: none) { .attachment-menu:popover-open::backdrop { opacity: .5; } }
 @media (prefers-reduced-motion: no-preference) {
+  .field > .expand[aria-expanded="true"] img { rotate: 135deg; }
   .attachment-menu { transition: display 420ms allow-discrete, overlay 420ms allow-discrete; }
   .attachment-menu::backdrop { transition: opacity 320ms ease, display 420ms allow-discrete, overlay 420ms allow-discrete; }
   /* Al cerrar se recogen en orden inverso. */
@@ -1643,6 +1656,13 @@ body:has(.attachment-menu[data-way="left"]:popover-open) .summary-toggle { opaci
 .is-summary-open > .field-summary { opacity: 1; pointer-events: auto; transition: opacity 320ms ease 140ms; }
 .summary-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 28px 0; outline: 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
 .summary-scroll::-webkit-scrollbar { display: none; }
+.summary-actions:not([hidden]) { flex: none; display: flex; justify-content: flex-end; padding: 4px 28px 20px; }
+.summary-open-chat {
+  display: grid; place-items: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 48px;
+  background: var(--sf-fefefe, #fefefe); color: var(--tx-1d1c1c, #1d1c1c); font: 500 14px/18px var(--sum-text); cursor: pointer;
+}
+.summary-open-chat:hover { background: var(--sf-ededed, #ededed); }
+.summary-open-chat:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
 .summary-notch { position: absolute; top: -1px; right: -1px; width: 72px; height: 72px; pointer-events: none; }
 .summary-notch path { stroke: rgb(var(--ink, 255 255 255) / .15); stroke-width: 2; }
 /* Tabs CAOS: arriba del contenido y a la izquierda del recorte del botón de cierre. */
@@ -1760,6 +1780,8 @@ body:has(.attachment-menu[data-way="left"]:popover-open) .summary-toggle { opaci
   .sum-title strong { font-size: 28px; line-height: 30px; }
   .sum-title strong.is-text { font-size: 18px; line-height: 22px; }
   .summary-scroll { padding: 22px 20px 0; }
+  .summary-actions:not([hidden]) { padding: 4px 20px 16px; }
+  .summary-open-chat { width: 100%; }
   .summary-tabs { margin: 16px 62px 0 14px; }
   .summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 18px; }
   .sum { gap: 18px; padding-bottom: 16px; }
@@ -1903,7 +1925,7 @@ html, body { overflow-x: clip; }
 <label id="message-label" for="message" aria-live="polite">Cuéntame qué necesitas</label>
 <textarea id="message" name="message" rows="1" enterkeyhint="send" required maxlength="2000" aria-describedby="message-error"></textarea>
 <button class="round-button send" type="submit" aria-label="Enviar mensaje"><img src="assets/send.svg" alt="" width="16" height="16"></button>
-<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="caos/icons/caos/fill/voice2.svg" alt="" width="22" height="22"></button>
+<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-nodes.svg" alt="" width="22" height="22"></button>
 <!-- Controles CAOS del modo voz: micrófono, adjuntar, sonido de IA y terminar. -->
 <div class="voice-capture" id="voice-capture" role="group" aria-label="Controles de conversación por voz" hidden>
   <button class="round-button voice-action" id="voice-delete" type="button" aria-label="Eliminar grabación" title="Eliminar grabación"><img src="assets/caos-voice-speaker.svg" alt="" width="16" height="16"></button>
@@ -1920,13 +1942,24 @@ html, body { overflow-x: clip; }
 <!-- Menú del botón principal: se mantiene dentro del viewport al abrirse. -->
 <div class="attachment-menu" id="attachment-menu" popover="auto" role="menu" aria-label="Hablar o adjuntar">
   <button type="button" role="menuitem" data-voice aria-label="Hablar con AntonIA" data-label="Hablar" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
-  <button type="button" role="menuitem" data-accept="image/*" aria-label="Adjuntar imagen" data-label="Imagen" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg></button>
-  <button type="button" role="menuitem" data-accept="application/pdf,.pdf" aria-label="Adjuntar PDF" data-label="PDF" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.2-8.6 8.6a5.4 5.4 0 0 1-7.7-7.7l8.6-8.6a3.6 3.6 0 0 1 5.1 5.1l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
+  <button type="button" role="menuitem" data-camera aria-label="Tomar foto con la cámara" data-label="Cámara" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5 9.5 4.5h5l1.5 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
+  <button type="button" role="menuitem" data-accept="image/*" aria-label="Adjuntar imagen" data-label="Imagen" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg></button>
+  <button type="button" role="menuitem" data-accept="application/pdf,.pdf" aria-label="Adjuntar PDF" data-label="PDF" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.2-8.6 8.6a5.4 5.4 0 0 1-7.7-7.7l8.6-8.6a3.6 3.6 0 0 1 5.1 5.1l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
 </div>
 <p class="error" id="message-error" role="alert" hidden><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJjbG9zZS1jaXJjbGUiPgo8cGF0aCBpZD0iX3ZlY3RvciIgZD0iTTcgMS4xNjY2N0MxMC4yMTQyIDEuMTY2NjcgMTIuODMzMyAzLjc4NTgzIDEyLjgzMzMgN0MxMi44MzMzIDEwLjIxNDIgMTAuMjE0MiAxMi44MzMzIDcgMTIuODMzM0MzLjc4NTgzIDEyLjgzMzMgMS4xNjY2NyAxMC4yMTQyIDEuMTY2NjcgN0MxLjE2NjY3IDMuNzg1ODMgMy43ODU4MyAxLjE2NjY3IDcgMS4xNjY2N1pNOC45NjAyMSA1LjAzOThDOC43OTEwNSA0Ljg3MDY0IDguNTEwNzIgNC44NzA2NyA4LjM0MTU1IDUuMDM5OEw3IDYuMzgxOTJMNS42NTg0NSA1LjAzOThDNS40ODkyOCA0Ljg3MDY3IDUuMjA4OTUgNC44NzA2NCA1LjAzOTggNS4wMzk4QzQuODcwNjQgNS4yMDg5NSA0Ljg3MDY3IDUuNDg5MjggNS4wMzk4IDUuNjU4NDVMNi4zODE5MiA3TDUuMDM5OCA4LjM0MTU1QzQuODcwNjcgOC41MTA3MiA0Ljg3MDY0IDguNzkxMDUgNS4wMzk4IDguOTYwMjFDNS4xMjcyOCA5LjA0NzY5IDUuMjM4MyA5LjA4ODM3IDUuMzQ5MTIgOS4wODgzOEM1LjQ1OTk0IDkuMDg4MzggNS41NzA5NSA5LjA0NzY3IDUuNjU4NDUgOC45NjAyMUw3IDcuNjE4MDhMOC4zNDE1NSA4Ljk2MDIxQzguNDI5MDUgOS4wNDc2NyA4LjU0MDA3IDkuMDg4MzggOC42NTA4OCA5LjA4ODM4QzguNzYxNyA5LjA4ODM3IDguODcyNzIgOS4wNDc2OSA4Ljk2MDIxIDguOTYwMjFDOS4xMjkzNiA4Ljc5MTA1IDkuMTI5MzMgOC41MTA3MiA4Ljk2MDIxIDguMzQxNTVMNy42MTgwOCA3TDguOTYwMjEgNS42NTg0NUM5LjEyOTMzIDUuNDg5MjggOS4xMjkzNiA1LjIwODk1IDguOTYwMjEgNS4wMzk4WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNGNTYyNjIiLz4KPC9nPgo8L3N2Zz4K" alt="" width="14" height="14"><span>Escribe un mensaje para continuar.</span></p>
 <div class="attachments" id="attachments" data-remove-label="Quitar " data-remove-symbol="×" hidden></div>
 <input type="file" id="file-picker" multiple hidden>
 </form>
+<dialog class="camera-dialog" id="camera-dialog" aria-labelledby="camera-title">
+  <h2 id="camera-title">Cámara</h2>
+  <video autoplay muted playsinline aria-label="Vista previa de la cámara" hidden></video>
+  <p role="status"></p>
+  <div class="camera-actions">
+    <button type="button" class="dialog-close" data-camera-cancel autofocus>Cancelar</button>
+    <button type="button" class="dialog-close" data-camera-file hidden>Elegir imagen</button>
+    <button type="button" class="dialog-close" data-camera-shutter disabled>Tomar foto</button>
+  </div>
+</dialog>
 <!-- Chips de acciones CAOS -->
 <section class="suggestions" id="suggestions" aria-label="Acciones sugeridas">
 <button class="suggestion-chip" type="button" data-title-word="seguir?" data-prompt="¿Dónde está mi paquete? "><svg class="suggestion-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M7.00216 0.729483C9.32401 0.731052 11.6895 2.10007 12.3147 4.86132C13.0395 8.06332 11.0414 10.7228 9.40353 12.2959C8.06109 13.5916 5.93828 13.5907 4.59103 12.2969H4.59005C2.95806 10.724 0.959894 8.05755 1.68478 4.85546L1.74923 4.60058C2.4614 2.00998 4.75283 0.728096 7.00216 0.729483ZM7.00216 1.60448C5.0093 1.60315 3.05962 2.75945 2.53829 5.04882L2.48751 5.3037C2.0276 7.92017 3.65937 10.1835 5.19747 11.666C6.20695 12.6354 7.79455 12.6336 8.79708 11.666C10.3905 10.1358 12.0783 7.77931 11.4621 5.05565C10.9438 2.76568 8.99529 1.60593 7.00216 1.60448ZM7.00021 3.75683C8.24676 3.75698 9.25788 4.76707 9.25802 6.01366C9.258 7.26032 8.24683 8.27133 7.00021 8.27148C5.75345 8.27148 4.74241 7.26041 4.74239 6.01366C4.74253 4.76697 5.75352 3.75683 7.00021 3.75683ZM7.00021 4.63183C6.23678 4.63183 5.61753 5.25022 5.61739 6.01366C5.61741 6.77716 6.2367 7.39648 7.00021 7.39648C7.76358 7.39633 8.383 6.77707 8.38302 6.01366C8.38288 5.25031 7.76351 4.63198 7.00021 4.63183Z" fill="currentColor"/></g></svg><span>Seguir envío</span></button>
@@ -2540,9 +2573,14 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   }
   // Conserva el manejo de archivos del selector nativo.
   const picker = document.querySelector('#file-picker');
-  picker.addEventListener('change', () => {
-    attached.push(...picker.files); renderAttachments(); picker.value = '';
+  function addAttachments(files) {
+    attached.push(...files);
+    renderAttachments();
     input.focus({preventScroll: true});
+  }
+  picker.addEventListener('change', () => {
+    addAttachments(picker.files);
+    picker.value = '';
   });
   picker.addEventListener('cancel', () => input.focus({preventScroll: true}));
 
@@ -2555,21 +2593,46 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   function closeAttachmentMenu() {
     if (attachmentMenu.matches(':popover-open')) attachmentMenu.hidePopover();
   }
-  // Abanico: siempre el mismo cuarto de círculo, con las opciones a igual distancia y ángulo. Hablar, la principal, queda siempre arriba.
-  // Con el input al centro abre hacia abajo; con el input abajo, hacia arriba, en espejo. Sin espacio a la derecha, se refleja a la izquierda.
-  const FAN = {radius: 84, half: 26, margin: 8};
+  // Cerca del borde inferior abrimos hacia arriba. Si el arco no cabe, pasamos a una fila.
+  const fanMargin = 8, fanGap = 8;
+  let fanOffsets = [], fanHitRadius = 32;
   function positionAttachmentMenu(opening = false) {
     if (opening !== true && !attachmentMenu.matches(':popover-open')) return;
     const anchor = attachmentToggle.getBoundingClientRect(), viewport = window.visualViewport;
-    const x = anchor.left + anchor.width / 2, y = anchor.top + anchor.height / 2, reach = FAN.radius + FAN.half + FAN.margin;
-    const right = (viewport?.offsetLeft || 0) + (viewport?.width || innerWidth), bottom = (viewport?.offsetTop || 0) + (viewport?.height || innerHeight);
-    const toRight = x + reach <= right, down = y + reach <= bottom, sx = toRight ? 1 : -1, sy = down ? 1 : -1;
-    const points = (down ? [0, 45, 90] : [90, 45, 0]).map(deg => [Math.cos(deg * Math.PI / 180) * FAN.radius * sx, Math.sin(deg * Math.PI / 180) * FAN.radius * sy]);
-    attachmentMenu.dataset.way = toRight ? 'right' : 'left';
-    // El nombre de cada función sale hacia afuera del arco, si cabe.
-    const room = x + reach + 70 <= right;
-    attachmentItems.forEach((item, i) => { item.dataset.side = !toRight ? 'none' : i === (down ? 2 : 0) ? 'left' : room ? 'right' : 'none'; });
-    attachmentItems.forEach((item, i) => { item.style.setProperty('--x', `${points[i][0].toFixed(1)}px`); item.style.setProperty('--y', `${points[i][1].toFixed(1)}px`); });
+    const x = anchor.left + anchor.width / 2, y = anchor.top + anchor.height / 2;
+    const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
+    const right = left + (viewport?.width ?? innerWidth), bottom = top + (viewport?.height ?? innerHeight);
+    const fanStyles = getComputedStyle(attachmentMenu);
+    const size = parseFloat(fanStyles.getPropertyValue('--fan-size'));
+    const radius = parseFloat(fanStyles.getPropertyValue('--fan-radius'));
+    const half = size / 2, inset = half + fanMargin, reach = radius + inset;
+    const fieldBox = field.getBoundingClientRect();
+    const above = fieldBox.top - top, below = bottom - fieldBox.bottom;
+    const docked = home.matches('.is-chat, .is-floating-composer');
+    const preferUp = docked || y + reach > bottom;
+    const rowClearance = size + fanMargin + fanGap;
+    const up = preferUp ? above >= rowClearance || above >= below : below < rowClearance && above > below;
+    const last = attachmentItems.length - 1;
+    // Cuando abre hacia arriba, Hablar queda sobre el campo y Cámara comienza a su derecha.
+    const secondX = radius * Math.sin(Math.PI / (2 * last));
+    const shiftRight = up ? Math.max(0, fieldBox.right + half + fanGap - x - secondX) : 0;
+    const lift = up ? Math.max(0, y - radius + half + fanGap - fieldBox.top) : 0;
+    const arc = x + shiftRight + reach <= right && (up ? y - lift - reach >= top : y + reach <= bottom);
+    const step = size + fanGap, rowWidth = last * step;
+    const rowStart = Math.max(left + inset, Math.min(x - rowWidth, right - inset - rowWidth));
+    const rowCenter = up ? fieldBox.top - half - fanGap : fieldBox.bottom + half + fanGap;
+    const rowY = Math.max(top + inset, Math.min(rowCenter, bottom - inset));
+    fanHitRadius = size / 2 + fanMargin;
+    fanOffsets = attachmentItems.map((item, index) => {
+      const angle = (up ? last - index : index) * Math.PI / (2 * last);
+      const dx = arc ? Math.cos(angle) * radius + shiftRight : rowStart + index * step - x;
+      const dy = arc ? Math.sin(angle) * radius * (up ? -1 : 1) - lift : rowY - y;
+      const side = index === (up ? 0 : last) ? 'left' : x + dx + inset + 70 <= right ? 'right' : 'none';
+      item.dataset.side = arc ? side : rowY - top >= half + 40 ? 'top' : 'none';
+      item.style.setProperty('--x', `${dx.toFixed(1)}px`);
+      item.style.setProperty('--y', `${dy.toFixed(1)}px`);
+      return [dx, dy];
+    });
     attachmentMenu.style.left = `${x}px`; attachmentMenu.style.top = `${y}px`;
     attachmentMenu.style.setProperty('--fan-x', `${x}px`); attachmentMenu.style.setProperty('--fan-y', `${y}px`);
   }
@@ -2624,8 +2687,11 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   const hoverLater = (action, delay) => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => { hoverTimer = 0; action(); }, delay); };
   function inFanZone(event) {
     const anchor = attachmentToggle.getBoundingClientRect(), dx = event.clientX - anchor.left - anchor.width / 2, dy = event.clientY - anchor.top - anchor.height / 2;
-    const distance = Math.hypot(dx, dy), [ax, ay] = ['--x', '--y'].map(name => parseFloat(attachmentItems[1].style.getPropertyValue(name)) / FAN.radius);
-    return distance < 32 || attachmentMenu.contains(event.target) || (distance < FAN.radius + 40 && dx * ax + dy * ay > distance * .45);
+    if (attachmentMenu.contains(event.target) || Math.hypot(dx, dy) <= fanHitRadius) return true;
+    return fanOffsets.some(([x, y]) => {
+      const progress = Math.max(0, Math.min(1, (dx * x + dy * y) / Math.max(1, x * x + y * y)));
+      return Math.hypot(dx - x * progress, dy - y * progress) <= fanHitRadius;
+    });
   }
   attachmentToggle.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hoverLater(showFan, 70); });
   attachmentToggle.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && !attachmentMenu.matches(':popover-open')) clearTimeout(hoverTimer); });
@@ -2636,14 +2702,93 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     else if (!leaving) { leaving = true; hoverLater(() => { leaving = false; closeAttachmentMenu(); }, 240); }
   }, {passive: true});
   document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hoverLater(closeAttachmentMenu, 240); });
+  const cameraDialog = document.querySelector('#camera-dialog');
+  const cameraVideo = cameraDialog.querySelector('video');
+  const cameraStatus = cameraDialog.querySelector('[role="status"]');
+  const cameraShutter = cameraDialog.querySelector('[data-camera-shutter]');
+  const cameraFile = cameraDialog.querySelector('[data-camera-file]');
+  let cameraSession = 0;
+
+  function releaseCamera() {
+    cameraSession++;
+    cameraVideo.srcObject?.getTracks().forEach(track => track.stop());
+    cameraVideo.srcObject = null;
+  }
+  function showCameraFallback() {
+    cameraVideo.hidden = true;
+    cameraStatus.textContent = 'No se pudo abrir la cámara. Puedes elegir una imagen.';
+    cameraShutter.hidden = true;
+    cameraFile.hidden = false;
+  }
+  async function openCamera() {
+    if (cameraDialog.open) return;
+    const session = ++cameraSession;
+    cameraStatus.textContent = 'Abriendo la cámara…';
+    cameraVideo.hidden = true;
+    cameraShutter.hidden = false;
+    cameraShutter.disabled = true;
+    cameraFile.hidden = true;
+    cameraDialog.showModal();
+    try {
+      const stream = await navigator.mediaDevices?.getUserMedia({video: {facingMode: {ideal: 'environment'}}, audio: false});
+      if (session !== cameraSession || !cameraDialog.open) {
+        stream?.getTracks().forEach(track => track.stop());
+        return;
+      }
+      if (!stream) { showCameraFallback(); return; }
+      cameraVideo.srcObject = stream;
+      cameraVideo.hidden = false;
+      await cameraVideo.play();
+      if (session === cameraSession && cameraDialog.open) {
+        cameraStatus.textContent = '';
+        cameraShutter.disabled = false;
+      }
+    } catch {
+      if (session !== cameraSession || !cameraDialog.open) return;
+      releaseCamera();
+      showCameraFallback();
+    }
+  }
+  cameraShutter.addEventListener('click', () => {
+    const session = cameraSession;
+    const {videoWidth: width, videoHeight: height} = cameraVideo;
+    if (!width || !height || cameraShutter.disabled) return;
+    cameraShutter.disabled = true;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(cameraVideo, 0, 0);
+    canvas.toBlob(blob => {
+      if (session !== cameraSession || !cameraDialog.open) return;
+      if (!blob) {
+        cameraStatus.textContent = 'No se pudo tomar la foto. Intenta de nuevo.';
+        cameraShutter.disabled = false;
+        return;
+      }
+      cameraDialog.close();
+      addAttachments([new File([blob], `foto-${Date.now()}.jpg`, {type: 'image/jpeg'})]);
+    }, 'image/jpeg', .9);
+  });
+  cameraDialog.querySelector('[data-camera-cancel]').addEventListener('click', () => cameraDialog.close());
+  cameraDialog.addEventListener('close', () => {
+    releaseCamera();
+    if (document.activeElement === document.body) attachmentToggle.focus({preventScroll: true});
+  });
+  window.addEventListener('pagehide', releaseCamera);
+  cameraFile.addEventListener('click', () => {
+    cameraDialog.close();
+    picker.accept = 'image/*';
+    picker.click();
+  });
+
   attachmentItems.forEach(item => item.addEventListener('click', () => {
+    closeAttachmentMenu();
     if ('voice' in item.dataset) {
-      closeAttachmentMenu();
       startVoice = true; attachmentToggle.click(); startVoice = false;
       return;
     }
+    if ('camera' in item.dataset) { void openCamera(); return; }
     picker.accept = item.dataset.accept;
-    closeAttachmentMenu();
     picker.click();
   }));
   form.addEventListener('submit', closeAttachmentMenu);
@@ -3346,16 +3491,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-chiprow1">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261215-tarjetas-centradas">
     <link rel="stylesheet" href="theme-light.css?v=20261215-cta-blanco">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
 <script src="js/antonia-map.js?v=20261214-mapa10"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261214-1"></script>
-<script src="js/antonia-flujos.js?v=20261215-sinradio"></script>
+<script src="js/antonia-flujos.js?v=20261215-tarjetas-centradas"></script>
 <script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261214-9"></script>
+<script src="js/input-summary.js?v=20261215-resumen-chat"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
 <script src="js/omar-trailer.js?v=20261214-1"></script>
 <script src="js/home-parallax.js?v=20261214-3"></script>

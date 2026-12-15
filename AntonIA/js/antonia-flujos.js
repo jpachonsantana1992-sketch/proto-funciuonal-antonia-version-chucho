@@ -601,7 +601,7 @@
     const tabs = [['mapa', 'Mapa'], ['historial', 'Historial'], ['vermas', 'Ver más']];
     const head = `<div class="af-trk-head"><div class="af-trk-title-row"><strong>Guía ${esc(t.guia)}</strong><strong>Medellín → Abejorral</strong></div><div class="af-track-meta"><span class="af-track-service">Mensajería expresa</span><span class="af-track-dot">·</span><span>${esc(estado()[0] || 'Entrega en dirección')}</span><span class="af-track-dot">·</span><span>Sin cobro</span></div></div>`;
     // El mapa es el contenedor; todo lo demás vive en un panel flotante (hoja inferior en móvil).
-    let h = `<div class="af-trk${isIsland ? ' af-trk-island' : ''}" data-view="${t.tab}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}<section class="af-trk-panel" aria-label="Detalle del envío"><button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}`;
+    let h = `<div class="af-trk${isIsland ? ' af-trk-island' : ''}" data-tracking-guide="${esc(t.guia)}" data-view="${t.tab}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}<section class="af-trk-panel" aria-label="Detalle del envío"><button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}`;
     h += `<div class="af-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="af-tab" role="tab" data-tab="${k}" aria-selected="${t.tab === k}">${tabIcons[k]}${l}</button>`).join('')}</div>`;
     h += '<div class="af-tab-panel">';
     if (t.tab === 'mapa') {
@@ -856,6 +856,7 @@
   }
   // La cotización y el rastreo viven en el chat: solo la tarjeta vigente se actualiza.
   const currentCard = selector => [...conv.querySelectorAll(`${selector}:not(.is-past)`)].at(-1) || null;
+  const trackingCard = guide => [...conv.querySelectorAll('.af-trk[data-tracking-guide]')].findLast(card => card.dataset.trackingGuide === guide);
   function retireCards(selector) {
     conv.querySelectorAll(`${selector}:not(.is-past)`).forEach(card => {
       card.classList.add('is-past');
@@ -882,17 +883,19 @@
   function publishQuote(show = true) {
     const d = S.d, q = S.quote;
     if (!q || !d.route || !d.item) return;
+    const turn = currentCard('.af-quote-result')?.closest('.af-turn');
     window.AntoniaSummary?.set('quote', `<div class="sum">${sumHead({
       icon: 'receipt', tags: sumTag(q.svc.name, 'default', 'truck') + sumTag(q.svc.days.toLowerCase(), 'info', 'clock'),
       kicker: 'Costo aproximado', title: `${d.route.o} → ${d.route.d}`, side: `<strong>${fmt(q.p.total)}</strong>`
     })}${sumRows([
       ['Contenido', [d.item.name, d.item.weightLabel || `${d.item.kg} kg`].join(' · '), 'box'], ['Valor declarado', fmt(d.value), 'money'],
       ['Flete', fmt(q.p.flete), 'truck'], ['Seguro', fmt(q.p.seguro), 'shield'], ['Pago en casa', d.cod ? `Activo · ${fmt(q.p.cod)}` : 'Inactivo', 'home', d.cod ? 'success' : '']
-    ])}</div>`, {show});
+    ])}</div>`, {show, openChat: turn && (() => goToSummaryCard(turn.querySelector('.af-quote-result')))});
   }
   function publishTrack(show = true) {
     const t = S.tr;
-    if (!t?.guia) return;
+    if (!t?.guia || !trackingCard(t.guia)) return;
+    const guide = t.guia;
     const step = trackStepIndex(), next = TRACK_STEPS[step + 1];
     const now = TRACK_STEPS[step];
     window.AntoniaSummary?.set('track', `<div class="sum">${sumHead({
@@ -900,16 +903,24 @@
       kicker: `Guía ${t.guia}`, title: 'Medellín → Abejorral', side: `<strong class="is-text">${esc(estado()[0])}</strong>`
     })}${sumTracker(step)}${sumRows([
       ['Última novedad', [now.title, now.date].filter(Boolean).join(' · '), 'clock'], ['Próximo estado', next?.title, 'truck'], ['Nueva dirección', t.addr, 'pin']
-    ])}</div>`, {show});
+    ])}</div>`, {show, openChat: () => {
+      let card = trackingCard(guide);
+      if (card?.dataset.sheet === 'closed' && S.tr?.guia === guide && !card.classList.contains('is-past')) {
+        S.tr.sheetClosed = false;
+        card = refreshTrackCard() || card;
+      }
+      goToSummaryCard(card);
+    }});
   }
   function publishChange(id, rows) {
     const guia = S.tr.guia;
+    const receipt = currentCard('.af-rcp');
     if (CHANGE_LOG.guia !== guia) { CHANGE_LOG.guia = guia; CHANGE_LOG.items = []; }
     CHANGE_LOG.items.unshift({title: CAMBIOS[id], state: COBRA[id] ? 'Pendiente de pago' : 'En revisión', rows});
     const log = CHANGE_LOG.items, single = log.length === 1;
     const stateTag = state => state === 'En revisión' ? sumTag(state, 'info', 'clock') : sumTag(state, 'alert', 'money');
     const head = single ? {title: log[0].title, side: stateTag(log[0].state)} : {title: `${log.length} cambios solicitados`};
-    window.AntoniaSummary?.set('change', `<div class="sum">${sumHead({icon: 'edit', kicker: `Guía ${guia}`, ...head})}${log.map(item => `<section>${single ? '' : `<div class="sum-sub"><b>${esc(item.title)}</b>${stateTag(item.state)}</div>`}${sumRows(item.rows)}</section>`).join('')}</div>`);
+    window.AntoniaSummary?.set('change', `<div class="sum">${sumHead({icon: 'edit', kicker: `Guía ${guia}`, ...head})}${log.map(item => `<section>${single ? '' : `<div class="sum-sub"><b>${esc(item.title)}</b>${stateTag(item.state)}</div>`}${sumRows(item.rows)}</section>`).join('')}</div>`, {openChat: receipt && (() => goToSummaryCard(receipt))});
   }
   function refreshResultCard() {
     const card = currentCard('.af-quote-result');
@@ -987,6 +998,23 @@
     conv.scrollTo({top: target, behavior});
   }
   function reveal() { conv.hidden = false; home.classList.add('is-chat'); }
+  function frameChatCard(card) {
+    const viewport = conv.getBoundingClientRect();
+    const top = Math.max(viewport.top, chatTopInset());
+    const bottom = Math.min(viewport.bottom, chatObstructionTop()) - 16;
+    const box = (card.closest('.af-result-stack') || card).getBoundingClientRect();
+    const gap = Math.max(0, (bottom - top - box.height) / 2);
+    scrollConvTo(conv.scrollTop + box.top - top - gap);
+  }
+  function goToSummaryCard(card) {
+    if (!card || !conv.contains(card)) return;
+    if (!home.classList.contains('is-chat')) home.dispatchEvent(new Event('antonia:enter-chat'));
+    reveal();
+    syncChatSpacing();
+    card.tabIndex = -1;
+    card.focus({preventScroll: true});
+    frameChatCard(card);
+  }
   // Si la persona salió al home mientras AntonIA respondía, la respuesta la espera en el chat sin sacarla de donde está.
   const revealReply = () => { if (home.dataset.chatLeft === undefined) reveal(); };
   // Burbuja de usuario con el mismo marcado del home (para acciones con botones).
@@ -1046,6 +1074,8 @@
     S.busy = false;
     requestAnimationFrame(() => {
       syncChatSpacing();
+      const result = block.querySelector(':scope > :is(.af-quote-result, .af-result-stack, .af-trk, .af-rcp)');
+      if (result && home.classList.contains('is-chat')) { frameChatCard(result); return; }
       const anchor = block.previousElementSibling?.classList.contains('message-user') ? block.previousElementSibling : block;
       const top = conv.scrollTop + anchor.getBoundingClientRect().top - conv.getBoundingClientRect().top - chatTopInset();
       scrollConvTo(top);

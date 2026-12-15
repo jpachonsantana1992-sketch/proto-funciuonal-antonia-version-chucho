@@ -752,7 +752,7 @@ body.af-vivo-on .af-pin { display: none !important; }
 /* Resultados dentro del chat: una tarjeta anterior queda como registro, sin acciones. */
 .conversation .is-past :is(button, input):disabled { cursor: default; opacity: .5; }
 .conversation .af-quote-result .af-svc-cards { margin-bottom: 4px; }
-.conversation .af-turn .af-trk { margin-inline: 0; }
+.conversation .af-turn > :is(.af-quote-result, .af-result-stack, .af-trk, .af-rcp) { align-self: center; margin-inline: 0; }
 .conversation .af-trk .af-track-meta { display: flex; flex-flow: row wrap; align-items: center; gap: 2px 8px; }
 .conversation .af-quote-result .af-result-values { align-items: flex-start; }
 .conversation .af-quote-result .af-f:not(.af-r) { max-width: 64%; }

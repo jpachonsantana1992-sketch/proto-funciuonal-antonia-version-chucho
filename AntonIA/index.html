@@ -496,6 +496,7 @@ body:has(#home.is-chat) { overflow: hidden; }
   white-space: nowrap;
 }
 .title-measure { position: absolute; inset-inline-start: 0; visibility: hidden; pointer-events: none; }
+.title-rotator.is-welcome-transition { transition: none; }
 
 /* RotatingText · flip por letra. El ancho se adapta y text-align centra la frase completa. */
 /* La máscara incluye 0,25em extra arriba/abajo para descendentes como g.
@@ -588,7 +589,7 @@ body:has(#home.is-chat) { overflow: hidden; }
   border-color: var(--field-active) !important;
 }
 
-.field label {
+.field > label {
   position: absolute;
   top: 22px;
   left: 22px;
@@ -619,7 +620,7 @@ body:has(#home.is-chat) { overflow: hidden; }
 }
 
 /* Placeholder superior; el texto ocupa la misma posición al escribir. */
-.field:is(.filled, .invalid, :focus-within):not(:has(textarea:disabled)) label {
+.field:is(.filled, .invalid, :focus-within):not(:has(textarea:disabled)) > label {
   top: 22px;
   transform: none;
   opacity: 1;
@@ -627,7 +628,7 @@ body:has(#home.is-chat) { overflow: hidden; }
   font-size: var(--composer-text-size);
   line-height: var(--composer-text-line-height);
 }
-.field.filled:not(:has(textarea:disabled)) label { opacity: 0; }
+.field.filled:not(:has(textarea:disabled)) > label { opacity: 0; }
 .field:is(.filled, .invalid, :focus-within):not(:has(textarea:disabled)) textarea {
   padding-top: 22px;
   padding-bottom: 60px;
@@ -975,7 +976,7 @@ body:has(#home.is-chat) { overflow: hidden; }
   border-color: var(--error) !important;
 }
 
-.field.invalid:not(:has(textarea:disabled)) label {
+.field.invalid:not(:has(textarea:disabled)) > label {
   color: var(--error-text);
 }
 
@@ -988,10 +989,10 @@ body:has(#home.is-chat) { overflow: hidden; }
   color: var(--text-disabled);
 }
 
-.field:has(textarea:disabled) label {
+.field:has(textarea:disabled) > label {
   color: var(--text-disabled);
 }
-.field.filled:has(textarea:disabled) label { opacity: 0; }
+.field.filled:has(textarea:disabled) > label { opacity: 0; }
 .composer:has(textarea:disabled) .error { display: none; }
 
 .composer.expanded .field {
@@ -1240,7 +1241,7 @@ dialog p {
   .composer { width: 100%; }
   #home.is-chat.is-otp-entry::after { display: none; }
   #home.is-otp-entry > .interaction { display: none; }
-  .field label { left: 22px; right: 22px; }
+  .field > label { left: 22px; right: 22px; }
   .field textarea { padding-inline: 22px; }
   .field > .input-add { left: 6px; width: 44px; height: 44px; }
   .voice-capture { inset: 0; gap: 0; padding: 0; }
@@ -1511,7 +1512,7 @@ dialog p {
 }
 #home .field.is-compact > :is(.send, .expand) { right: 7px; bottom: 7px; }
 #home .field.is-compact.is-settled > :is(.send, .expand) { transition: none; }
-#home .field.is-compact label { top: 17px; left: 22px; right: auto; max-width: calc(100% - 78px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#home .field.is-compact > label { top: 17px; left: 22px; right: auto; max-width: calc(100% - 78px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #home .field.is-compact textarea { padding: 17px 56px 17px 22px; overflow: hidden; }
 /* Compacto siempre muestra el botón de AntonIA, aunque el campo conserve el foco. */
 #home .field.is-compact > .send { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -1618,7 +1619,7 @@ dialog p {
 /* Abierto, el botón sube al recorte superior derecho: es el Button corner de la Card CAOS. */
 .field.is-summary-open > .summary-toggle { right: -1px; bottom: calc(100% - 39px); background: var(--sf-1d1c1c, #1d1c1c); background: var(--color-ds-background-container-default-on-canva, #1d1c1c); }
 .field.is-summary-open > .summary-toggle:hover { background: var(--color-ds-background-container-hover-on-canva, #45484d); }
-#home.is-chat .field.has-summary label { right: auto; max-width: calc(100% - 44px); }
+#home.is-chat .field.has-summary > label { right: auto; max-width: calc(100% - 44px); }
 
 /* El fondo opaco se disuelve sobre el glass: al abrir y cerrar no hay cambio brusco. */
 .field::after { transition: opacity 420ms cubic-bezier(.4, 0, .2, 1); }
@@ -1632,7 +1633,7 @@ dialog p {
   border-color: rgb(var(--ink, 255 255 255) / .15) !important;
   background:
     radial-gradient(ellipse 60% 90% at 4% -6%, rgb(var(--ink, 255 255 255) / .13) 0%, rgb(var(--ink, 255 255 255) / .05) 40%, transparent 100%),
-    rgb(var(--al-101012, 16 16 18) / .5) !important;
+    rgb(var(--al-28282b, 40 40 43) / .60) !important;
   -webkit-backdrop-filter: blur(30px) saturate(170%);
   backdrop-filter: blur(30px) saturate(170%);
   box-shadow: 0 24px 60px -16px rgb(0 0 0 / calc(.7 * var(--shade, 1)));
@@ -1654,12 +1655,18 @@ dialog p {
 .is-summary-open > .field-summary { opacity: 1; pointer-events: auto; transition: opacity 320ms ease 140ms; }
 .summary-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 28px 0; outline: 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
 .summary-scroll::-webkit-scrollbar { display: none; }
-.summary-actions:not([hidden]) { flex: none; display: flex; justify-content: flex-end; padding: 4px 28px 20px; }
+.summary-actions:not([hidden]) { flex: none; display: flex; padding: 4px var(--summary-gutter, 28px) 16px; }
 .summary-open-chat {
-  display: grid; place-items: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 48px;
-  background: var(--sf-fefefe, #fefefe); color: var(--tx-1d1c1c, #1d1c1c); font: 500 14px/18px var(--sum-text); cursor: pointer;
+  display: inline-flex; align-self: flex-start; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: var(--tx-cfd1d5, #cfd1d5); font: 500 14px/18px var(--sum-text);
+  cursor: pointer; text-underline-offset: 3px; transition: color 180ms ease;
 }
-.summary-open-chat:hover { background: var(--sf-ededed, #ededed); }
+.summary-open-chat::after {
+  content: ''; width: 16px; height: 16px; flex: none; background: currentColor;
+  mask: url("assets/flujos/arrow-right.svg") center / contain no-repeat;
+}
+.summary-open-chat:is(:hover, :focus-visible) { color: var(--tx-fefefe, #fefefe); text-decoration: underline; }
 .summary-open-chat:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
 .summary-notch { position: absolute; top: -1px; right: -1px; width: 72px; height: 72px; pointer-events: none; }
 .summary-notch path { stroke: rgb(var(--ink, 255 255 255) / .15); stroke-width: 2; }
@@ -1754,7 +1761,7 @@ dialog p {
 .sum-rows > div:last-child { min-height: 40px; padding-bottom: 0; }
 /* Con el resumen abierto, los controles del mapa no se asoman por el recorte de la X. */
 .af-map-controls { transition: opacity .25s ease; }
-#home:has(.is-summary-open) .af-map-controls { opacity: 0; pointer-events: none; }
+#home:has(.is-summary-open) > .conversation .af-map-controls { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .summary-toggle:not([hidden]) { animation: summary-arrive 560ms cubic-bezier(.25, 1.4, .4, 1) 300ms backwards; }
@@ -1777,8 +1784,6 @@ dialog p {
   .sum-title strong { font-size: 28px; line-height: 30px; }
   .sum-title strong.is-text { font-size: 18px; line-height: 22px; }
   .summary-scroll { padding: 22px 20px 0; }
-  .summary-actions:not([hidden]) { padding: 4px 20px 16px; }
-  .summary-open-chat { width: 100%; }
   .summary-tabs { margin: 16px 62px 0 14px; }
   .summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 18px; }
   .sum { gap: 18px; padding-bottom: 16px; }
@@ -1793,7 +1798,91 @@ dialog p {
   .summary-toggle, .summary-toggle *, .field-summary, .field::after, .field > * { transition: none !important; animation: none !important; }
 }
 /* Sin soporte de desenfoque: fondo casi opaco para no perder lectura. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #home .field.is-summary { background: var(--sf-17171a, #17171a) !important; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #home .field.is-summary { background: var(--sf-232325, #232325) !important; } }
+#field-summary {
+  --summary-gutter: clamp(12px, 3vw, 28px);
+  --summary-content-surface: #0f0f0f;
+}
+html[data-theme="light"] #field-summary { --summary-content-surface: #f0f2f4; }
+#field-summary .summary-organism {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  margin: 14px var(--summary-gutter) 0; border-radius: 20px; background: var(--summary-content-surface);
+}
+#field-summary:not([data-summary-kind="track"]) .summary-tabs:not([hidden]) + .summary-organism { margin-top: 10px; }
+#field-summary .summary-scroll {
+  align-self: stretch; width: auto; margin: 0; padding: 0;
+  mask-image: none; -webkit-mask-image: none;
+}
+.field-summary .summary-card-turn { animation: none; }
+#field-summary .summary-card-turn > :is(.af-quote-result, .af-trk, .af-rcp) {
+  width: 100%; border-start-start-radius: 0; border-start-end-radius: 0;
+}
+#field-summary .summary-tabs[hidden] { display: none; }
+#field-summary .summary-tabs:not([hidden]) {
+  position: relative; display: flex; align-items: center; gap: 4px; height: auto; overflow-x: auto; scrollbar-width: none;
+  margin: 10px 72px 0 var(--summary-gutter); padding: 3px; border-radius: 22px;
+  border: 1px solid rgb(var(--ink, 255 255 255) / .10);
+  background: rgb(var(--ink, 255 255 255) / .08);
+}
+#field-summary .summary-tabs > button {
+  flex: 1 0 auto; min-width: max-content; height: 36px; padding: 0 12px; border-radius: 18px;
+  color: var(--tx-cfd1d5, #cfd1d5); background: transparent; white-space: nowrap;
+}
+#field-summary .summary-tabs > button + button::before {
+  content: ''; position: absolute; inset-inline-start: -2px; top: 9px; bottom: 9px; width: 1px;
+  background: rgb(var(--ink, 255 255 255) / .12); pointer-events: none;
+}
+#field-summary .summary-tabs > button[aria-selected="true"]::before,
+#field-summary .summary-tabs > button[aria-selected="true"] + button::before { opacity: 0; }
+#field-summary .summary-tabs > button:last-child { border-start-end-radius: 20px; border-end-end-radius: 20px; }
+#field-summary .summary-tabs > button[aria-selected="true"] {
+  color: var(--tx-fefefe, #fefefe);
+  background: rgb(var(--ink, 255 255 255) / .12);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink, 255 255 255) / .12);
+}
+@media (max-width: 760px) { #field-summary .summary-tabs > button { padding-inline: 9px; } }
+#field-summary[data-summary-kind="quote"] .summary-organism,
+#field-summary[data-summary-kind="quote"] .af-quote-result {
+  background: transparent;
+}
+#field-summary[data-summary-kind="quote"] .af-quote-result { border: 0; padding-inline: 0; }
+#field-summary[data-summary-kind="track"] {
+  --tracking-gap: 16px;
+  --tracking-tabs-height: 44px;
+  --summary-gutter: var(--tracking-gap);
+  --summary-map-top: var(--tracking-gap);
+}
+#field-summary[data-summary-kind="track"]:has(.summary-tabs:not([hidden])) {
+  --summary-map-top: calc(2 * var(--tracking-gap) + var(--tracking-tabs-height));
+}
+#field-summary[data-summary-kind="track"] .summary-organism {
+  position: absolute; inset: 0; margin: 0; border-radius: inherit;
+}
+#field-summary[data-summary-kind="track"] .summary-scroll { overflow: hidden; }
+#field-summary[data-summary-kind="track"] .summary-card-turn { flex: 1; min-height: 0; }
+#field-summary[data-summary-kind="track"] .summary-card-turn > .af-trk {
+  width: 100%; height: 100%; border-radius: inherit;
+}
+#field-summary[data-summary-kind="track"] .af-trk-panel {
+  top: var(--summary-map-top); bottom: var(--tracking-gap); left: var(--tracking-gap); height: auto;
+  width: min(344px, calc(100% - 2 * var(--tracking-gap)));
+  max-height: calc(100% - var(--summary-map-top) - var(--tracking-gap));
+}
+html:not([data-theme="light"]) #field-summary[data-summary-kind="track"] .af-trk-panel {
+  background-color: rgb(var(--al-28282b, 40 40 43) / .66);
+}
+#field-summary[data-summary-kind="track"] .af-trk[data-sheet="closed"] .af-trk-panel { top: auto; height: auto; }
+#field-summary[data-summary-kind="track"] .af-map-controls { top: 76px; }
+#field-summary[data-summary-kind="track"] > .summary-tabs:not([hidden]) {
+  position: relative; z-index: 3; height: var(--tracking-tabs-height); margin-top: var(--tracking-gap);
+}
+#field-summary .af-trk-panel .summary-open-chat { margin-top: -8px; }
+#field-summary .summary-open-chat[hidden] { display: none; }
+@media (max-width: 760px) {
+  #field-summary[data-summary-kind="track"] .af-trk-panel {
+    right: var(--tracking-gap); width: auto; border-radius: 24px;
+  }
+}
 </style>
 <style data-source="volver-al-chat">
 /* La luz del input sobresale del campo: sin este recorte ensancha la página en móvil y descoloca lo fijo. */
@@ -1860,6 +1949,24 @@ html, body { overflow-x: clip; }
 }
 @keyframes voice-light-in { from { opacity: 0; } }
 .voice-turn { position: absolute; top: 22px; left: 22px; margin: 0; color: var(--tx-fefefe, #fefefe); font: 400 var(--composer-text-size)/var(--composer-text-line-height) var(--font); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (background-clip: text) {
+    #message-field:not(.filled, .invalid, .is-summary, .is-dictating, :has(textarea:disabled)) > label,
+    #message-field.is-dictating .voice-turn {
+      --copy-ink: var(--text-field-label-secondary);
+      --copy-light: color-mix(in srgb, var(--copy-ink) 45%, var(--tx-fefefe, #fefefe));
+      background: linear-gradient(105deg, var(--copy-ink) 42%, var(--copy-light) 50%, var(--copy-ink) 58%) 100% 0 / 230% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: input-copy-light 7s linear infinite;
+    }
+    #message-field.is-dictating .voice-turn { animation-duration: 5s; }
+    @keyframes input-copy-light {
+      0%, 14% { background-position: 100% 0; }
+      63%, 100% { background-position: 0 0; }
+    }
+  }
+}
 .field.is-voice-closing > .voice-capture { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .field.is-voice-closing .voice-action { animation: voice-control-out 420ms cubic-bezier(.4, 0, .2, 1) both !important; }
@@ -1907,7 +2014,7 @@ html, body { overflow-x: clip; }
 <section class="intro" aria-labelledby="page-title">
   <!-- Logo Inter del estado inicial · Figma 2520:34790 -->
   <img class="intro-logo" src="data:image/svg+xml;base64,PCEtLSBJbnRlciDCtyBGaWdtYSAyNzE5OjY0MDggwrcgTG9nby9JY29uL2xnL0xpZ2h0IC0tPgo8c3ZnIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgdmlld0JveD0iMCAwIDU2IDU2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMzUuNTMwNiAxNi45MTg4QzM4LjAyNDUgMTYuOTE4OCA0MC4wNDY5IDE0LjkyMTkgNDAuMDQ2OSAxMi40NTk0QzQwLjA0NjkgOS45OTY5NSAzOC4wMjQ1IDggMzUuNTMwNiA4QzMzLjAzNjggOCAzMS4wMTQ0IDkuOTk2OTUgMzEuMDE0NCAxMi40NTk0QzMxLjAxNDQgMTQuOTIxOSAzMy4wMzY4IDE2LjkxODggMzUuNTMwNiAxNi45MTg4WiIgZmlsbD0iI0ZFRkVGRSIvPgo8cGF0aCBkPSJNMzguNjQ4IDI5LjQ4MzJDMzcuOTk2MiAyOS40ODMyIDM3LjM0MTggMjkuMjUxNyAzNi44MjE0IDI4Ljc4MzZDMzMuMTUwMiAyNS40ODQyIDI4LjgwOTEgMjMuNjE3IDIzLjkxNDIgMjMuMjMyOUMyMC4xNzM0IDIyLjk0MDMgMTcuNDg4OSAyMy42NjUzIDE3LjQ2MDUgMjMuNjczQzE2LjAyMDQgMjQuMDgyNSAxNC41MjEgMjMuMjYwOCAxNC4xMDYyIDIxLjgzODhDMTMuNjkxNCAyMC40MTY4IDE0LjUyODcgMTguOTI4NiAxNS45Njg5IDE4LjUxOTFDMTYuNTEyNSAxOC4zNjM5IDI5LjM4ODggMTQuODUwOCA0MC40NzcyIDI0LjgyMDJDNDEuNTg1IDI1LjgxNzQgNDEuNjY0OCAyNy41MTE3IDQwLjY1NzUgMjguNjA1NUM0MC4xMjE2IDI5LjE4NTUgMzkuMzg3NCAyOS40ODA2IDM4LjY1MDYgMjkuNDgwNkwzOC42NDggMjkuNDgzMloiIGZpbGw9IiNGRUZFRkUiLz4KPHBhdGggZD0iTTM5LjI4MTggNDcuOTk5OUMzNy45MjE1IDQ3Ljk5OTkgMzYuNzQ5MyA0Ni45OTI2IDM2LjU4OTUgNDUuNjI2NUMzNS45NDU1IDQwLjEzNDMgMzMuNjI2OCAzNi4yNTIzIDI5LjY5MjggMzQuMDkyNUMyNi42NTc5IDMyLjQyMzggMjMuNzAyOSAzMi4zODU2IDIzLjY3NDYgMzIuMzg1NkMyMi4xODI5IDMyLjM4ODEgMjAuOTYxNyAzMS4yMDAxIDIwLjk1NCAyOS43MTk2QzIwLjk0NjMgMjguMjM5MSAyMi4xNjIzIDI3LjAzMzMgMjMuNjYxNyAyNy4wMjU2QzIzLjgzNjkgMjcuMDI1NiAyNy44NDMgMjcuMDMwNyAzMi4wNzMzIDI5LjI2OTNDMzUuOTk0NCAzMS4zNDUxIDQwLjg5NzEgMzUuNzU4OCA0MS45ODE3IDQ1LjAxMDlDNDIuMTU0MyA0Ni40ODEyIDQxLjA4NTIgNDcuODExNyAzOS41OTYxIDQ3Ljk4MjFDMzkuNDkwNSA0Ny45OTQ5IDM5LjM4NDggNDcuOTk5OSAzOS4yODE4IDQ3Ljk5OTlaIiBmaWxsPSIjRkVGRUZFIi8+CjxwYXRoIGQ9Ik0yOC40MTc1IDM4LjAxMjdDMjYuNDAyOSAzNi42MzEzIDIzLjg5MSAzNS44Mzc2IDIxLjUyNTkgMzUuODM3NkMxOS43NTYgMzUuODM3NiAxOC4xNDg0IDM2LjI1NzQgMTYuNzQ2OSAzNy4wODQxQzE1LjgxNjkgMzcuNjMxMSAxNS40MTc1IDM4LjYwNzkgMTUuNzAzNSAzOS42MzA2QzE2LjAwNDkgNDAuNzA2NiAxNi45MjQ3IDQxLjQ1NzEgMTcuOTQyMyA0MS40NTcxQzE4LjM0NjggNDEuNDU3MSAxOC43NDYxIDQxLjM0MDEgMTkuMTM1MSA0MS4xMTExQzE5LjIzMDUgNDEuMDU1MSAxOS40MjExIDQwLjk3ODggMTkuNTAxIDQwLjk0ODNDMTkuNTEzOCA0MC45NDMyIDE5LjUyOTMgNDAuOTM4MSAxOS41NDczIDQwLjkyOEMyMC4xNjA1IDQwLjczNDYgMjAuNjI2OCA0MC42MDc0IDIwLjg2MTIgNDAuNTYxNkMyMC45MTUzIDQwLjU1OTEgMjEuMDMxMyA0MC41NDY0IDIxLjEyOTIgNDAuNTM4N0MyMS4xOTM2IDQwLjUzMzcgMjEuMjUwMyA0MC41MjYgMjEuMjY4MyA0MC41MjZDMjEuNDMwNiA0MC41MTU4IDIxLjU5NTUgNDAuNTEwOCAyMS43NjA0IDQwLjUxMDhDMjEuODE5NiA0MC41MTA4IDIxLjg4MTUgNDAuNTEwOCAyMS45NDA3IDQwLjUxMDhDMjIuMzYwNiA0MC41MjA5IDIyLjYxNTcgNDAuNTQ4OSAyMi45ODY3IDQwLjYzMDNDMjMuOTg2MyA0MC44NDkxIDI0LjkxNjMgNDEuMjc5IDI1Ljk5NTggNDIuMDE5M0MyNi4zMjA0IDQyLjI0MzEgMjYuNzE0NiA0Mi4zNjAyIDI3LjEzNzEgNDIuMzYwMkMyNy45ODQ3IDQyLjM2MDIgMjguODM0OSA0MS44OTIxIDI5LjI0NzEgNDEuMTkyNUMyOS44ODM0IDQwLjExNjUgMjkuNTM1NiAzOC43Nzg0IDI4LjQxNDkgMzguMDEwMUwyOC40MTc1IDM4LjAxMjdaIiBmaWxsPSIjRkVGRUZFIi8+Cjwvc3ZnPgo=" alt="Inter Rapidísimo" width="56" height="56">
-  <h1 id="page-title" aria-label="Hola, ¿qué quieres hacer?"><span aria-hidden="true"><span id="title-prefix">Hola, ¿qué quieres </span><span class="title-rotator" id="title-rotator"><span class="title-word">hacer?</span></span></span></h1>
+  <h1 id="page-title" aria-label="Bienvenidos a Inter Rapidísimo"><span aria-hidden="true"><span id="title-prefix" hidden>Hola, ¿qué quieres </span><span class="title-rotator" id="title-rotator"><span class="title-word">Bienvenidos a Inter Rapidísimo</span></span></span></h1>
   <template id="title-words"><span>hacer?</span><span>enviar?</span><span>rastrear?</span><span>cotizar?</span><span>seguir?</span></template>
 </section>
 <section class="conversation" id="conversation" aria-label="Conversación" aria-live="polite" hidden></section>
@@ -2317,12 +2424,13 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   const words = [...document.querySelector('#title-words').content.children].map(word => word.textContent);
   const prefixNode = document.querySelector('#title-prefix');
   const prefix = prefixNode.textContent;
+  const welcome = rotator.textContent;
   const fittedWords = new Set([...words, ...Array.from(document.querySelectorAll('[data-title-word]'), chip => chip.dataset.titleWord)]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('es', {granularity: 'grapheme'}) : null;
   const hold = 2500, stagger = 31.5, enterDuration = 540, exitDuration = 288;
   let index = 0, timer = 0, due = 0, remaining = hold, running = false, swapping = false, generation = 0;
-  let currentWord = words[0], lockedWord = null;
+  let currentWord = welcome, lockedWord = null;
   let animations = [];
 
   // Cada grafema tiene su propio elemento para el giro escalonado.
@@ -2330,14 +2438,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     const word = document.createElement('span'); word.className = 'title-word';
     const letters = segmenter ? [...segmenter.segment(text)].map(part => part.segment) : Array.from(text);
     for (const letter of letters) {
-      const span = document.createElement('span'); span.className = 'title-letter'; span.textContent = letter; word.append(span);
+      const span = document.createElement('span'); span.className = 'title-letter'; span.textContent = letter === ' ' ? '\u00a0' : letter; word.append(span);
     }
     return word;
   }
 
   function renderWord() {
+    prefixNode.hidden = currentWord === welcome;
     rotator.replaceChildren(makeWord(currentWord));
-    title.setAttribute('aria-label', prefix + currentWord);
+    title.setAttribute('aria-label', (prefixNode.hidden ? '' : prefix) + currentWord);
+    if (title.clientWidth) rotator.style.maxWidth = `${Math.max(0, title.clientWidth - prefixNode.getBoundingClientRect().width - 1)}px`;
     fitWidth();
   }
 
@@ -2357,9 +2467,10 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     measure.className = 'title-measure';
     measure.setAttribute('aria-hidden', 'true');
     title.append(measure);
-    let widest = 0;
+    measure.replaceChildren(makeWord(welcome));
+    let widest = measure.getBoundingClientRect().width;
     for (const word of fittedWords) {
-      measure.replaceChildren(prefix, makeWord(word));
+      measure.replaceChildren(makeWord(prefix), makeWord(word));
       widest = Math.max(widest, measure.getBoundingClientRect().width);
     }
     measure.remove();
@@ -2371,13 +2482,15 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   }
 
   // Giro y stagger un 10% más rápidos que el adjunto; la pausa visible se calcula aparte.
-  async function flip(entering) {
-    animations = [...rotator.querySelectorAll('.title-letter')].map((letter, position) => letter.animate([
+  async function flip(entering, wholeTitle = false) {
+    const letters = (wholeTitle && entering ? title : rotator).querySelectorAll('.title-letter');
+    const letterDelay = wholeTitle ? Math.min(stagger, 340 / Math.max(1, letters.length - 1)) : stagger;
+    animations = [...letters].map((letter, position) => letter.animate([
       {transform: `perspective(480px) rotateX(${entering ? -90 : 0}deg)`, opacity: entering ? 0 : 1},
       {transform: `perspective(480px) rotateX(${entering ? 0 : 90}deg)`, opacity: entering ? 1 : 0}
     ], {
       duration: entering ? enterDuration : exitDuration,
-      delay: position * stagger,
+      delay: position * letterDelay,
       easing: entering ? 'cubic-bezier(.34, 1.4, .64, 1)' : 'cubic-bezier(.5, 0, .75, 0)',
       fill: 'both'
     }));
@@ -2398,6 +2511,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   function cancelSwap() {
     generation++; clearTimeout(timer); timer = 0;
     animations.forEach(animation => animation.cancel()); animations = [];
+    rotator.classList.remove('is-welcome-transition');
     swapping = false; remaining = hold;
   }
 
@@ -2408,15 +2522,18 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     if (word === currentWord || !running) {
       currentWord = word; renderWord(); schedule(); return;
     }
+    const leavingWelcome = currentWord === welcome;
     swapping = true;
-    const exited = await flip(false);
+    const exited = await flip(false, leavingWelcome);
     if (run !== generation) return;
     exited.forEach(animation => animation.cancel());
+    if (leavingWelcome) rotator.classList.add('is-welcome-transition');
     currentWord = word;
     renderWord();
-    const entered = await flip(true);
+    const entered = await flip(true, leavingWelcome);
     if (run !== generation) return;
     entered.forEach(animation => animation.cancel()); animations = [];
+    rotator.classList.remove('is-welcome-transition');
     swapping = false;
     // Mantiene la palabra completamente visible durante 2,5s después de terminar su entrada.
     schedule();
@@ -2425,6 +2542,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   // Sin selección de chip se mantiene la secuencia original de palabras.
   function nextWord() {
     if (!running || swapping || lockedWord) return;
+    if (currentWord === welcome) { void swapTo(words[index]); return; }
     index = (index + 1) % words.length;
     void swapTo(words[index]);
   }
@@ -2477,7 +2595,9 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   document.addEventListener('visibilitychange', syncPlayback);
   window.addEventListener('resize', fitTitle, {passive: true});
   document.fonts.ready.then(fitTitle);
+  prefixNode.replaceChildren(makeWord(prefix));
   renderWord(); fitTitle(); syncPlayback();
+  if (reduced.matches) setTimeout(() => { if (currentWord === welcome) void swapTo(words[0]); }, hold);
 })();
 </script>
 <script data-source="script.js">
@@ -3488,16 +3608,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261215-tarjetas-centradas">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261215-reprogramar-entrega">
     <link rel="stylesheet" href="theme-light.css?v=20261215-cta-blanco">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
-<script src="js/antonia-map.js?v=20261214-mapa10"></script>
+<script src="js/antonia-map.js?v=20261215-mapa-resumen"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261214-1"></script>
-<script src="js/antonia-flujos.js?v=20261215-tarjetas-centradas"></script>
+<script src="js/antonia-flujos.js?v=20261215-reprogramar-entrega"></script>
 <script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261215-resumen-chat"></script>
+<script src="js/input-summary.js?v=20261215-enlace-y-transicion"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
 <script src="js/omar-trailer.js?v=20261214-1"></script>
 <script src="js/home-parallax.js?v=20261214-3"></script>

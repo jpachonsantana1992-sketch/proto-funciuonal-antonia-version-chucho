@@ -777,6 +777,25 @@ body.af-vivo-on .af-pin { display: none !important; }
 .af-frm-fields { gap: 20px; }
 /* Títulos, etiquetas y valores del formulario comparten el mismo borde izquierdo. */
 .af-frm :is(.af-fld, .af-slot, .af-frm-h, .af-frm-note, .af-frm-consent) { padding-inline: 0; }
+.af-frm[data-form="reprog"] { align-self: center; gap: 20px; }
+.af-frm[data-form="reprog"] .af-frm-head { padding-bottom: 0; }
+.af-frm[data-form="reprog"] .af-frm-head h3 { font: 600 24px/28px Prospero, var(--font), sans-serif; }
+.af-reprog-delivery, .af-reprog-payment {
+  display: grid; gap: 14px; min-width: 0;
+  padding: 16px; border-radius: 16px; background: var(--af-on-card);
+}
+.af-frm :is(.af-reprog-delivery, .af-reprog-payment) h4 { margin: 0; color: var(--af-white); font: 600 15px/20px var(--font); }
+.af-reprog-delivery .af-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); gap: 8px; }
+.af-frm .af-reprog-delivery .af-pick {
+  min-width: 0; min-height: 44px; border-radius: 12px; white-space: normal; background: var(--af-on-canvas);
+}
+.af-frm .af-reprog-delivery .af-pick[aria-checked="true"] {
+  border-color: var(--af-accent); background: color-mix(in srgb, var(--af-accent) 13%, var(--af-on-canvas));
+}
+.af-reprog-delivery .af-slot { border-top: 1px solid var(--af-border-field); padding-top: 12px; }
+.af-reprog-delivery .af-skip { border: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+.af-reprog-payment .af-frm-note { font-size: 13px; }
+.af-frm[data-form="reprog"] .af-frm-actions { flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--af-border-field); }
 @media (max-width: 600px) {
   .af-card.af-quote-card, .af-card.af-rcp, .conversation .af-trk, .af-frm { padding: 24px; }
   .af-quote-card.is-collapsed { padding-block: 20px; }

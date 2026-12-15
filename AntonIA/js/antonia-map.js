@@ -85,10 +85,17 @@
       raf = requestAnimationFrame(frame);
     }
     const wake = () => { if (!raf && active()) raf = requestAnimationFrame(frame); };
-    new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; wake(); }, {threshold: .05}).observe(el);
+    const observer = new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; wake(); }, {threshold: .05});
+    observer.observe(el);
     document.addEventListener('visibilitychange', wake); calm.addEventListener('change', wake);
     map.on('style.load', wake);
     wake();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', wake);
+      calm.removeEventListener('change', wake);
+    };
   }
 
   // Deja la ruta en la zona que el panel no tapa: a su derecha en escritorio, encima en móvil.
@@ -104,12 +111,21 @@
     if (camera) map.easeTo({...camera, zoom: Math.min(15.4, camera.zoom + (el.clientWidth >= 620 ? .45 : .3)), pitch: PITCH, bearing: BEARING, duration: calm.matches ? 0 : duration, easing: t => 1 - Math.pow(1 - t, 3)});
   }
 
+  const activeMaps = new Map();
   function initialize() {
+    for (const [element, dispose] of activeMaps) {
+      if (element.isConnected) continue;
+      activeMaps.delete(element);
+      dispose();
+    }
     document.querySelectorAll('.af-map[data-map]:not([data-ready])').forEach(el => {
       if (!window.maplibregl) return;
       el.dataset.ready = 'true';
       // Gestos cooperativos: la rueda y un dedo siguen moviendo el chat; para el mapa, Cmd/Ctrl + rueda o dos dedos.
       const map = new maplibregl.Map({container: el, style: styleUrl(), center: route[0], zoom: 13, pitch: calm.matches ? PITCH : 20, bearing: calm.matches ? BEARING : 0, maxPitch: 70, cooperativeGestures: true, attributionControl: false});
+      const listeners = new AbortController();
+      const options = {signal: listeners.signal};
+      let stopAnimation;
       map.addControl(new maplibregl.AttributionControl({compact: true}), 'bottom-right');
       const controls = document.createElement('div');
       controls.className = 'af-map-controls';
@@ -145,23 +161,30 @@
       ripple.parentElement.removeAttribute('aria-label'); ripple.parentElement.setAttribute('aria-hidden', 'true');
       marker('destination', 'Destino de ejemplo', PIN, {anchor: 'bottom', offset: [0, 2]});
       map.on('style.load', () => drawRoute(map));
-      document.addEventListener('antonia:theme', () => { if (el.isConnected) map.setStyle(styleUrl(), {diff: false}); });
+      document.addEventListener('antonia:theme', () => { if (el.isConnected) map.setStyle(styleUrl(), {diff: false}); }, options);
       // Si se cae la conexión, el mapa se vuelve a pedir al recuperarla.
-      addEventListener('online', () => { if (el.isConnected && el.dataset.mapError) { delete el.dataset.mapError; map.setStyle(styleUrl(), {diff: false}); } });
+      addEventListener('online', () => { if (el.isConnected && el.dataset.mapError) { delete el.dataset.mapError; map.setStyle(styleUrl(), {diff: false}); } }, options);
       map.once('load', () => {
         ready = true;
         const glow = drawGlow(map);
         el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
         frameRoute(map, el, 1600);
-        animateRoute(map, el, glow, () => ripple.animate([{transform: 'scale(.3)', opacity: .7}, {transform: 'scale(1)', opacity: 0}], {duration: 900, easing: 'cubic-bezier(.2, .7, .3, 1)'}));
+        stopAnimation = animateRoute(map, el, glow, () => ripple.animate([{transform: 'scale(.3)', opacity: .7}, {transform: 'scale(1)', opacity: 0}], {duration: 900, easing: 'cubic-bezier(.2, .7, .3, 1)'}));
       });
       map.on('error', () => { el.dataset.mapError = 'true'; });
-      el.addEventListener('antonia:panel', () => { if (!touched && ready) frameRoute(map, el, 600); });
+      el.addEventListener('antonia:panel', () => { if (!touched && ready) frameRoute(map, el, 600); }, options);
       let width = el.clientWidth;
-      if ('ResizeObserver' in window) new ResizeObserver(() => {
+      const observer = 'ResizeObserver' in window ? new ResizeObserver(() => {
         map.resize();
         if (el.clientWidth !== width) { width = el.clientWidth; if (!touched && ready) frameRoute(map, el, 0); }
-      }).observe(el);
+      }) : null;
+      observer?.observe(el);
+      activeMaps.set(el, () => {
+        listeners.abort();
+        observer?.disconnect();
+        stopAnimation?.();
+        map.remove();
+      });
     });
   }
   new MutationObserver(initialize).observe(document.documentElement, {childList: true, subtree: true});

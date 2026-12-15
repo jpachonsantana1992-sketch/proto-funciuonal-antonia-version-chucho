@@ -1,7 +1,7 @@
 // AntonIA · resumen del flujo dentro del input.
 // Cuando un flujo termina, aparece un botón junto al principal. Al tocarlo, el campo crece hasta
 // convertirse en un panel glass con el resumen; al cerrarlo vuelve a ser el input de siempre.
-// Los flujos publican su resumen con AntoniaSummary.set(tipo, html).
+// Los flujos publican una referencia a las tarjetas originales del chat.
 (() => {
   'use strict';
   const home = document.querySelector('#home'), field = document.querySelector('#message-field'), input = document.querySelector('#message');
@@ -9,7 +9,6 @@
   if (!home || !main || !conversation) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const KINDS = {quote: 'Cotización', track: 'Seguimiento', change: 'Cambios'}, TAB_ICONS = {quote: 'quote', track: 'chip-box', change: 'summary-edit'};
-  const bar = () => items.size > 1 ? tabs.offsetTop + tabs.offsetHeight : 0; // Alto que ocupan las pestañas arriba.
   const items = new Map();
   let current = null, opened = false, motion = null, fresh = false; // fresh: hay un resumen sin abrir.
 
@@ -19,9 +18,11 @@
   toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="summary-list" fill="currentColor" stroke="none"><circle cx="5.500" cy="12" r="1.900"/><circle cx="12" cy="12" r="1.900"/><circle cx="18.500" cy="12" r="1.900"/></g><path class="summary-close" d="m6.5 6.5 11 11m0-11-11 11"/></svg><span class="summary-new" aria-hidden="true"></span>';
   const panel = document.createElement('section');
   panel.className = 'field-summary'; panel.id = 'field-summary'; panel.hidden = true; panel.setAttribute('aria-label', 'Resumen de tu flujo');
-  panel.innerHTML = '<div class="summary-tabs" role="tablist" aria-label="Resúmenes"></div><div class="summary-scroll" tabindex="-1"></div><footer class="summary-actions" hidden><button class="summary-open-chat" type="button">Ver en el chat</button></footer><svg class="summary-notch" viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M0 0a24 24 0 0 1 24 24a24 24 0 0 0 24 24a24 24 0 0 1 24 24"/></svg>';
+  panel.innerHTML = '<div class="summary-tabs" role="tablist" aria-label="Resúmenes" hidden></div><div class="summary-organism"><div class="summary-scroll" tabindex="-1"></div></div><footer class="summary-actions" hidden><button class="summary-open-chat" type="button">Ver en el chat</button></footer><svg class="summary-notch" viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M0 0a24 24 0 0 1 24 24a24 24 0 0 0 24 24a24 24 0 0 1 24 24"/></svg>';
   main.before(toggle); field.append(panel);
   const scroll = panel.querySelector('.summary-scroll'), tabs = panel.querySelector('.summary-tabs');
+  const organism = panel.querySelector('.summary-organism');
+  scroll.classList.add('conversation');
   const actions = panel.querySelector('.summary-actions'), openChat = actions.querySelector('button');
 
   function label() {
@@ -34,22 +35,57 @@
     if (on) { void toggle.offsetWidth; toggle.classList.add('is-new'); }
     label();
   }
-  function render() {
+  function renderCards() {
     const item = items.get(current);
-    scroll.innerHTML = item?.html || '';
-    actions.hidden = !item?.openChat;
-    tabs.classList.toggle('is-single', items.size < 2);
-    tabs.innerHTML = Object.keys(KINDS).filter(kind => items.has(kind)).map(kind => `<button type="button" role="tab" data-summary="${kind}" aria-selected="${kind === current}"><i class="sum-icon" style="--icon:url('assets/${TAB_ICONS[kind]}.svg')" aria-hidden="true"></i>${KINDS[kind]}</button>`).join('');
+    panel.dataset.summaryKind = current;
+    const previousMap = scroll.querySelector('.af-trk[data-tracking-guide] .af-map');
+    const previousGuide = previousMap?.closest('.af-trk').dataset.trackingGuide;
+    const keptTop = scroll.scrollTop;
+    const turn = document.createElement('div');
+    turn.className = 'af-turn summary-card-turn';
+    item?.getCards().forEach((source, index) => {
+      if (!source) return;
+      const card = source.cloneNode(true);
+      card.dataset.summaryCardIndex = index;
+      card.removeAttribute('tabindex');
+      card.querySelectorAll('.tab-ghost, .tab-mark').forEach(node => node.remove());
+      card.querySelector('.is-gliding')?.classList.remove('is-gliding');
+      item.prepareCard?.(card);
+      const map = card.querySelector('.af-map');
+      if (map && previousMap && previousGuide === card.dataset.trackingGuide) map.replaceWith(previousMap);
+      else if (map) {
+        const surface = document.createElement('div');
+        surface.className = 'af-map';
+        surface.setAttribute('data-map', '');
+        surface.setAttribute('role', 'region');
+        surface.setAttribute('aria-label', map.getAttribute('aria-label') || 'Mapa del envío');
+        map.replaceWith(surface);
+      }
+      turn.append(card);
+    });
+    const trackingPanel = current === 'track' && turn.querySelector('.af-trk-panel');
+    (trackingPanel || actions).append(openChat);
+    openChat.hidden = !item?.openChat;
+    scroll.replaceChildren(turn);
+    scroll.scrollTop = keptTop;
+    actions.hidden = Boolean(trackingPanel) || !item?.openChat;
   }
-  const limit = () => Math.round(Math.min(440, (window.visualViewport?.height || innerHeight) * .54));
-  // Alto del resumen más largo, sin pasar del límite de pantalla: así cambiar de pestaña no mueve el panel.
+  function render() {
+    renderCards();
+    tabs.hidden = items.size < 2;
+    if (tabs.hidden) { tabs.replaceChildren(); return; }
+    tabs.innerHTML = [...items.keys()].map(kind => `<button type="button" role="tab" data-summary="${kind}" tabindex="${kind === current ? 0 : -1}" aria-selected="${kind === current}"><i class="sum-icon" style="--icon:url('assets/${TAB_ICONS[kind]}.svg')" aria-hidden="true"></i>${KINDS[kind]}</button>`).join('');
+    const selected = tabs.querySelector('[aria-selected="true"]');
+    if (selected) tabs.scrollLeft = Math.max(0, selected.offsetLeft + selected.offsetWidth - tabs.clientWidth, Math.min(tabs.scrollLeft, selected.offsetLeft));
+  }
+  const limit = () => Math.round(Math.min(650, (window.visualViewport?.height || innerHeight) * .72));
   function natural() {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;left:0;right:0'; probe.className = 'summary-scroll'; probe.inert = true;
-    panel.append(probe);
-    const tallest = Math.max(0, ...[...items.values()].map(({html}) => { probe.innerHTML = html; return Math.ceil(probe.firstElementChild?.getBoundingClientRect().height || 0); }));
-    probe.remove();
-    return Math.max(160, Math.min(limit(), tallest + parseFloat(getComputedStyle(scroll).paddingTop) + bar() + actions.offsetHeight + 2));
+    if (current === 'track') return limit();
+    const content = scroll.firstElementChild?.offsetHeight || 0;
+    const style = getComputedStyle(scroll);
+    const header = tabs.hidden ? 0 : tabs.offsetTop + tabs.offsetHeight;
+    const gap = parseFloat(getComputedStyle(organism).marginTop);
+    return Math.max(160, Math.min(limit(), content + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + header + gap + actions.offsetHeight + 2));
   }
   function grow(to, done) {
     const from = field.getBoundingClientRect().height;
@@ -77,19 +113,55 @@
       if (opened) return;
       field.classList.remove('is-summary');
       panel.hidden = true;
+      scroll.replaceChildren();
       done?.();
     });
     if (focus) toggle.focus({preventScroll: true});
   }
   toggle.addEventListener('click', () => opened ? close() : open());
   openChat.addEventListener('click', () => close(false, items.get(current)?.openChat));
+  const cardActions = ['data-tab', 'data-trk-handle', 'data-modify', 'data-svc-card', 'data-toggle-fees', 'data-artifact-cod'];
+  scroll.addEventListener('click', event => {
+    const action = event.target.closest(cardActions.map(attribute => `[${attribute}]`).join(','));
+    if (!action || !scroll.contains(action)) return;
+    const index = Number(action.closest('[data-summary-card-index]')?.dataset.summaryCardIndex);
+    const attribute = cardActions.find(name => action.hasAttribute(name));
+    const selector = `[${attribute}="${CSS.escape(action.getAttribute(attribute))}"]`;
+    const original = items.get(current)?.getCards()[index]?.querySelector(selector);
+    if (!original || original.disabled) return;
+    if (attribute === 'data-modify') { close(false, () => original.click()); return; }
+    original.click();
+    renderCards();
+    scroll.querySelector(selector)?.focus({preventScroll: true});
+    grow(natural());
+  });
+  scroll.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-quote-info]');
+    if (!trigger) return;
+    const tooltip = trigger.parentElement.querySelector('.af-quote-tooltip');
+    tooltip.hidden = !tooltip.hidden;
+    trigger.setAttribute('aria-expanded', String(!tooltip.hidden));
+  });
   tabs.addEventListener('click', event => {
     const tab = event.target.closest('[data-summary]');
     if (!tab || tab.dataset.summary === current) return;
-    const play = window.AntoniaTabs?.capture(tabs, scroll);
     current = tab.dataset.summary; render(); scroll.scrollTop = 0;
     tabs.querySelector(`[data-summary="${current}"]`)?.focus({preventScroll: true});
-    grow(natural()); play?.(tabs, scroll);
+    if (!reduce.matches) {
+      scroll.firstElementChild?.animate([{opacity: .45}, {opacity: 1}], {duration: 240, easing: 'ease-out'});
+    }
+    grow(natural());
+  });
+  panel.addEventListener('keydown', event => {
+    const tab = event.target.closest('button[role="tab"]');
+    const list = tab?.closest('.summary-tabs, .af-tabs');
+    if (!list || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const options = [...list.querySelectorAll('button[role="tab"]:not(:disabled)')];
+    const index = options.indexOf(tab);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
+      : (index + (event.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length;
+    event.preventDefault();
+    options[next]?.click();
   });
   document.addEventListener('pointerdown', event => { if (opened && !field.contains(event.target)) close(); }, true);
   document.addEventListener('keydown', event => { if (opened && event.key === 'Escape') { event.preventDefault(); close(true); } });
@@ -103,9 +175,9 @@
   label();
   window.AntoniaSummary = Object.freeze({
     // show: false actualiza el contenido sin cambiar la pestaña que se abrirá.
-    set(kind, html, {show = true, openChat} = {}) {
-      if (!KINDS[kind] || !html) return;
-      items.set(kind, {html, openChat});
+    set(kind, getCards, {show = true, openChat, prepareCard} = {}) {
+      if (!KINDS[kind] || !getCards) return;
+      items.set(kind, {getCards, openChat, prepareCard});
       if (show || !current) current = kind;
       sync();
       if (show && !opened) notify(true);

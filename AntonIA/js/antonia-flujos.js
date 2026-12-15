@@ -403,8 +403,10 @@
     const next = textFields(id).find(x => !x.opt && !String(V[x.i] || '').trim());
     const titles = {dir: 'Cambiar dirección de entrega', ciudad: 'Cambiar ciudad y dirección', reprog: 'Reprogramar entrega', nuevo: 'Solicitar nuevo intento de entrega', dest: 'Cambiar destinatario', vecino: 'Entregar a un vecino', punto: 'Recoger en punto Interrapidísimo', tercero: 'Autorizar entrega en punto Interrapidísimo', factura: 'Modificar factura electrónica', origen: 'Devolver envío al remitente', retener: 'Retener entrega', valor: 'Modificar valor a cobrar'};
     let h = `<form class="af-frm" data-form="${id}" novalidate><header class="af-frm-head"><h3>${esc(titles[id] || CAMBIOS[id] || F.t)}</h3></header><div class="af-frm-fields">`;
+    if (id === 'reprog') h += '<section class="af-reprog-delivery"><h4>Nueva entrega</h4>';
     campos(id).forEach((f, i) => {
       const [k, l, a, opt] = f, v = String(V[i] || '').trim();
+      if (id === 'reprog' && k === 'note') h += '</section><section class="af-reprog-payment"><h4>Pago del cambio</h4>';
       if (k === 'h') h += `<div class="af-frm-h">${esc(l)}</div>`;
       else if (k === 'note') h += `<p class="af-frm-note">${esc(l)}</p>`;
       else if (k === 'ro') h += `<div class="af-slot af-ro"><div class="af-slot-t"><span class="af-fl">${esc(l)}</span><span class="af-sv">${esc(a || '—')}</span></div></div>`;
@@ -417,6 +419,7 @@
         h += `<div class="af-slot ${state}"><div class="af-slot-t"><span class="af-fl">${esc(l)}${opt ? ' <em>(opcional)</em>' : ''}</span><span class="af-sv">${shown}</span></div>${opt && !v && !skip[i] ? `<button type="button" class="af-skip" data-skip="${i}">Omitir</button>` : ''}</div>`;
       }
     });
+    if (id === 'reprog') h += '</section>';
     return h + `</div><div class="af-frm-consent"><label class="af-tyc" for="af-f${n}-tyc"><input type="checkbox" id="af-f${n}-tyc" data-i="tyc"${V.tyc ? ' checked' : ''}><span class="af-checkbox-control" aria-hidden="true"></span><span class="af-tyc-copy">Acepto <span class="af-terms-link">términos y condiciones</span></span></label></div><footer class="af-frm-actions"><button type="submit" class="af-frm-ok"${formOk() ? '' : ' disabled'}>Modificar envío</button><button type="button" class="af-frm-cancel" data-cancel-change>Cancelar cambio</button></footer></form>`;
   }
   function refreshForm(frm) {
@@ -573,7 +576,7 @@
     agentMessage(msg);
   }
   const resumen = (id, V) => campos(id).map((f, i) => f[0] === 'ro' ? [f[1], f[2]] : ['in', 'dd', 'ta'].includes(f[0]) && String(V[i] || '').trim() ? [f[1], V[i]] : null).filter(Boolean);
-  const receiptHTML = id => `<div class="af-card af-rcp"><div class="af-pair"><span class="af-lbl">Número de guía</span><span class="af-val">${esc(S.tr.guia)}</span></div><div class="af-pair"><span class="af-lbl">Cambio</span><span class="af-val">${esc(CAMBIOS[id])}</span></div><div class="af-pair"><span class="af-lbl">Estado</span><span class="af-val">${COBRA[id] ? 'Pendiente de pago' : 'En revisión'}</span></div></div>`;
+  const receiptHTML = id => `<div class="af-card af-rcp" data-change-guide="${esc(S.tr.guia)}"><div class="af-pair"><span class="af-lbl">Número de guía</span><span class="af-val">${esc(S.tr.guia)}</span></div><div class="af-pair"><span class="af-lbl">Cambio</span><span class="af-val">${esc(CAMBIOS[id])}</span></div><div class="af-pair"><span class="af-lbl">Estado</span><span class="af-val">${COBRA[id] ? 'Pendiente de pago' : 'En revisión'}</span></div></div>`;
   const alertHTML = html => `<div class="af-alert"><img src="${A}info-circle-20.svg" width="20" height="20" alt=""><p>${html}</p></div>`;
   // Mapa interactivo de ejemplo: aún no hay coordenadas reales de la guía.
   function mapHTML(mini) {
@@ -590,23 +593,26 @@
   function trackStepIndex() {
     return S.est <= 1 ? 0 : S.est === 2 ? 1 : S.est === 3 ? 2 : S.est === 4 ? 3 : S.est === 13 ? 5 : 4;
   }
+  function trackMapContent() {
+    const now = TRACK_STEPS[trackStepIndex()];
+    return `<ol class="af-trk-stops"><li class="is-from"><b>Medellín</b><span>Origen</span></li><li class="is-now"><b>${esc(now.title)}</b><span>${esc(now.date || now.description)}</span></li><li class="is-to"><b>Abejorral</b><span>Destino</span></li></ol>`;
+  }
   function trackHTML(isIsland = false) {
     const t = S.tr;
-    if (!['mapa', 'historial', 'vermas'].includes(t.tab)) t.tab = 'mapa';
+    if (!['mapa', 'historial'].includes(t.tab)) t.tab = 'mapa';
     const tabIcons = {
       mapa: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z"/><path d="M9 4v13M15 6.5v13"/></svg>',
       historial: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-      vermas: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+
     };
-    const tabs = [['mapa', 'Mapa'], ['historial', 'Historial'], ['vermas', 'Ver más']];
+    const tabs = [['mapa', 'Mapa'], ['historial', 'Historial']];
     const head = `<div class="af-trk-head"><div class="af-trk-title-row"><strong>Guía ${esc(t.guia)}</strong><strong>Medellín → Abejorral</strong></div><div class="af-track-meta"><span class="af-track-service">Mensajería expresa</span><span class="af-track-dot">·</span><span>${esc(estado()[0] || 'Entrega en dirección')}</span><span class="af-track-dot">·</span><span>Sin cobro</span></div></div>`;
     // El mapa es el contenedor; todo lo demás vive en un panel flotante (hoja inferior en móvil).
     let h = `<div class="af-trk${isIsland ? ' af-trk-island' : ''}" data-tracking-guide="${esc(t.guia)}" data-view="${t.tab}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}<section class="af-trk-panel" aria-label="Detalle del envío"><button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}`;
     h += `<div class="af-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="af-tab" role="tab" data-tab="${k}" aria-selected="${t.tab === k}">${tabIcons[k]}${l}</button>`).join('')}</div>`;
     h += '<div class="af-tab-panel">';
     if (t.tab === 'mapa') {
-      const now = TRACK_STEPS[trackStepIndex()];
-      h += `<ol class="af-trk-stops"><li class="is-from"><b>Medellín</b><span>Origen</span></li><li class="is-now"><b>${esc(now.title)}</b><span>${esc(now.date || now.description)}</span></li><li class="is-to"><b>Abejorral</b><span>Destino</span></li></ol>`;
+      h += trackMapContent();
     } else if (t.tab === 'historial') {
       const activeStep = trackStepIndex();
       const events = TRACK_STEPS.map((step, index) => {
@@ -615,74 +621,6 @@
         return `<div class="af-ev ${cls}"><span class="af-ind" aria-hidden="true"></span><div class="af-tx"><b>${esc(step.title)}</b><span>${esc(step.description)}</span>${when ? `<small>${esc(when)}</small>` : ''}</div></div>`;
       }).join('');
       h += `<div class="af-trk-scroll"><div class="af-evs" aria-label="Historial del envío">${events}</div></div>`;
-    } else {
-      const unlocked = Boolean(t.verMasVerified || t.auth === 'ok');
-      if (!unlocked) {
-        const lockIcon = `<div class="af-vermas-lock-icon" aria-hidden="true"><span class="af-vermas-lock-solid"></span><span class="af-vermas-lock-dashed"></span><span class="af-vermas-lock-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx-d6ccff, #d6ccff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg></span></div>`;
-        h += `<div class="af-vermas-card af-vermas-lock-card"><span class="af-vermas-card-title">Datos del envío</span><div class="af-vermas-lock-body">${lockIcon}<strong>Verifica tu identidad</strong><p>Para acceder a la información completa de este envío debes ser el remitente o el destinatario</p><button type="button" class="af-cta af-cta--sm" data-vermas-verify>Recibir código</button></div></div>`;
-        return h + '</div></section></div>';
-      } else {
-        const envioOpen = t.envioOpen !== false;
-        const envioRows = [
-          ['Tipo de empaque:', 'Paquete pequeño'],
-          ['Peso:', '1 Kg'],
-          ['Servicio:', 'Mensajería'],
-          ['Valor comercial:', '$ 25.000'],
-          ['Valor del servicio:', '$ 16.500'],
-          ['Forma de pago:', 'Al cobro'],
-          ['Dice contener:', 'Bisutería'],
-          ['Observaciones:', 'Sin verificar contenido, paquete viaja bajo responsabilidad del cliente']
-        ].map(([k, v]) => `<div class="af-vermas-kv"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('');
-        const dlSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
-        const chevSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
-        h += `<div class="af-trk-scroll">
-          <div class="af-vermas-card">
-            <div class="af-vermas-card-head">
-              <span class="af-vermas-card-title">Datos del envío</span>
-              <button type="button" class="af-vermas-round" data-toggle-envio aria-expanded="${envioOpen}" aria-label="Mostrar u ocultar datos del envío">${chevSvg}</button>
-            </div>
-            ${envioOpen ? `<div class="af-vermas-kv-list">${envioRows}</div>` : ''}
-          </div>
-          <div class="af-vermas-card">
-            <span class="af-vermas-card-title">Datos de entrega</span>
-            <div class="af-vermas-dl-row">
-              <span>Descargar evidencia de entrega</span>
-              <button type="button" class="af-vermas-dl" data-download-evidencia aria-label="Descargar evidencia de entrega">${dlSvg}</button>
-            </div>
-          </div>
-          <div class="af-vermas-card">
-            <span class="af-vermas-card-title">Datos de remitente</span>
-            <ul class="af-vermas-bullets">
-              <li><b>Nombre:</b> Pedro Pascal</li>
-              <li><b>Documento:</b> C.C. 10268839494</li>
-              <li><b>Ciudad:</b> Bogotá D.C.</li>
-              <li><b>Dirección:</b> Cll 72 # 6-36</li>
-              <li><b>Teléfono:</b> 3506328967</li>
-              <li><b>Email:</b> pepascal@gmail.com</li>
-            </ul>
-          </div>
-          <div class="af-vermas-card">
-            <span class="af-vermas-card-title">Datos de destino</span>
-            <ul class="af-vermas-bullets">
-              <li><b>Nombre:</b> Camilo Rodríguez Villa</li>
-              <li><b>Ciudad:</b> Abejorral</li>
-            </ul>
-          </div>
-          <button type="button" class="af-cta" data-modify>Modificar envío</button>
-          <div class="af-vermas-others">
-            <span class="af-vermas-others-lbl">Tus otros 2 envíos</span>
-            <button type="button" class="af-vermas-other" data-switch-guia="3000202719044">
-              <div><strong>Guía 3000202719044</strong><span>Bogotá → Medellín · En bodega de origen</span></div>
-              <span class="af-vermas-round">${chevSvg}</span>
-            </button>
-            <button type="button" class="af-vermas-other" data-switch-guia="3000202845512">
-              <div><strong>Guía 3000202845512</strong><span>Cali → Pereira · Entregado</span></div>
-              <span class="af-vermas-round">${chevSvg}</span>
-            </button>
-          </div>
-        </div>`;
-        return h + '</div></section></div>';
-      }
     }
     return h + '</div><button type="button" class="af-cta" data-modify>Modificar envío</button></section></div>';
   }
@@ -869,41 +807,22 @@
     card.replaceWith(fresh);
     return fresh;
   }
-  // Resumen que se abre desde el input cuando un flujo ya tiene resultado.
-  // Los tres comparten estructura y usan piezas CAOS: Avatar icon, Tag, List item y Status tracker.
-  const SUM_ICONS = {box: 'chip-box', money: 'option-card/money', truck: 'chip-truck', shield: 'resumen/shield', clock: 'resumen/clock', pin: 'chip-location', city: 'resumen/city', home: 'sidebar-home', doc: 'resumen/doc', edit: 'summary-edit', receipt: 'quote'};
-  const sumIcon = name => `<i class="sum-icon" style="--icon:url('assets/${SUM_ICONS[name] || SUM_ICONS.doc}.svg')" aria-hidden="true"></i>`;
-  const sumTag = (text, type = 'default', icon = '') => `<span class="sum-tag is-${type}">${icon ? sumIcon(icon) : ''}${esc(text)}</span>`;
-  const iconFor = label => [[/ciudad|punto/i, 'city'], [/direcci|barrio/i, 'pin'], [/vivienda/i, 'home'], [/fecha|franja|horario/i, 'clock'], [/valor|monto|pago/i, 'money']].find(([re]) => re.test(label))?.[1] || 'doc';
-  // Fila: [etiqueta, valor, ícono, tipo de Tag opcional].
-  const sumRows = rows => `<dl class="sum-rows">${rows.filter(row => row && row[1]).map(([k, v, icon, tag]) => `<div><dt><span class="sum-avatar is-sm">${sumIcon(icon || iconFor(k))}</span>${esc(k)}</dt><dd>${tag ? sumTag(v, tag) : esc(v)}</dd></div>`).join('')}</dl>`;
-  const sumHead = ({icon, tags = '', kicker, title, side = ''}) => `<header class="sum-head"><div class="sum-top"><span class="sum-avatar">${sumIcon(icon)}</span>${tags ? `<div class="sum-tags">${tags}</div>` : ''}</div><div class="sum-title"><div><span>${esc(kicker)}</span><h3>${esc(title)}</h3></div>${side}</div></header>`;
-  const sumTracker = step => `<div class="sum-track" role="img" aria-label="Paso ${step + 1} de ${TRACK_STEPS.length}: ${esc(TRACK_STEPS[step].title)}" style="--step:${step};--steps:${TRACK_STEPS.length}"><div class="sum-track-bar">${TRACK_STEPS.map((_, i) => `<i class="${i < step ? 'ok' : i === step ? 'cur' : ''}"></i>`).join('')}</div><div class="sum-track-labels">${TRACK_STEPS.map((item, i) => `<span class="${i < step ? 'ok' : i === step ? 'cur' : ''}">${esc(item.title)}</span>`).join('')}</div></div>`;
-  const CHANGE_LOG = {guia: null, items: []};
+  // El resumen apunta a las tarjetas del chat, incluso cuando un detalle las vuelve a pintar.
   function publishQuote(show = true) {
-    const d = S.d, q = S.quote;
-    if (!q || !d.route || !d.item) return;
     const turn = currentCard('.af-quote-result')?.closest('.af-turn');
-    window.AntoniaSummary?.set('quote', `<div class="sum">${sumHead({
-      icon: 'receipt', tags: sumTag(q.svc.name, 'default', 'truck') + sumTag(q.svc.days.toLowerCase(), 'info', 'clock'),
-      kicker: 'Costo aproximado', title: `${d.route.o} → ${d.route.d}`, side: `<strong>${fmt(q.p.total)}</strong>`
-    })}${sumRows([
-      ['Contenido', [d.item.name, d.item.weightLabel || `${d.item.kg} kg`].join(' · '), 'box'], ['Valor declarado', fmt(d.value), 'money'],
-      ['Flete', fmt(q.p.flete), 'truck'], ['Seguro', fmt(q.p.seguro), 'shield'], ['Pago en casa', d.cod ? `Activo · ${fmt(q.p.cod)}` : 'Inactivo', 'home', d.cod ? 'success' : '']
-    ])}</div>`, {show, openChat: turn && (() => goToSummaryCard(turn.querySelector('.af-quote-result')))});
+    if (!turn || !S.quote) return;
+    const getCard = () => turn.querySelector('.af-quote-result');
+    window.AntoniaSummary?.set('quote', () => [getCard()], {show, openChat: () => goToSummaryCard(getCard())});
+  }
+  function prepareTrackingSummary(card) {
+    card.querySelectorAll('[data-tab]').forEach(tab => {
+      tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    });
   }
   function publishTrack(show = true) {
-    const t = S.tr;
-    if (!t?.guia || !trackingCard(t.guia)) return;
-    const guide = t.guia;
-    const step = trackStepIndex(), next = TRACK_STEPS[step + 1];
-    const now = TRACK_STEPS[step];
-    window.AntoniaSummary?.set('track', `<div class="sum">${sumHead({
-      icon: 'box', tags: sumTag('Mensajería expresa', 'default', 'truck') + sumTag('Sin cobro', 'success', 'money'),
-      kicker: `Guía ${t.guia}`, title: 'Medellín → Abejorral', side: `<strong class="is-text">${esc(estado()[0])}</strong>`
-    })}${sumTracker(step)}${sumRows([
-      ['Última novedad', [now.title, now.date].filter(Boolean).join(' · '), 'clock'], ['Próximo estado', next?.title, 'truck'], ['Nueva dirección', t.addr, 'pin']
-    ])}</div>`, {show, openChat: () => {
+    const guide = S.tr?.guia;
+    if (!guide || !trackingCard(guide)) return;
+    window.AntoniaSummary?.set('track', () => [trackingCard(guide)], {show, prepareCard: prepareTrackingSummary, openChat: () => {
       let card = trackingCard(guide);
       if (card?.dataset.sheet === 'closed' && S.tr?.guia === guide && !card.classList.contains('is-past')) {
         S.tr.sheetClosed = false;
@@ -912,15 +831,10 @@
       goToSummaryCard(card);
     }});
   }
-  function publishChange(id, rows) {
-    const guia = S.tr.guia;
-    const receipt = currentCard('.af-rcp');
-    if (CHANGE_LOG.guia !== guia) { CHANGE_LOG.guia = guia; CHANGE_LOG.items = []; }
-    CHANGE_LOG.items.unshift({title: CAMBIOS[id], state: COBRA[id] ? 'Pendiente de pago' : 'En revisión', rows});
-    const log = CHANGE_LOG.items, single = log.length === 1;
-    const stateTag = state => state === 'En revisión' ? sumTag(state, 'info', 'clock') : sumTag(state, 'alert', 'money');
-    const head = single ? {title: log[0].title, side: stateTag(log[0].state)} : {title: `${log.length} cambios solicitados`};
-    window.AntoniaSummary?.set('change', `<div class="sum">${sumHead({icon: 'edit', kicker: `Guía ${guia}`, ...head})}${log.map(item => `<section>${single ? '' : `<div class="sum-sub"><b>${esc(item.title)}</b>${stateTag(item.state)}</div>`}${sumRows(item.rows)}</section>`).join('')}</div>`, {openChat: receipt && (() => goToSummaryCard(receipt))});
+  function publishChange() {
+    const guide = S.tr.guia;
+    const getCards = () => [...conv.querySelectorAll('.af-rcp[data-change-guide]')].filter(card => card.dataset.changeGuide === guide).reverse();
+    window.AntoniaSummary?.set('change', getCards, {openChat: () => goToSummaryCard(getCards()[0])});
   }
   function refreshResultCard() {
     const card = currentCard('.af-quote-result');
@@ -988,14 +902,16 @@
     input?.setAttribute('aria-label', prompt);
   }
   let programScrollUntil = 0;
+  const reduceChatMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function markProgramScroll(ms = 1200) {
     programScrollUntil = Math.max(programScrollUntil, performance.now() + ms);
   }
   function scrollConvTo(top) {
     const target = Math.max(0, top);
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const behavior = reduceChatMotion.matches ? 'auto' : 'smooth';
     markProgramScroll(1200);
     conv.scrollTo({top: target, behavior});
+    return target;
   }
   function reveal() { conv.hidden = false; home.classList.add('is-chat'); }
   function frameChatCard(card) {
@@ -1004,7 +920,26 @@
     const bottom = Math.min(viewport.bottom, chatObstructionTop()) - 16;
     const box = (card.closest('.af-result-stack') || card).getBoundingClientRect();
     const gap = Math.max(0, (bottom - top - box.height) / 2);
-    scrollConvTo(conv.scrollTop + box.top - top - gap);
+    return scrollConvTo(conv.scrollTop + box.top - top - gap);
+  }
+  function highlightSummaryCard(card, target) {
+    const deadline = performance.now() + 1000;
+    function highlight(now) {
+      if (document.activeElement !== card || !card.isConnected) return;
+      const finalTop = Math.min(target, conv.scrollHeight - conv.clientHeight);
+      if (Math.abs(conv.scrollTop - finalTop) > 2 && now < deadline) {
+        requestAnimationFrame(highlight);
+        return;
+      }
+      const surface = card.closest('.af-result-stack') || card;
+      const shadow = getComputedStyle(surface).boxShadow;
+      const base = shadow === 'none' ? '' : `${shadow}, `;
+      const quiet = {boxShadow: `${base}inset 0 0 0 1px transparent, 0 0 14px transparent`};
+      const lit = {boxShadow: `${base}inset 0 0 0 1px color-mix(in srgb, var(--field-active) 36%, transparent), 0 0 14px color-mix(in srgb, var(--field-active) 15%, transparent)`};
+      const frames = reduceChatMotion.matches ? [lit, lit] : [quiet, {...lit, offset: .23}, quiet];
+      surface.animate?.(frames, {duration: 900, easing: 'ease-out'});
+    }
+    requestAnimationFrame(highlight);
   }
   function goToSummaryCard(card) {
     if (!card || !conv.contains(card)) return;
@@ -1013,7 +948,7 @@
     syncChatSpacing();
     card.tabIndex = -1;
     card.focus({preventScroll: true});
-    frameChatCard(card);
+    highlightSummaryCard(card, frameChatCard(card));
   }
   // Si la persona salió al home mientras AntonIA respondía, la respuesta la espera en el chat sin sacarla de donde está.
   const revealReply = () => { if (home.dataset.chatLeft === undefined) reveal(); };
@@ -1074,7 +1009,7 @@
     S.busy = false;
     requestAnimationFrame(() => {
       syncChatSpacing();
-      const result = block.querySelector(':scope > :is(.af-quote-result, .af-result-stack, .af-trk, .af-rcp)');
+      const result = block.querySelector(':scope > :is(.af-quote-result, .af-result-stack, .af-trk, .af-rcp, .af-frm[data-form="reprog"])');
       if (result && home.classList.contains('is-chat')) { frameChatCard(result); return; }
       const anchor = block.previousElementSibling?.classList.contains('message-user') ? block.previousElementSibling : block;
       const top = conv.scrollTop + anchor.getBoundingClientRect().top - conv.getBoundingClientRect().top - chatTopInset();
@@ -1305,12 +1240,6 @@
       conv.querySelectorAll('[data-otp-form]').forEach(form => form.querySelectorAll('input, button').forEach(el => { el.disabled = true; }));
       conv.querySelectorAll('[data-track-card="otp"]').forEach(card => collapseTrackingCard(card, 'Verificado'));
       t.auth = 'ok';
-      if (t.want === 'vermas') {
-        t.want = null; t.wantText = null;
-        t.verMasVerified = true; t.tab = 'vermas';
-        retireCards('.af-trk');
-        return agent('¡Identidad verificada! Ya puedes ver la información completa de tu envío.', [], [{t: 'track'}]);
-      }
       if (t.want) {
         const want = t.want, wantText = t.wantText || '';
         t.want = null; t.wantText = null;
@@ -1349,7 +1278,6 @@
     const val = l => { const i = F.f.findIndex(f => f[1] === l); return i < 0 ? '' : String(V[i] || '').trim(); };
     if (id === 'dir') t.addr = [val('Dirección'), val('Complemento de la dirección'), val('Barrio') && 'Barrio ' + val('Barrio')].filter(Boolean).join(', ') + ', Abejorral';
     if (id === 'ciudad') t.addr = [val('Dirección'), val('Barrio') && 'Barrio ' + val('Barrio')].filter(Boolean).join(', ') + ', ' + val('Ciudad');
-    const summaryRows = resumen(id, V);
     t.form = null; t.vals = null; t.errors = null; t.changeDone = true;
     const rest = cambiosRol().filter(x => !agotado(x));
     t.picking = rest.length > 0;
@@ -1357,7 +1285,7 @@
     const msg = t.role === 'remitente' ? 'Le avisaremos al destinatario y te confirmaremos por WhatsApp cuando el cambio quede aplicado.' : 'Te avisaremos por WhatsApp apenas el cambio quede confirmado. También le avisaremos al remitente.';
     agent(`<b>¡Listo, recibimos tu solicitud!</b> ${msg}`, [], [{t: 'receipt', id}, ...(rest.length ? [{t: 'agent', html: '¿Quieres hacer otro cambio? Puedes ajustar otros datos de tu guía:'}, {t: 'opts', rest: true}] : [])]);
     if (currentCard('.af-trk')) publishTrack(false);
-    publishChange(id, summaryRows);
+    publishChange();
   }
 
   /* ======== Tu envío · en vivo ========
@@ -1777,30 +1705,9 @@
       if (fresh) play?.(fresh.querySelector('.af-tabs'), fresh.querySelector('.af-tab-panel'));
       return;
     }
-    if (e.target.closest('[data-vermas-verify]') && S.tr?.guia && !S.busy) {
-      S.tr.want = 'vermas';
-      S.tr.auth = 'role';
-      userBubble('Recibir código');
-      agent('Para ver los datos completos del envío necesito validar tu identidad. Indícame si eres <b>remitente</b> o <b>destinatario</b>:', [], [{t: 'role-chips'}, {t: 'alert', html: 'Por seguridad, solo quien envía o recibe el paquete puede ver esta información.'}]);
-      return;
-    }
     if (e.target.closest('[data-trk-handle]') && S.tr?.guia) {
       S.tr.sheetClosed = !S.tr.sheetClosed;
       refreshTrackCard()?.querySelector('[data-trk-handle]')?.focus({preventScroll: true});
-      return;
-    }
-    if (e.target.closest('[data-toggle-envio]') && S.tr?.guia) {
-      S.tr.envioOpen = S.tr.envioOpen === false;
-      refreshTrackCard()?.querySelector('[data-toggle-envio]')?.focus({preventScroll: true});
-      return;
-    }
-    const switchGuia = e.target.closest('[data-switch-guia]');
-    if (switchGuia && S.tr) {
-      S.tr.guia = switchGuia.dataset.switchGuia;
-      PROCESS_REFS.trackingGuide = S.tr.guia;
-      refreshTrackCard();
-      publishTrack(false);
-      paintVivo();
       return;
     }
     const rl = e.target.closest('[data-reload]'); if (rl) { rl.classList.remove('spin'); void rl.offsetWidth; rl.classList.add('spin'); return; }

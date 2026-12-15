@@ -643,11 +643,9 @@ body:has(#home.is-chat) { overflow: hidden; }
   width: 40px;
   height: 40px;
   border: 0;
-  background: var(--white);
   border-radius: 50%;
   padding: 0;
 }
-.field .send img { width: 20px; height: 20px; filter: brightness(0) opacity(.82); }
 
 .field:not(.filled) .send {
   visibility: hidden;
@@ -689,11 +687,6 @@ body:has(#home.is-chat) { overflow: hidden; }
 #status.voice-status { top: calc(var(--header-height) + 12px); bottom: auto; font: normal 400 14px/20px var(--font); }
 .voice-keyboard-action { display: block; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--on-card); color: var(--white); }
 
-.field .send:hover {
-  background: var(--sf-ededed, #ededed);
-  border-color: transparent;
-}
-
 .field > .expand {
   position: absolute;
   right: 11px;
@@ -705,10 +698,10 @@ body:has(#home.is-chat) { overflow: hidden; }
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--white);
 }
-.field > .expand img { width: 20px; height: 20px; filter: brightness(0) saturate(100%) opacity(.82); }
-.field > .expand:hover { background: var(--sf-ededed, #ededed); border-color: transparent; }
+.field > :is(.send, .expand) { background: var(--color-ds-primitives-color-primary-b01, #fefefe); }
+.field > :is(.send, .expand):hover { background: var(--color-ds-primitives-color-primary-g04, #eaedef); border-color: transparent; }
+.field > :is(.send, .expand) img { width: 20px; height: 20px; filter: brightness(0); }
 
 .field.is-dictating > :is(label, textarea) { visibility: hidden; }
 .field.is-dictating > .input-add {
@@ -1481,7 +1474,7 @@ dialog p {
 .field > .input-aura { transition: opacity var(--focus-time) var(--focus-ease), inset var(--focus-time) var(--focus-ease); }
 .field > .input-aura::before { transition: filter var(--focus-time) var(--focus-ease); }
 
-/* En focus o con texto, enviar aparece sobre el botón de IA. El círculo blanco no parpadea:
+/* En focus o con texto, enviar aparece sobre el botón de IA. El círculo no parpadea:
    el botón de IA sigue debajo hasta que termina el fundido. */
 .field:not(.is-dictating) > :is(.send, .expand) {
   transition: opacity 320ms var(--focus-ease), visibility 0s, background var(--transition);
@@ -1521,7 +1514,7 @@ dialog p {
 #home .field.is-compact > .expand { display: grid; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 #home .field.is-compact > .expand img { opacity: 1; transform: none; }
 
-/* Botón de la IA: círculo blanco con dos estrellas. Al pasar el cursor salen sus funciones. */
+/* Botón de la IA: al pasar el cursor salen sus funciones. */
 .field > .expand img { width: 22px; height: 22px; }
 .field > .expand:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
 
@@ -1910,7 +1903,7 @@ html, body { overflow-x: clip; }
 <label id="message-label" for="message" aria-live="polite">Cuéntame qué necesitas</label>
 <textarea id="message" name="message" rows="1" enterkeyhint="send" required maxlength="2000" aria-describedby="message-error"></textarea>
 <button class="round-button send" type="submit" aria-label="Enviar mensaje"><img src="assets/send.svg" alt="" width="16" height="16"></button>
-<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-ai.svg?v=2" alt="" width="22" height="22"></button>
+<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="caos/icons/caos/fill/voice2.svg" alt="" width="22" height="22"></button>
 <!-- Controles CAOS del modo voz: micrófono, adjuntar, sonido de IA y terminar. -->
 <div class="voice-capture" id="voice-capture" role="group" aria-label="Controles de conversación por voz" hidden>
   <button class="round-button voice-action" id="voice-delete" type="button" aria-label="Eliminar grabación" title="Eliminar grabación"><img src="assets/caos-voice-speaker.svg" alt="" width="16" height="16"></button>
@@ -3353,13 +3346,13 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-hitos1">
-    <link rel="stylesheet" href="theme-light.css?v=20261214-8">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261214-chiprow1">
+    <link rel="stylesheet" href="theme-light.css?v=20261215-cta-blanco">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
 <script src="js/antonia-map.js?v=20261214-mapa10"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261214-1"></script>
-<script src="js/antonia-flujos.js?v=20261214-tabs1"></script>
+<script src="js/antonia-flujos.js?v=20261215-sinradio"></script>
 <script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
 <script src="js/input-summary.js?v=20261214-9"></script>

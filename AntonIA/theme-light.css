@@ -73,8 +73,7 @@ html[data-theme="light"] .summary-tabs button[aria-selected="true"] { background
 /* Íconos SVG blancos: se invierten conservando el tono de los que tienen color. */
 html[data-theme="light"] :is(.site-header, .conversation, .composer, .interaction, .float-island, .portal-footer, .af-city-popup, .af-sheet) img[src$=".svg"],
 html[data-theme="light"] .intro-logo { filter: invert(1) hue-rotate(180deg); }
-html[data-theme="light"] .field :is(.send, .expand) img { filter: brightness(0) invert(1) !important; }
-html[data-theme="light"] .field.is-dictating > .send img { filter: brightness(0) !important; }
+html[data-theme="light"] .field :is(.send, .expand) img { filter: brightness(0) !important; }
 html[data-theme="light"] :is(.af-parcel-row, .af-service-row, .af-island-option) img[src*="rate-"] { filter: grayscale(1) brightness(1.1); }
 html[data-theme="light"] .af-track-place img { filter: brightness(0) opacity(.8); }
 

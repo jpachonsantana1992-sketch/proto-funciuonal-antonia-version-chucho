@@ -278,7 +278,7 @@
     const rows = PARCEL_SIZES.map(size => {
       const weight = size.weight;
       const detail = size.dims ? `${size.dims.join(' × ')} cm` : 'Documentos en general';
-      return `<button type="button" class="af-parcel-row" data-parcel-size="${size.id}" aria-pressed="false"><span class="af-row-icon" aria-hidden="true"><img src="${size.icon}" width="20" height="20" alt=""></span><span class="af-row-copy"><b>${esc(size.label)}</b><span>${esc(detail)}</span></span><span class="af-row-value">${esc(weight)}</span></button>`;
+      return `<button type="button" class="af-parcel-row" data-parcel-size="${size.id}" aria-pressed="false"><span class="af-row-icon" aria-hidden="true"><img src="${size.icon}" width="20" height="20" alt=""></span><span class="af-row-copy"><b>${esc(size.label)}</b><span>${esc(detail)}</span></span><span class="af-row-chip">${esc(weight)}</span></button>`;
     }).join('');
     return `<div class="af-card af-quote-card" data-quote-step="2">${quoteCardHead(routeLabel, {collapsible: true})}<div class="af-qcard-body"><p class="af-qcard-sub">Selecciona el tipo y tamaño de tu envío.</p><div class="af-parcel-list" data-parcel-options aria-label="Tamaño del envío">${rows}</div></div></div>`;
   }
@@ -291,7 +291,7 @@
   const pager = n => `<div class="af-pager"><div class="af-dots">${Array.from({length: n}, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><span>1 de ${n}</span></div>`;
   function servicesHTML() {
     const routeLabel = S.d.route ? `${S.d.route.o} → ${S.d.route.d}` : 'Origen → Destino';
-    const rows = SERVICES.map((s, i) => `<button type="button" class="af-service-row" data-svc="${i}" aria-pressed="false"><span class="af-service-radio" aria-hidden="true"></span><span class="af-row-copy"><b>${esc(s.name)}</b><span>${esc(s.days)}</span></span><span class="af-row-value is-price">${fmt(price(s, S.d).total)}</span></button>`).join('');
+    const rows = SERVICES.map((s, i) => `<button type="button" class="af-service-row" data-svc="${i}" aria-pressed="false"><span class="af-row-copy"><b>${esc(s.name)}</b><span class="af-row-chip">${esc(s.days)}</span></span><span class="af-row-value is-price">${fmt(price(s, S.d).total)}</span></button>`).join('');
     return `<div class="af-card af-quote-card af-service-card" data-quote-step="4">${quoteCardHead(routeLabel, {collapsible: true})}<div class="af-qcard-body"><p class="af-qcard-sub">¿Con qué servicio quieres enviarla?</p><div class="af-service-list" role="group" aria-label="Servicios disponibles">${rows}</div></div></div>`;
   }
   function finalServiceCardsHTML() {

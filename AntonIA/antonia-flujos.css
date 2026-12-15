@@ -938,3 +938,12 @@ body.af-vivo-on .af-pin { display: none !important; }
 .af-island-role-chip { font-size: 13px; }
 /* Con el texto más grande, las tres franjas siguen en una fila en escritorio. */
 @media (min-width: 900px) { .conversation .af-bubble-chips { width: max-content; max-width: 760px; } }
+
+/* Peso y días como chip, con el mismo trazo de los chips del chat. */
+.af-row-copy .af-row-chip, .af-row-chip {
+  flex: none; align-self: flex-start; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; box-sizing: border-box;
+  border: .5px solid var(--af-border-chip); border-radius: 48px; color: var(--tx-fefefe, #fefefe); font: 500 13px/16px var(--font, sans-serif);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.af-parcel-row > .af-row-chip { align-self: center; }
+.af-row-copy:has(.af-row-chip) { gap: 8px; }

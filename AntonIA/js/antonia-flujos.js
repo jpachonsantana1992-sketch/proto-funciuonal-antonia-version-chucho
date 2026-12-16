@@ -709,8 +709,10 @@
       return `<div class="${type === 'ta' ? 'is-wide' : ''}"><dt>${esc(label)}</dt>${old}<dd>${esc(value)}</dd></div>`;
     }).join('');
     return `<div class="af-card af-rcp" data-change-guide="${esc(S.tr.guia)}">
-      <div class="af-rcp-top"><span>Guía ${esc(S.tr.guia)}</span>${route ? `<strong>${esc(route)}</strong>` : ''}</div>
-      <div class="af-rcp-head">${optionSymbol(id)}<h4>${esc(CAMBIOS[id])}</h4><span class="af-rcp-status ${paid ? 'is-pay' : 'is-review'}">${paid ? 'Pendiente de pago' : 'En revisión'}</span></div>
+      <div class="af-rcp-head">${optionSymbol(id)}<div class="af-rcp-id">
+        <span class="af-rcp-top">Guía ${esc(S.tr.guia)}</span>${route ? `<strong class="af-rcp-top">${esc(route)}</strong>` : ''}
+        <div class="af-rcp-change"><h4>${esc(CAMBIOS[id])}</h4><span class="af-rcp-status ${paid ? 'is-pay' : 'is-review'}">${paid ? 'Pendiente de pago' : 'En revisión'}</span></div>
+      </div></div>
       ${detail ? `<dl class="af-rcp-detail">${detail}</dl>` : ''}
       <p class="af-rcp-next">${paid ? `Te enviaremos por WhatsApp el valor y el enlace para pagar${method ? ` con ${esc(method)}` : ''}.` : 'Te avisaremos por WhatsApp cuando el cambio quede confirmado.'}</p>
     </div>`;

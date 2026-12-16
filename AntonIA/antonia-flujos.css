@@ -1451,11 +1451,13 @@ html :is(.af-cta, .af-frm-ok, .af-value-confirm) {
 
 /* ---------- Resumen de un cambio (chat y panel del input) ---------- */
 .af-card.af-rcp { display: flex; flex-direction: column; gap: 24px; text-align: left; }
-.af-rcp-top { display: grid; gap: 4px; }
-.af-rcp-top span { color: var(--tx-dbdde0, #dbdde0); font: 400 14px/20px var(--font, sans-serif); }
-.af-rcp-top strong { color: var(--tx-fefefe, #fefefe); font: 600 24px/30px Prospero, var(--font, sans-serif); }
-.af-rcp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.af-rcp-head h4 { flex: 1 1 auto; margin: 0; color: var(--tx-fefefe, #fefefe); font: 600 16px/20px var(--font, sans-serif); }
+.af-rcp-head { display: flex; align-items: flex-start; gap: 16px; }
+.af-rcp-head > .af-option-symbol { width: 48px; height: 48px; }
+.af-rcp-id { flex: 1; min-width: 0; display: grid; gap: 2px; }
+span.af-rcp-top { color: var(--tx-adb0b4, #adb0b4); font: 400 12px/16px var(--font, sans-serif); }
+strong.af-rcp-top { color: var(--tx-fefefe, #fefefe); font: 600 22px/28px Prospero, var(--font, sans-serif); }
+.af-rcp-change { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 4px; }
+.af-rcp-change h4 { margin: 0; color: var(--tx-dbdde0, #dbdde0); font: 500 14px/20px var(--font, sans-serif); }
 .af-rcp-status { display: inline-flex; align-items: center; min-height: 24px; padding: 0 12px; border-radius: 48px; font: 500 12px/16px var(--font, sans-serif); }
 .af-rcp-status.is-pay { background: #ffebc4; color: #664400; }
 .af-rcp-status.is-review { background: #d6ecff; color: #0b4a80; }
@@ -1477,11 +1479,21 @@ html :is(.af-cta, .af-frm-ok, .af-value-confirm) {
 #field-summary[data-summary-kind="change"] .summary-organism,
 #field-summary[data-summary-kind="change"] .af-card.af-rcp { background: transparent; border-color: transparent; box-shadow: none; }
 #field-summary[data-summary-kind="change"] .af-card.af-rcp { padding: 16px 8px 8px; }
-#conversation .af-turn > .af-frm.af-rp { padding: 24px; }
-/* En la columna de 640, las dos mitades de Reprogramar se reparten por igual para que la ruta y los términos quepan en una línea. */
-#conversation .af-rp-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#conversation .af-rp-summary { padding: 20px; }
-@container (max-width: 540px) { #conversation .af-rp-body { grid-template-columns: 1fr; } }
+/* Reprogramar entrega: dos mitades con aire entre ellas; en anchos menores pasan a una sola columna. */
+#conversation .af-rp-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+#conversation .af-rp-summary { padding: 24px; }
+@container (max-width: 620px) { #conversation .af-rp-body { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 600px) { #conversation .af-rp-summary { padding: 16px; } }
+/* Solo el checkout de Reprogramar sale de la columna de 640 y toma todo el ancho de la conversación. */
+#conversation .af-turn > .af-frm.af-rp { width: 100%; max-width: 100%; padding: 32px; }
+@media (max-width: 600px) { #conversation .af-turn > .af-frm.af-rp { padding: 20px 16px; } }
 .af-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Con varios cambios de la misma guía, el panel muestra la guía y la ruta una sola vez. */
 #field-summary .af-rcp ~ .af-rcp .af-rcp-top { display: none; }
+/* Flecha para volver al final del chat: glass, centrada sobre el input. */
+.chat-to-end { position: absolute; left: calc(50% - 20px); bottom: calc(100% + 12px); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: .5px solid rgb(var(--ink, 255 255 255) / .16); border-radius: 999px; background: rgb(var(--al-1d1c1c, 29 28 28) / .6); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgb(0 0 0 / calc(.35 * var(--shade, 1))); color: var(--tx-fefefe, #fefefe); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(8px) scale(.92); transition: opacity .22s ease, transform .3s cubic-bezier(.22, .8, .24, 1), visibility 0s .22s, background-color .2s ease; }
+.chat-to-end.is-visible { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .22s ease, transform .3s cubic-bezier(.22, .8, .24, 1), visibility 0s, background-color .2s ease; }
+.chat-to-end:hover { background: rgb(var(--ink, 255 255 255) / .14); }
+.chat-to-end:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
+.chat-to-end svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .chat-to-end, .chat-to-end.is-visible { transform: none; transition: none; } }

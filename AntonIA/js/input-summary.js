@@ -123,6 +123,17 @@
     motion = field.animate([{height: `${from}px`}, {height: `${end}px`}], {duration: to ? 560 : 440, easing: to ? 'cubic-bezier(.25, 1.1, .35, 1)' : 'cubic-bezier(.4, 0, .15, 1)'});
     motion.onfinish = () => { motion = null; done?.(); };
   }
+  // Al abrir, el final del chat sube hasta quedar justo encima del panel; al cerrar vuelve a donde estaba.
+  let saved = null;
+  const scrollChat = top => conversation.scrollTo({top, behavior: reduce.matches ? 'instant' : 'smooth'});
+  function follow(height) {
+    const last = conversation.lastElementChild;
+    if (!last) return;
+    const edge = field.getBoundingClientRect().bottom - height - 16;
+    const space = Math.ceil(conversation.getBoundingClientRect().bottom - edge);
+    if (space > parseFloat(getComputedStyle(conversation).paddingBottom)) conversation.style.setProperty('--chat-bottom-space', `${space}px`);
+    scrollChat(Math.max(0, conversation.scrollTop + last.getBoundingClientRect().bottom - edge));
+  }
   function open() {
     if (opened || !items.size || input.disabled) return;
     if (!items.has(current)) current = [...items.keys()].at(-1);
@@ -130,14 +141,21 @@
     render(); label();
     field.classList.add('is-summary'); void field.offsetWidth; field.classList.add('is-summary-open');
     scroll.scrollTop = 0;
+    saved ||= {top: conversation.scrollTop, count: conversation.childElementCount, space: conversation.style.getPropertyValue('--chat-bottom-space')};
+    follow(natural());
     grow(natural(), () => { if (opened) window.AntoniaAmountMotion?.animate(scroll); });
   }
   function close(focus = false, done) {
     if (!opened) return;
     opened = false; input.inert = false; label();
     field.classList.remove('is-summary-open');
+    // Con un destino propio (ver en el chat, modificar) o con mensajes nuevos no se vuelve a la posición anterior.
+    const back = saved && saved.count === conversation.childElementCount ? saved : null;
+    if (back && !done) scrollChat(back.top);
     grow(0, () => {
       if (opened) return;
+      if (back) conversation.style.setProperty('--chat-bottom-space', back.space);
+      saved = null;
       field.classList.remove('is-summary');
       panel.hidden = true;
       scroll.replaceChildren();
@@ -162,7 +180,7 @@
     renderCards();
     if (selection) window.AntoniaGuideMotion?.play(scroll.querySelector('.af-trk'), selection);
     scroll.querySelector(selector)?.focus({preventScroll: true});
-    grow(natural());
+    grow(natural()); follow(natural());
   });
   scroll.addEventListener('click', event => {
     const trigger = event.target.closest('[data-quote-info]');
@@ -180,7 +198,7 @@
     if (!reduce.matches) {
       scroll.firstElementChild?.animate([{opacity: .45}, {opacity: 1}], {duration: 240, easing: 'ease-out'});
     }
-    grow(natural());
+    grow(natural()); follow(natural());
   });
   panel.addEventListener('keydown', event => {
     const tab = event.target.closest('button[role="tab"]');
@@ -193,9 +211,9 @@
     event.preventDefault();
     options[next]?.click();
   });
-  document.addEventListener('pointerdown', event => { if (opened && !field.contains(event.target)) close(); }, true);
+  document.addEventListener('pointerdown', event => { if (opened && !field.contains(event.target) && !event.target.closest('.chat-to-end')) close(); }, true);
   document.addEventListener('keydown', event => { if (opened && event.key === 'Escape') { event.preventDefault(); close(true); } });
-  window.addEventListener('resize', () => { if (opened) { motion?.cancel(); field.style.height = `${natural()}px`; } });
+  window.addEventListener('resize', () => { if (opened) { motion?.cancel(); field.style.height = `${natural()}px`; follow(natural()); } });
   new MutationObserver(() => { if (!home.classList.contains('is-chat')) close(); }).observe(home, {attributes: true, attributeFilter: ['class']});
   new MutationObserver(() => { if (!conversation.children.length) { items.clear(); current = null; notify(false); close(); sync(); } }).observe(conversation, {childList: true});
 
@@ -211,7 +229,7 @@
       if (show || !current) current = kind;
       sync();
       if (show && !opened) notify(true);
-      if (opened) { render(); grow(natural()); }
+      if (opened) { render(); grow(natural()); follow(natural()); }
     }
   });
 })();

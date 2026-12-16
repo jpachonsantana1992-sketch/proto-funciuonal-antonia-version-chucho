@@ -41,6 +41,7 @@
     const previousMap = scroll.querySelector('.af-trk[data-tracking-guide] .af-map');
     const previousGuide = previousMap?.closest('.af-trk').dataset.trackingGuide;
     const keptTop = scroll.scrollTop;
+    const keptGuideScroll = scroll.querySelector('.af-guide-bar')?.scrollLeft || 0;
     const turn = document.createElement('div');
     turn.className = 'af-turn summary-card-turn';
     item?.getCards().forEach((source, index) => {
@@ -68,6 +69,8 @@
     openChat.hidden = !item?.openChat;
     scroll.replaceChildren(turn);
     scroll.scrollTop = keptTop;
+    const guideBar = turn.querySelector('.af-guide-bar');
+    if (guideBar) guideBar.scrollLeft = keptGuideScroll;
     actions.hidden = Boolean(trackingPanel) || !item?.openChat;
   }
   function render() {
@@ -120,7 +123,7 @@
   }
   toggle.addEventListener('click', () => opened ? close() : open());
   openChat.addEventListener('click', () => close(false, items.get(current)?.openChat));
-  const cardActions = ['data-tab', 'data-trk-handle', 'data-modify', 'data-svc-card', 'data-toggle-fees', 'data-artifact-cod'];
+  const cardActions = ['data-track-guide', 'data-track-history', 'data-trk-handle', 'data-modify', 'data-svc-card', 'data-toggle-fees', 'data-artifact-cod'];
   scroll.addEventListener('click', event => {
     const action = event.target.closest(cardActions.map(attribute => `[${attribute}]`).join(','));
     if (!action || !scroll.contains(action)) return;

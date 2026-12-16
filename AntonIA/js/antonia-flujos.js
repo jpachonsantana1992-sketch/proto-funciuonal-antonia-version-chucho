@@ -365,10 +365,8 @@
         return `${isDest ? 'Para cambiar la dirección donde recibirás tu paquete, necesito estos datos:' : 'Para realizar el cambio de tu dirección, necesito que me proporciones los siguientes datos:'}<ul><li>Nueva dirección</li><li>Complemento de dirección${isDest ? ' (opcional)' : ''}</li><li>Barrio</li><li>Tipo de vivienda${isDest ? ' (opcional)' : ''}</li></ul>`;
       case 'ciudad':
         return `${isDest ? 'Para cambiar la ciudad donde recibirás tu paquete, necesito estos datos:' : 'Para cambiar la ciudad de destino, necesito estos datos:'}<ul><li>Nueva ciudad</li><li>Dirección en la nueva ciudad</li><li>Complemento (opcional)</li><li>Barrio</li><li>Tipo de vivienda</li></ul><p style="margin:6px 0 0">Este cambio tiene un costo adicional.</p>`;
-      case 'reprog': {
-        const idx = campos(id).findIndex(f => f[0] === 'dd' && /franja/i.test(f[1]));
-        return `¿Para qué fecha deseas ${isDest ? 'recibir tu paquete' : 'reprogramar la entrega'}? Elige también una franja horaria. Este cambio tiene un costo adicional.${idx >= 0 ? formBubbleChips(id, idx) : ''}`;
-      }
+      case 'reprog':
+        return 'Elige cuándo quieres recibir el envío y revisa tu solicitud.';
       case 'nuevo': {
         const idx = campos(id).findIndex(f => f[0] === 'dd' && /fecha/i.test(f[1]));
         return `¿Cuándo quieres que intentemos entregar ${isDest ? 'tu paquete ' : ''}de nuevo? Si deseas, también puedes dejar una nota para el repartidor.${idx >= 0 ? formBubbleChips(id, idx) : ''}`;
@@ -398,15 +396,55 @@
     }
   }
   let formSeq = 0;
+  function reprogramCheckout(n, values) {
+    const [date, time, note, cost, payment] = campos('reprog');
+    function options(field, index, optionHTML = esc) {
+      return `<fieldset class="af-checkout-options"><legend>${esc(field[1])}</legend><div class="af-checkout-choices" data-choices="${index}">${field[2].map(option =>
+        `<button type="button" class="af-pick" aria-pressed="${values[index] === option}" data-pick="${index}" data-v="${esc(option)}">${optionHTML(option)}</button>`
+      ).join('')}</div></fieldset>`;
+    }
+    const dateHTML = option => {
+      const [day, number, , month] = option.split(' ');
+      return `<span>${esc(day)}</span><strong>${esc(number)}</strong><small>${esc(month)}</small>`;
+    };
+    const timeHTML = option => {
+      const [label, hours] = option.split(' · ');
+      return `<strong>${esc(label)}</strong><small>${esc(hours)}</small>`;
+    };
+    const dateNumber = values[0]?.split(' ')[1];
+    return `<form class="af-frm af-checkout" data-form="reprog" novalidate>
+      <header class="af-frm-head"><p>Guía ${esc(S.tr.guia)}</p><h3>Reprogramar entrega</h3></header>
+      <div class="af-checkout-layout">
+        <section class="af-reprog-delivery" aria-label="Nueva entrega">
+          ${options(date, 0, dateHTML)}
+          ${options(time, 1, timeHTML)}
+          <div class="af-checkout-note"><label for="af-note-${n}">${esc(note[1])} <small>Opcional</small></label><textarea id="af-note-${n}" data-i="2" rows="2" placeholder="${esc(note[2])}">${esc(values[2] || '')}</textarea></div>
+        </section>
+        <section class="af-reprog-payment" aria-labelledby="af-review-${n}">
+          <h4 id="af-review-${n}">Resumen de la solicitud</h4>
+          <div class="af-checkout-schedule">
+            <span class="af-checkout-day" aria-hidden="true">${esc(dateNumber || '–')}</span>
+            <div><strong>${esc(values[0] || 'Fecha pendiente')}</strong><small>${esc(values[1] || 'Franja pendiente')}</small></div>
+          </div>
+          <div class="af-checkout-cost"><strong>Pago por WhatsApp</strong><p>${esc(cost[1])}</p></div>
+          ${options(payment, 4)}
+          ${formConsent(n, values)}
+          <footer class="af-frm-actions"><button type="submit" class="af-frm-ok"${formOk() ? '' : ' disabled'}>Solicitar reprogramación</button><button type="button" class="af-frm-cancel" data-cancel-change>Cancelar cambio</button></footer>
+        </section>
+      </div>
+    </form>`;
+  }
+  function formConsent(n, values) {
+    return `<div class="af-frm-consent"><label class="af-tyc" for="af-f${n}-tyc"><input type="checkbox" id="af-f${n}-tyc" data-i="tyc"${values.tyc ? ' checked' : ''}><span class="af-checkbox-control" aria-hidden="true"></span><span class="af-tyc-copy">Acepto <span class="af-terms-link">términos y condiciones</span></span></label></div>`;
+  }
   function formHTML() {
     const t = S.tr, id = t.form, F = FORMS[id], V = t.vals || (t.vals = {}), skip = t.skip || (t.skip = {}), errors = t.errors || (t.errors = {}), n = ++formSeq;
+    if (id === 'reprog') return reprogramCheckout(n, V);
     const next = textFields(id).find(x => !x.opt && !String(V[x.i] || '').trim());
     const titles = {dir: 'Cambiar dirección de entrega', ciudad: 'Cambiar ciudad y dirección', reprog: 'Reprogramar entrega', nuevo: 'Solicitar nuevo intento de entrega', dest: 'Cambiar destinatario', vecino: 'Entregar a un vecino', punto: 'Recoger en punto Interrapidísimo', tercero: 'Autorizar entrega en punto Interrapidísimo', factura: 'Modificar factura electrónica', origen: 'Devolver envío al remitente', retener: 'Retener entrega', valor: 'Modificar valor a cobrar'};
     let h = `<form class="af-frm" data-form="${id}" novalidate><header class="af-frm-head"><h3>${esc(titles[id] || CAMBIOS[id] || F.t)}</h3></header><div class="af-frm-fields">`;
-    if (id === 'reprog') h += '<section class="af-reprog-delivery"><h4>Nueva entrega</h4>';
     campos(id).forEach((f, i) => {
       const [k, l, a, opt] = f, v = String(V[i] || '').trim();
-      if (id === 'reprog' && k === 'note') h += '</section><section class="af-reprog-payment"><h4>Pago del cambio</h4>';
       if (k === 'h') h += `<div class="af-frm-h">${esc(l)}</div>`;
       else if (k === 'note') h += `<p class="af-frm-note">${esc(l)}</p>`;
       else if (k === 'ro') h += `<div class="af-slot af-ro"><div class="af-slot-t"><span class="af-fl">${esc(l)}</span><span class="af-sv">${esc(a || '—')}</span></div></div>`;
@@ -419,8 +457,7 @@
         h += `<div class="af-slot ${state}"><div class="af-slot-t"><span class="af-fl">${esc(l)}${opt ? ' <em>(opcional)</em>' : ''}</span><span class="af-sv">${shown}</span></div>${opt && !v && !skip[i] ? `<button type="button" class="af-skip" data-skip="${i}">Omitir</button>` : ''}</div>`;
       }
     });
-    if (id === 'reprog') h += '</section>';
-    return h + `</div><div class="af-frm-consent"><label class="af-tyc" for="af-f${n}-tyc"><input type="checkbox" id="af-f${n}-tyc" data-i="tyc"${V.tyc ? ' checked' : ''}><span class="af-checkbox-control" aria-hidden="true"></span><span class="af-tyc-copy">Acepto <span class="af-terms-link">términos y condiciones</span></span></label></div><footer class="af-frm-actions"><button type="submit" class="af-frm-ok"${formOk() ? '' : ' disabled'}>Modificar envío</button><button type="button" class="af-frm-cancel" data-cancel-change>Cancelar cambio</button></footer></form>`;
+    return h + `</div>${formConsent(n, V)}<footer class="af-frm-actions"><button type="submit" class="af-frm-ok"${formOk() ? '' : ' disabled'}>Modificar envío</button><button type="button" class="af-frm-cancel" data-cancel-change>Cancelar cambio</button></footer></form>`;
   }
   function refreshForm(frm) {
     const tmp = document.createElement('div'); tmp.innerHTML = formHTML();
@@ -593,36 +630,43 @@
   function trackStepIndex() {
     return S.est <= 1 ? 0 : S.est === 2 ? 1 : S.est === 3 ? 2 : S.est === 4 ? 3 : S.est === 13 ? 5 : 4;
   }
-  function trackMapContent() {
-    const now = TRACK_STEPS[trackStepIndex()];
-    return `<ol class="af-trk-stops"><li class="is-from"><b>Medellín</b><span>Origen</span></li><li class="is-now"><b>${esc(now.title)}</b><span>${esc(now.date || now.description)}</span></li><li class="is-to"><b>Abejorral</b><span>Destino</span></li></ol>`;
+  const trackedGuides = new Map();
+  const maxTrackedGuides = 5;
+  let activeTrackedGuide;
+  function trackTimeline(expanded) {
+    const current = trackStepIndex();
+    const last = TRACK_STEPS.length - 1;
+    const visible = expanded ? TRACK_STEPS.map((_, i) => i)
+      : [...new Set([Math.max(0, current - 1), current, last])];
+    return `<ol class="af-trk-stops" aria-label="${expanded ? 'Historial completo del envío' : 'Resumen del seguimiento'}">${visible.map(i => {
+      const step = TRACK_STEPS[i];
+      const active = i === current;
+      const cls = active ? 'is-now' : i < current ? 'is-from' : 'is-to';
+      const detail = i <= current || expanded;
+      const date = i > current ? 'Pendiente' : step.date;
+      return `<li class="${cls}"${active ? ' aria-current="step"' : ''}>
+        <b>${esc(active ? estado()[0] : step.title)}</b>
+        ${detail ? `<span>${esc(step.description)}</span>${date ? `<small>${esc(date)}</small>` : ''}` : ''}
+      </li>`;
+    }).join('')}</ol>`;
   }
-  function trackHTML(isIsland = false) {
-    const t = S.tr;
-    if (!['mapa', 'historial'].includes(t.tab)) t.tab = 'mapa';
-    const tabIcons = {
-      mapa: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z"/><path d="M9 4v13M15 6.5v13"/></svg>',
-      historial: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-
-    };
-    const tabs = [['mapa', 'Mapa'], ['historial', 'Historial']];
-    const head = `<div class="af-trk-head"><div class="af-trk-title-row"><strong>Guía ${esc(t.guia)}</strong><strong>Medellín → Abejorral</strong></div><div class="af-track-meta"><span class="af-track-service">Mensajería expresa</span><span class="af-track-dot">·</span><span>${esc(estado()[0] || 'Entrega en dirección')}</span><span class="af-track-dot">·</span><span>Sin cobro</span></div></div>`;
-    // El mapa es el contenedor; todo lo demás vive en un panel flotante (hoja inferior en móvil).
-    let h = `<div class="af-trk${isIsland ? ' af-trk-island' : ''}" data-tracking-guide="${esc(t.guia)}" data-view="${t.tab}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}<section class="af-trk-panel" aria-label="Detalle del envío"><button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}`;
-    h += `<div class="af-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="af-tab" role="tab" data-tab="${k}" aria-selected="${t.tab === k}">${tabIcons[k]}${l}</button>`).join('')}</div>`;
-    h += '<div class="af-tab-panel">';
-    if (t.tab === 'mapa') {
-      h += trackMapContent();
-    } else if (t.tab === 'historial') {
-      const activeStep = trackStepIndex();
-      const events = TRACK_STEPS.map((step, index) => {
-        const cls = index < activeStep ? 'ok' : index === activeStep ? 'cur' : '';
-        const when = index > activeStep ? 'Próximo' : (step.date || '');
-        return `<div class="af-ev ${cls}"><span class="af-ind" aria-hidden="true"></span><div class="af-tx"><b>${esc(step.title)}</b><span>${esc(step.description)}</span>${when ? `<small>${esc(when)}</small>` : ''}</div></div>`;
-      }).join('');
-      h += `<div class="af-trk-scroll"><div class="af-evs" aria-label="Historial del envío">${events}</div></div>`;
-    }
-    return h + '</div><button type="button" class="af-cta" data-modify>Modificar envío</button></section></div>';
+  function trackHTML(t = S.tr) {
+    const expanded = Boolean(t.historyExpanded);
+    const head = `<div class="af-trk-head"><div class="af-trk-title-row"><strong>Medellín → Abejorral</strong></div><div class="af-track-meta"><span class="af-track-service">Mensajería expresa</span><span class="af-track-dot">·</span><span>Entrega en dirección</span><span class="af-track-dot">·</span><span>Sin cobro</span></div></div>`;
+    const guidePicker = trackedGuides.size > 1 && trackedGuides.has(t.guia)
+      ? `<div class="af-guide-bar" role="group" aria-label="Guías en seguimiento">${[...trackedGuides.keys()].map(guide => `<button type="button" data-track-guide="${esc(guide)}" aria-pressed="${guide === t.guia}"><i aria-hidden="true"></i>Guía ${esc(guide)}</button>`).join('')}</div>`
+      : '';
+    const historyLabel = expanded ? 'Contraer historial' : 'Ver historial completo';
+    return `<div class="af-trk" data-tracking-guide="${esc(t.guia)}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}${guidePicker}
+      <section class="af-trk-panel" aria-label="Detalle de la guía ${esc(t.guia)}">
+        <button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}
+        <div class="af-trk-history">
+          <button type="button" class="af-trk-history-toggle" data-track-history aria-expanded="${expanded}" aria-label="${historyLabel}" title="${historyLabel}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+          <div class="af-trk-history-scroll" role="region" tabindex="0" aria-label="Estados del envío">${trackTimeline(expanded)}</div>
+        </div>
+        <button type="button" class="af-cta" data-modify>Modificar envío</button>
+      </section>
+    </div>`;
   }
   function itemHTML(v) {
     switch (v.t) {
@@ -814,15 +858,10 @@
     const getCard = () => turn.querySelector('.af-quote-result');
     window.AntoniaSummary?.set('quote', () => [getCard()], {show, openChat: () => goToSummaryCard(getCard())});
   }
-  function prepareTrackingSummary(card) {
-    card.querySelectorAll('[data-tab]').forEach(tab => {
-      tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
-    });
-  }
   function publishTrack(show = true) {
-    const guide = S.tr?.guia;
-    if (!guide || !trackingCard(guide)) return;
-    window.AntoniaSummary?.set('track', () => [trackingCard(guide)], {show, prepareCard: prepareTrackingSummary, openChat: () => {
+    if (!activeTrackedGuide || !trackingCard(activeTrackedGuide)) return;
+    window.AntoniaSummary?.set('track', () => [trackingCard(activeTrackedGuide)], {show, openChat: () => {
+      const guide = activeTrackedGuide;
       let card = trackingCard(guide);
       if (card?.dataset.sheet === 'closed' && S.tr?.guia === guide && !card.classList.contains('is-past')) {
         S.tr.sheetClosed = false;
@@ -844,13 +883,16 @@
     if (PROCESS_REFS.quote === card) PROCESS_REFS.quote = fresh;
     return fresh;
   }
-  function refreshTrackCard() {
+  function refreshTrackCard(tracking = S.tr) {
     const card = currentCard('.af-trk');
-    if (!card || !S.tr?.guia) return null;
+    if (!card || !tracking?.guia) return null;
     // El mapa se conserva entre vistas: solo cambia el panel, que anima su altura.
     const map = card.querySelector('.af-map-wrap'), from = card.querySelector('.af-trk-panel')?.offsetHeight;
-    const fresh = swapCard(card, trackHTML());
+    const guideScroll = card.querySelector('.af-guide-bar')?.scrollLeft || 0;
+    const fresh = swapCard(card, trackHTML(tracking));
     if (map) fresh.querySelector('.af-map-wrap')?.replaceWith(map);
+    const guideBar = fresh.querySelector('.af-guide-bar');
+    if (guideBar) guideBar.scrollLeft = guideScroll;
     const panel = fresh.querySelector('.af-trk-panel'), to = panel?.offsetHeight;
     if (from !== to) map?.querySelector('.af-map')?.dispatchEvent(new Event('antonia:panel'));
     if (from && to && from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches) panel.animate([{height: `${from}px`}, {height: `${to}px`}], {duration: 380, easing: 'cubic-bezier(.32, .72, 0, 1)'});
@@ -1080,17 +1122,39 @@
       const cleanedText = text.replace(/\b\d{13}\b/g, '').replace(/\b(quiero|necesito|deseo|por favor|cambiar|modificar|el|la|los|las|de|mi|gu[ií]a|env[ií]o|direcci[oó]n|ciudad|destinatario|entrega)\b/gi, ' ').replace(/\s+/g, ' ').trim();
       const extraDetails = cleanedText.length >= 6 && /[,;]|\d|#/.test(cleanedText) ? text : '';
       S.step = 0;
-      S.tr = {guia: g, tab: 'mapa', want, wantText: extraDetails, auth: verified ? 'ok' : undefined, role: verified ? t.role : undefined, hechos: verified ? t.hechos : undefined, addr: verified ? t.addr : undefined};
+      S.tr = {guia: g, want, wantText: extraDetails, auth: verified ? 'ok' : undefined, role: verified ? t.role : undefined, hechos: verified ? t.hechos : undefined, addr: verified ? t.addr : undefined};
       if (verified && want) { S.tr.want = null; S.tr.wantText = null; return chooseOpt(want, false, extraDetails); }
       return modify(false);
     }
     if (/rastre|gu[ií]a|seguir|sigue|d[oó]nde (est|va)/i.test(text) || (g.length >= 6 && S.step !== 3) || (t && t.await && g)) {
       spin(); await wait(1300);
       if (!g) { S.tr = {await: true}; return agent('Claro. Para seguir tu envío dame el número de guía.'); }
-      if (g.length !== 13) { S.tr = {await: true}; return agent(`No encontré la guía <b>${esc(g)}</b>. Revisa que tenga 13 dígitos y escríbela de nuevo.`); }
-      S.tr = {guia: g, tab: 'mapa'}; S.step = 0;
-      retireCards('.af-trk');
-      return agent('Aquí tienes el seguimiento de tu envío. ¿Necesitas hacer algún cambio?', [], [{t: 'track'}]), publishTrack();
+      const explicitGuides = text.match(/(?<!\d)\d{13}(?!\d)/g);
+      if (!explicitGuides && g.length !== 13) { S.tr = {await: true}; return agent(`No encontré la guía <b>${esc(g)}</b>. Revisa que tenga 13 dígitos y escríbela de nuevo.`); }
+      const guides = [...new Set(explicitGuides || [g])];
+      const available = maxTrackedGuides - trackedGuides.size;
+      if (guides.filter(guide => !trackedGuides.has(guide)).length > available) {
+        return agent('Puedes seguir hasta cinco guías en esta conversación. Selecciona una de las que ya agregaste desde el mapa.');
+      }
+      for (const guide of guides) {
+        if (!trackedGuides.has(guide)) trackedGuides.set(guide, {guia: guide});
+      }
+      const existing = currentCard('.af-trk');
+      activeTrackedGuide = guides[0];
+      S.tr = trackedGuides.get(activeTrackedGuide);
+      S.step = 0;
+      if (existing) {
+        spinEl?.remove(); spinEl = null; S.busy = false;
+        const card = refreshTrackCard();
+        setVivo('rastreo', card);
+        updateComposerLabel();
+        syncChatSpacing();
+        frameChatCard(card);
+      } else {
+        agent('Aquí tienes el seguimiento de tu envío. ¿Necesitas hacer algún cambio?', [], [{t: 'track'}]);
+      }
+      publishTrack();
+      return;
     }
     if (S.step === 4) {
       const i = parseServiceIndex(text);
@@ -1551,7 +1615,7 @@
     else syncChatSpacing();
   })
     .observe(home, {attributes: true, attributeFilter: ['class']});
-  new MutationObserver(() => { if (!conv.children.length) sinVivo(); }).observe(conv, {childList: true});
+  new MutationObserver(() => { if (!conv.children.length) { trackedGuides.clear(); activeTrackedGuide = null; sinVivo(); } }).observe(conv, {childList: true});
   // Cada respuesta revisa si trae una tarjeta clave; si no, refresca el resumen actual (p. ej. tras un cambio de dirección).
   function syncVivo(block) {
     const trk = block.querySelector('.af-trk');
@@ -1695,14 +1759,30 @@
       });
       return formReply(bubbleDd.dataset.ddVal || bubbleDd.textContent);
     }
-    const tab = e.target.closest('[data-tab]');
-    if (tab && S.tr) {
-      if (S.tr.tab === tab.dataset.tab && !S.tr.sheetClosed) return;
-      const list = tab.closest('.af-tabs'), play = window.AntoniaTabs?.capture(list, list.parentElement.querySelector(':scope > .af-tab-panel:not(.tab-ghost)'));
-      S.tr.tab = tab.dataset.tab; S.tr.sheetClosed = false;
-      const fresh = refreshTrackCard();
-      fresh?.querySelector(`[data-tab="${S.tr.tab}"]`)?.focus({preventScroll: true});
-      if (fresh) play?.(fresh.querySelector('.af-tabs'), fresh.querySelector('.af-tab-panel'));
+    const guideButton = e.target.closest('[data-track-guide]');
+    if (guideButton && !S.busy) {
+      const guide = guideButton.dataset.trackGuide;
+      if (guide === activeTrackedGuide && S.tr?.guia === guide) return;
+      const tracked = trackedGuides.get(guide);
+      if (!tracked) return;
+      activeTrackedGuide = guide;
+      S.tr = tracked;
+      const card = refreshTrackCard();
+      if (card) {
+        setVivo('rastreo', card);
+        card.querySelector('[aria-pressed="true"][data-track-guide]')?.focus({preventScroll: true});
+      }
+      updateComposerLabel();
+      publishTrack(false);
+      return;
+    }
+    const history = e.target.closest('[data-track-history]');
+    if (history) {
+      const card = history.closest('.af-trk');
+      const tracking = trackedGuides.get(card.dataset.trackingGuide);
+      if (!tracking || card !== currentCard('.af-trk')) return;
+      tracking.historyExpanded = !tracking.historyExpanded;
+      refreshTrackCard(tracking)?.querySelector('[data-track-history]')?.focus({preventScroll: true});
       return;
     }
     if (e.target.closest('[data-trk-handle]') && S.tr?.guia) {
@@ -1718,11 +1798,17 @@
       if (frm.dataset.form !== S.tr.form) return;
       if (pick) S.tr.vals[pick.dataset.pick] = pick.dataset.v;
       else S.tr.skip[skipBtn.dataset.skip] = true;
-      refreshForm(frm);
+      const fresh = refreshForm(frm);
+      if (pick && S.tr.form === 'reprog') fresh.querySelector('[data-pick="' + pick.dataset.pick + '"][aria-pressed="true"]')?.focus({preventScroll: true});
       updateComposerLabel();
       return;
     }
-    if (e.target.closest('[data-modify]')) modify();
+    const modifyButton = e.target.closest('[data-modify]');
+    if (modifyButton) {
+      const guide = modifyButton.closest('[data-tracking-guide]')?.dataset.trackingGuide;
+      if (guide && guide !== S.tr?.guia && trackedGuides.has(guide)) S.tr = trackedGuides.get(guide);
+      modify();
+    }
   });
   conv.addEventListener('submit', e => {
     const valueForm = e.target.closest('[data-value-form]');

@@ -1617,7 +1617,7 @@ dialog p {
 @keyframes summary-ping { from { opacity: .7; transform: none; } to { opacity: 0; transform: scale(2.8); } }
 @keyframes summary-dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-3px); } }
 /* Abierto, el botón sube al recorte superior derecho: es el Button corner de la Card CAOS. */
-.field.is-summary-open > .summary-toggle { right: -1px; bottom: calc(100% - 39px); background: var(--sf-1d1c1c, #1d1c1c); background: var(--color-ds-background-container-default-on-canva, #1d1c1c); }
+.field.is-summary-open > .summary-toggle { z-index: 6 !important; right: -1px; bottom: calc(100% - 39px); background: var(--sf-1d1c1c, #1d1c1c); background: var(--color-ds-background-container-default-on-canva, #1d1c1c); }
 .field.is-summary-open > .summary-toggle:hover { background: var(--color-ds-background-container-hover-on-canva, #45484d); }
 #home.is-chat .field.has-summary > label { right: auto; max-width: calc(100% - 44px); }
 
@@ -1631,11 +1631,6 @@ dialog p {
   -webkit-mask: var(--cut); mask: var(--cut);
   transition: --notch 460ms cubic-bezier(.3, .9, .3, 1);
   border-color: rgb(var(--ink, 255 255 255) / .15) !important;
-  background:
-    radial-gradient(ellipse 60% 90% at 4% -6%, rgb(var(--ink, 255 255 255) / .13) 0%, rgb(var(--ink, 255 255 255) / .05) 40%, transparent 100%),
-    rgb(var(--al-28282b, 40 40 43) / .60) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  backdrop-filter: blur(30px) saturate(170%);
   box-shadow: 0 24px 60px -16px rgb(0 0 0 / calc(.7 * var(--shade, 1)));
 }
 /* El radio de esa esquina coincide con el botón (20): con uno mayor, la máscara le recortaba el borde. */
@@ -1644,6 +1639,7 @@ dialog p {
 .field.is-summary-open::after { opacity: 0; }
 .field.is-summary-open::before { opacity: 0 !important; }
 .field.is-summary-open > .input-liquid { opacity: 0; }
+.field.is-summary-open > .input-sheen { z-index: 5; }
 .field > :is(textarea, label) { transition: opacity 260ms ease; }
 .field.is-summary-open > :is(textarea, label) { opacity: 0 !important; pointer-events: none; }
 #home .field.is-summary-open > :is(.send, .expand) { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.6); }
@@ -1671,14 +1667,10 @@ dialog p {
 .summary-notch { position: absolute; top: -1px; right: -1px; width: 72px; height: 72px; pointer-events: none; }
 .summary-notch path { stroke: rgb(var(--ink, 255 255 255) / .15); stroke-width: 2; }
 /* Tabs CAOS: arriba del contenido y a la izquierda del recorte del botón de cierre. */
-.summary-tabs { flex: none; display: flex; align-self: stretch; gap: 4px; height: 48px; margin: 24px 76px 0 24px; padding: 4px; box-sizing: border-box; border-radius: 48px; background: rgb(var(--al-000000, 0 0 0) / .35); }
+.summary-tabs { flex: none; align-self: stretch; }
 .summary-tabs.is-single { display: none; }
 .summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 24px; }
 .summary-tabs:not(.is-single) ~ .summary-scroll .sum-top { padding-right: 0; }
-.summary-tabs button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: transparent; color: var(--tx-cfd1d5, #cfd1d5); font: 500 14px/18px var(--sum-text); cursor: pointer; transition: background var(--transition), color var(--transition); }
-.summary-tabs button:hover { color: var(--tx-fefefe, #fefefe); }
-.summary-tabs button[aria-selected="true"] { background: var(--color-ds-background-tab-select-on-canva, #45484d); color: var(--tx-fefefe, #fefefe); }
-.summary-tabs button:focus-visible { outline: 2px solid var(--field-active); outline-offset: -2px; }
 
 /* Contenido con piezas CAOS (documentación aprobada en Figma): Card, Avatar icon, Tag, List item y Status tracker. */
 @font-face { font-family: "CAOS Text"; src: url("caos/src/assets/fonts/HelveticaNeue-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -1749,8 +1741,6 @@ dialog p {
 
 /* Resumen compacto: ocupa poco al desplegarse, con márgenes de 28 para que no se sienta apretado. */
 .summary-scroll { padding: 28px 28px 0; }
-.summary-tabs { height: 44px; margin: 20px 80px 0 28px; }
-.summary-tabs button { height: 36px; }
 .summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 20px; }
 .sum { gap: 22px; padding-bottom: 20px; }
 .sum-head { gap: 16px; }
@@ -1769,9 +1759,6 @@ dialog p {
 @keyframes summary-arrive { from { opacity: 0; transform: translateX(28px) scale(.5); } }
 @media (max-width: 760px) {
   .summary-scroll { padding: 20px 20px 0; }
-  .summary-tabs { margin: 16px 60px 0 12px; gap: 0; }
-  .summary-tabs button { padding: 0 8px; font-size: 13px; }
-  .summary-tabs .sum-icon { display: none; }
   .sum { gap: 20px; }
   .sum-head { gap: 16px; }
   .sum-top { gap: 12px; padding-right: 36px; }
@@ -1784,7 +1771,6 @@ dialog p {
   .sum-title strong { font-size: 28px; line-height: 30px; }
   .sum-title strong.is-text { font-size: 18px; line-height: 22px; }
   .summary-scroll { padding: 22px 20px 0; }
-  .summary-tabs { margin: 16px 62px 0 14px; }
   .summary-tabs:not(.is-single) ~ .summary-scroll { padding-top: 18px; }
   .sum { gap: 18px; padding-bottom: 16px; }
   .sum-head { gap: 14px; }
@@ -1798,7 +1784,7 @@ dialog p {
   .summary-toggle, .summary-toggle *, .field-summary, .field::after, .field > * { transition: none !important; animation: none !important; }
 }
 /* Sin soporte de desenfoque: fondo casi opaco para no perder lectura. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #home .field.is-summary { background: var(--sf-232325, #232325) !important; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #home .field.is-summary { background: rgb(var(--al-101012, 16 16 18) / .96) !important; } }
 #field-summary {
   --summary-gutter: clamp(12px, 3vw, 28px);
   --summary-content-surface: #0f0f0f;
@@ -1819,28 +1805,8 @@ html[data-theme="light"] #field-summary { --summary-content-surface: #f0f2f4; }
 }
 #field-summary .summary-tabs[hidden] { display: none; }
 #field-summary .summary-tabs:not([hidden]) {
-  position: relative; display: flex; align-items: center; gap: 4px; height: auto; overflow-x: auto; scrollbar-width: none;
-  margin: 10px 72px 0 var(--summary-gutter); padding: 3px; border-radius: 22px;
-  border: 1px solid rgb(var(--ink, 255 255 255) / .10);
-  background: rgb(var(--ink, 255 255 255) / .08);
+  height: 44px; margin: 10px 72px 0 var(--summary-gutter); box-sizing: border-box;
 }
-#field-summary .summary-tabs > button {
-  flex: 1 0 auto; min-width: max-content; height: 36px; padding: 0 12px; border-radius: 18px;
-  color: var(--tx-cfd1d5, #cfd1d5); background: transparent; white-space: nowrap;
-}
-#field-summary .summary-tabs > button + button::before {
-  content: ''; position: absolute; inset-inline-start: -2px; top: 9px; bottom: 9px; width: 1px;
-  background: rgb(var(--ink, 255 255 255) / .12); pointer-events: none;
-}
-#field-summary .summary-tabs > button[aria-selected="true"]::before,
-#field-summary .summary-tabs > button[aria-selected="true"] + button::before { opacity: 0; }
-#field-summary .summary-tabs > button:last-child { border-start-end-radius: 20px; border-end-end-radius: 20px; }
-#field-summary .summary-tabs > button[aria-selected="true"] {
-  color: var(--tx-fefefe, #fefefe);
-  background: rgb(var(--ink, 255 255 255) / .12);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink, 255 255 255) / .12);
-}
-@media (max-width: 760px) { #field-summary .summary-tabs > button { padding-inline: 9px; } }
 #field-summary[data-summary-kind="quote"] .summary-organism,
 #field-summary[data-summary-kind="quote"] .af-quote-result {
   background: transparent;
@@ -1851,6 +1817,7 @@ html[data-theme="light"] #field-summary { --summary-content-surface: #f0f2f4; }
   --tracking-tabs-height: 44px;
   --summary-gutter: var(--tracking-gap);
   --summary-map-top: var(--tracking-gap);
+  --track-toolbar-top: var(--summary-map-top);
 }
 #field-summary[data-summary-kind="track"]:has(.summary-tabs:not([hidden])) {
   --summary-map-top: calc(2 * var(--tracking-gap) + var(--tracking-tabs-height));
@@ -1864,15 +1831,9 @@ html[data-theme="light"] #field-summary { --summary-content-surface: #f0f2f4; }
   width: 100%; height: 100%; border-radius: inherit;
 }
 #field-summary[data-summary-kind="track"] .af-trk-panel {
-  top: var(--summary-map-top); bottom: var(--tracking-gap); left: var(--tracking-gap); height: auto;
-  width: min(344px, calc(100% - 2 * var(--tracking-gap)));
-  max-height: calc(100% - var(--summary-map-top) - var(--tracking-gap));
+  bottom: var(--tracking-gap); left: var(--tracking-gap);
 }
-html:not([data-theme="light"]) #field-summary[data-summary-kind="track"] .af-trk-panel {
-  background-color: rgb(var(--al-28282b, 40 40 43) / .66);
-}
-#field-summary[data-summary-kind="track"] .af-trk[data-sheet="closed"] .af-trk-panel { top: auto; height: auto; }
-#field-summary[data-summary-kind="track"] .af-map-controls { top: 76px; }
+#field-summary[data-summary-kind="track"] .af-map-controls { top: calc(2 * var(--tracking-gap) + var(--tracking-tabs-height)); }
 #field-summary[data-summary-kind="track"] > .summary-tabs:not([hidden]) {
   position: relative; z-index: 3; height: var(--tracking-tabs-height); margin-top: var(--tracking-gap);
 }
@@ -3608,16 +3569,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261215-reprogramar-entrega">
-    <link rel="stylesheet" href="theme-light.css?v=20261215-cta-blanco">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261215-pestanas-compartidas">
+    <link rel="stylesheet" href="theme-light.css?v=20261215-pestanas-compartidas">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
 <script src="js/antonia-map.js?v=20261215-mapa-resumen"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261214-1"></script>
-<script src="js/antonia-flujos.js?v=20261215-reprogramar-entrega"></script>
+<script src="js/antonia-flujos.js?v=20261215-pestanas-compartidas"></script>
 <script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261215-enlace-y-transicion"></script>
+<script src="js/input-summary.js?v=20261215-pestanas-compartidas"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
 <script src="js/omar-trailer.js?v=20261214-1"></script>
 <script src="js/home-parallax.js?v=20261214-3"></script>

@@ -65,10 +65,7 @@ html[data-theme="light"] .attachment-menu > button {
 html[data-theme="light"] .attachment-menu > button:is(:hover, :focus-visible) { --fan-glass: radial-gradient(circle at 18% 4%, #fff, rgb(255 255 255 / .4) 60%), rgb(228 231 234 / .9); }
 html[data-theme="light"] #home .field.is-summary {
   border-color: rgb(29 28 28 / .1) !important;
-  background: radial-gradient(ellipse 60% 90% at 4% -6%, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .4) 40%, transparent 100%), rgb(250 251 252 / .84) !important;
 }
-html[data-theme="light"] .summary-tabs { background: rgb(29 28 28 / .06); }
-html[data-theme="light"] .summary-tabs button[aria-selected="true"] { background: #fefefe; }
 
 /* Íconos SVG blancos: se invierten conservando el tono de los que tienen color. */
 html[data-theme="light"] :is(.site-header, .conversation, .composer, .interaction, .float-island, .portal-footer, .af-city-popup, .af-sheet) img[src$=".svg"],
@@ -105,7 +102,8 @@ html[data-theme="light"] :is(.af-route-field, .af-route-swap, .af-value-input, .
 html[data-theme="light"] :is(.af-otp-digit, .af-pick):not(:focus) { border-color: #cfd1d5; }
 html[data-theme="light"] .af-otp.is-error .af-otp-digit { border-color: #d62b2b; }
 /* Seguimiento sobre el mapa claro. */
-html[data-theme="light"] .af-trk { --panel-shine: .9; --panel-fill: .74; --tab-on: 254 254 254; --tab-on-a: 1; }
+html[data-theme="light"] .af-trk, html[data-theme="light"] #home .field.is-summary { --panel-shine: .9; --panel-fill: .74; }
+html[data-theme="light"] .af-trk { --tab-on: 254 254 254; --tab-on-a: 1; }
 html[data-theme="light"] .af-trk:not(.af-trk-island) { --af-reply-surface: #f6f8f9; }
 html[data-theme="light"] .af-map-pin.destination img { filter: none; }
 html[data-theme="light"] .af-map-pin .pin-body { fill: #1d1c1c; stroke: #fefefe; }

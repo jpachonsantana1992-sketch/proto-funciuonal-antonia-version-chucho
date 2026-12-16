@@ -191,6 +191,11 @@
     range.style.setProperty('--quote-progress', `${100 * (value - Number(range.min)) / (Number(range.max) - Number(range.min))}%`);
     range.setAttribute('aria-valuetext', `${fmt(value)} pesos colombianos`);
   }
+  // El número ocupa solo lo que mide, para que $, cifra y COP queden en una línea compacta.
+  function fitDeclaredInput(input) {
+    const digits = input.value.replace(/\D/g, '').length, dots = input.value.length - digits;
+    input.style.width = `${Math.max(1, digits + dots * .45)}ch`;
+  }
   function parseSpokenWordsNumber(raw) {
     const words = norm(raw).replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
     if (!words.length) return NaN;
@@ -355,15 +360,8 @@
     return `<div class="af-card af-quote-card" data-track-card="otp"><div class="af-qcard-head"><strong>Medellín → Abejorral</strong>${changesTagHTML('Cambios')}${cardChevronButton()}</div><div class="af-qcard-body"><p class="af-track-card-title">Código de seguridad OTP</p><form class="af-otp" data-otp-form><div class="af-otp-digits" role="group" aria-label="Código de verificación de 6 dígitos">${digits}</div><p class="af-otp-error" role="alert" hidden></p></form></div></div>`;
   }
   // Vectores de línea de CAOS disponibles en los recursos del prototipo.
-  const optionIcons = {
-    dir: 'chip-location.svg', ciudad: 'resumen/city.svg', reprog: 'resumen/clock.svg',
-    nuevo: 'flujos/rotate-left.svg', dest: 'resumen/shield.svg', vecino: 'resumen/shield.svg',
-    punto: 'flujos/buildings.svg', tercero: 'resumen/shield.svg', factura: 'rate-document.svg',
-    origen: 'flujos/rotate-left.svg', pago: 'option-card/money.svg', valor: 'option-card/money.svg',
-    retener: 'resumen/clock.svg', express: 'rate-truck-fast.svg', standard: 'rate-truck.svg',
-    parcel: 'rate-box.svg', cargo: 'rate-truck-time.svg', economy: 'rate-truck.svg',
-    documento: 'rate-document.svg', pequeno: 'rate-box.svg', mediano: 'rate-box.svg', grande: 'rate-box.svg'
-  };
+  const optionIcons = Object.fromEntries(['dir', 'ciudad', 'reprog', 'nuevo', 'dest', 'vecino', 'punto', 'tercero', 'factura', 'origen', 'pago', 'valor', 'retener',
+    'express', 'standard', 'parcel', 'cargo', 'economy', 'documento', 'pequeno', 'mediano', 'grande'].map(id => [id, `opciones/${id}.svg`]));
   function optionSymbol(name) {
     const icon = optionIcons[name] || optionIcons.parcel;
     return `<span class="af-option-symbol" aria-hidden="true"><i style="--option-icon:url('assets/${icon}')"></i></span>`;
@@ -452,46 +450,61 @@
   let formSeq = 0;
   const checkoutIcon = name => {
     const paths = {
-      calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-      message: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.6-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 11h7M9 14h4"/>',
-      wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M4 7V5a2 2 0 0 1 2-2h12v3M21 12h-5a2 2 0 0 0 0 4h5"/>'
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
     };
     return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
   };
+  // Hover líquido del botón principal (mismo efecto del cotizador): el brillo sigue al puntero.
+  let liquidBtn = null;
+  document.addEventListener('pointermove', e => {
+    const b = e.target.closest ? e.target.closest('.af-cta, .af-frm-ok, .af-value-confirm') : null;
+    if (liquidBtn && liquidBtn !== b) { liquidBtn.style.removeProperty('--mx'); liquidBtn.style.removeProperty('--my'); }
+    liquidBtn = b;
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', `${Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)).toFixed(1)}%`);
+    b.style.setProperty('--my', `${Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)).toFixed(1)}%`);
+  }, { passive: true });
+
   function reprogramCheckout(n, values) {
     const [date, time, note, cost, payment] = campos('reprog');
-    function options(field, index, optionHTML = esc) {
-      return `<fieldset class="af-checkout-options"><legend>${index === 4 ? checkoutIcon('wallet') : ''}${esc(field[1])}</legend><div class="af-checkout-choices" data-choices="${index}">${field[2].map(option =>
-        `<button type="button" class="af-pick" aria-pressed="${values[index] === option}" data-pick="${index}" data-v="${esc(option)}">${optionHTML(option)}</button>`
-      ).join('')}</div></fieldset>`;
-    }
-    const dateHTML = option => {
+    const shipment = demoShipments[Math.max(0, [...trackedGuides.keys()].indexOf(S.tr.guia))];
+    const current = shipment.current ?? 1;
+    const pickButton = (index, option, inner, label = option, cls = 'af-pick') =>
+      `<button type="button" class="${cls}" aria-pressed="${values[index] === option}" aria-label="${esc(label)}" data-pick="${index}" data-v="${esc(option)}">${inner}</button>`;
+    const dates = date[2].map(option => {
       const [day, number, , month] = option.split(' ');
-      return `<span>${esc(day)}</span><strong>${esc(number)}</strong><small>${esc(month)}</small>`;
-    };
-    const timeHTML = option => {
+      return pickButton(0, option, `<strong>${esc(day.slice(0, 3))} ${esc(number)}</strong><span>${esc(month)}</span>`, option, 'af-parcel-row af-rp-day');
+    }).join('');
+    const timeRows = () => time[2].map(option => {
       const [label, hours] = option.split(' · ');
-      return `<strong>${esc(label)}</strong><small>${esc(hours)}</small>`;
-    };
-    return `<form class="af-frm af-checkout" data-form="reprog" novalidate>
-      <header class="af-frm-head"><p>Guía ${esc(S.tr.guia)}</p><h3>Reprogramar entrega</h3></header>
-      <div class="af-checkout-layout">
-        <section class="af-reprog-delivery" aria-label="Nueva entrega">
-          ${options(date, 0, dateHTML)}
-          ${values[0] ? options(time, 1, timeHTML) : '<p class="af-checkout-hint">Elige un día para ver las franjas horarias.</p>'}
-          <div class="af-checkout-note"><label for="af-note-${n}">${esc(note[1])} <small>Opcional</small></label><textarea id="af-note-${n}" data-i="2" rows="2" placeholder="${esc(note[2])}">${esc(values[2] || '')}</textarea></div>
-        </section>
-        <section class="af-reprog-payment" aria-labelledby="af-review-${n}">
-          <h4 id="af-review-${n}">Resumen de la solicitud</h4>
-          <div class="af-checkout-schedule">
-            <span class="af-checkout-avatar" aria-hidden="true">${checkoutIcon('calendar')}</span>
-            <div><span class="af-checkout-caption">Nueva entrega</span><strong>${esc(values[0] || 'Fecha pendiente')}</strong><small>${esc(values[1] || 'Franja pendiente')}</small></div>
+      const icon = /^Ma/.test(label) ? 'man' : /^Tarde/.test(label) ? 'tar' : 'dia';
+      return pickButton(1, option, `<span class="af-option-symbol" aria-hidden="true"><i style="--option-icon:url('assets/franjas/${icon}.svg')"></i></span><span class="af-row-copy"><b>${esc(label)}</b><span>${esc(hours)}</span></span>`, `${label}, ${hours}`, 'af-parcel-row');
+    }).join('');
+    const pays = payment[2].map(option => pickButton(4, option, esc(option))).join('');
+    const section = (title, body, extra = '') => `<section class="af-rp-section"><div class="af-rp-section-head"><h4>${title}</h4>${extra}</div>${body}</section>`;
+    return `<form class="af-frm af-checkout af-rp" data-form="reprog" novalidate>
+      <header class="af-rp-head"><span class="af-rp-avatar" aria-hidden="true">${optionSymbol('reprog')}</span><div><h3>Reprogramar entrega</h3><p>Elige cuándo quieres recibir tu envío.</p></div></header>
+      <div class="af-rp-body">
+        <div class="af-rp-form">
+          ${section('Día', `<div class="af-rp-dates af-parcel-list" role="group" aria-label="${esc(date[1])}">${dates}</div>`)}
+          ${section('Franja horaria', values[0] ? `<div class="af-rp-times af-parcel-list" role="group" aria-label="${esc(time[1])}">${timeRows()}</div>` : '<p class="af-rp-hint">Primero elige el día.</p>')}
+          <section class="af-rp-section"><label class="af-rp-field"><span>${esc(note[1])}<small>Opcional</small></span><textarea id="af-note-${n}" data-i="2" rows="2" placeholder="${esc(note[2])}">${esc(values[2] || '')}</textarea></label></section>
+        </div>
+        <aside class="af-rp-summary" aria-label="Resumen de la solicitud">
+          <div class="af-trk-head"><span class="af-active-guide">Guía ${esc(S.tr.guia)}</span><div class="af-trk-title-row"><strong id="af-review-${n}">${esc(shipment.route)}</strong></div><div class="af-track-meta"><span class="af-track-service">${esc(shipment.service)}</span><span class="af-track-dot">·</span><span>${esc(shipment.delivery)}</span><span class="af-track-dot">·</span><span>Con costo</span></div></div>
+          <ol class="af-trk-stops" aria-label="Cómo queda tu envío">
+            <li class="is-from"><b>${esc(TRACK_STEPS[current].title)}</b><span>Así va hoy.</span>${shipment.dates[current] ? `<small>${esc(shipment.dates[current])}</small>` : ''}</li>
+            <li class="is-now" aria-current="step"><b>Nueva entrega</b><span>${esc(values[0] || 'Elige el día')}</span><small>${esc(values[1] || 'Elige la franja horaria')}</small></li>
+            <li class="is-to"><b>Entregado</b></li>
+          </ol>
+          <p class="af-rp-cost" role="note">${esc(cost[1])}</p>
+          <div class="af-rp-pay"><span class="af-rp-label">${esc(payment[1])}</span><div class="af-rp-segment" role="group" aria-label="${esc(payment[1])}">${pays}</div></div>
+          <div class="af-rp-foot">
+            ${formConsent(n, values)}
+            <footer class="af-frm-actions"><button type="submit" class="af-frm-ok"${formOk() ? '' : ' disabled'}>Solicitar reprogramación</button><button type="button" class="af-frm-cancel" data-cancel-change>Cancelar cambio</button></footer>
           </div>
-          <div class="af-checkout-cost"><span class="af-checkout-avatar" aria-hidden="true">${checkoutIcon('message')}</span><div><strong>Pago por WhatsApp</strong><p>${esc(cost[1])}</p></div></div>
-          ${options(payment, 4)}
-          ${formConsent(n, values)}
-          <footer class="af-frm-actions"><button type="submit" class="af-frm-ok"${formOk() ? '' : ' disabled'}>Solicitar reprogramación</button><button type="button" class="af-frm-cancel" data-cancel-change>Cancelar cambio</button></footer>
-        </section>
+        </aside>
       </div>
     </form>`;
   }
@@ -683,7 +696,21 @@
     agentMessage(msg);
   }
   const resumen = (id, V) => campos(id).map((f, i) => f[0] === 'ro' ? [f[1], f[2]] : ['in', 'dd', 'ta'].includes(f[0]) && String(V[i] || '').trim() ? [f[1], V[i]] : null).filter(Boolean);
-  const receiptHTML = id => `<div class="af-card af-rcp" data-change-guide="${esc(S.tr.guia)}"><div class="af-pair"><span class="af-lbl">Número de guía</span><span class="af-val">${esc(S.tr.guia)}</span></div><div class="af-pair"><span class="af-lbl">Cambio</span><span class="af-val">${esc(CAMBIOS[id])}</span></div><div class="af-pair"><span class="af-lbl">Estado</span><span class="af-val">${COBRA[id] ? 'Pendiente de pago' : 'En revisión'}</span></div></div>`;
+  // Resumen de un cambio: primero qué pediste y en qué estado va; después el detalle, el siguiente paso y la guía.
+  const receiptHTML = (id, values = {}) => {
+    const paid = Boolean(COBRA[id]), route = demoShipments[Math.max(0, [...trackedGuides.keys()].indexOf(S.tr.guia))]?.route;
+    const detail = campos(id).map(([type, label], i) => {
+      const value = String(values[i] || '').trim();
+      if (!value || type === 'ro' || type === 'note') return '';
+      return `<div class="${type === 'ta' ? 'is-wide' : ''}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+    }).join('');
+    return `<div class="af-card af-rcp" data-change-guide="${esc(S.tr.guia)}">
+      <div class="af-rcp-head">${optionSymbol(id)}<div><h4>${esc(CAMBIOS[id])}</h4><span class="af-rcp-status ${paid ? 'is-pay' : 'is-review'}">${paid ? 'Pendiente de pago' : 'En revisión'}</span></div></div>
+      ${detail ? `<dl class="af-rcp-detail">${detail}</dl>` : ''}
+      <p class="af-rcp-next">${paid ? 'Te enviaremos el valor y el enlace de pago por WhatsApp.' : 'Te avisaremos por WhatsApp cuando el cambio quede confirmado.'}</p>
+      <p class="af-rcp-guide"><span>Guía ${esc(S.tr.guia)}</span>${route ? `<span>${esc(route)}</span>` : ''}</p>
+    </div>`;
+  };
   const alertHTML = html => `<div class="af-alert"><img src="${A}info-circle-20.svg" width="20" height="20" alt=""><p>${html}</p></div>`;
   // Mapa interactivo de ejemplo: aún no hay coordenadas reales de la guía.
   function mapHTML(mini) {
@@ -760,7 +787,7 @@
       case 'services': return servicesHTML();
       case 'opts': return optsHTML(v.rest);
       case 'form': return formHTML();
-      case 'receipt': return receiptHTML(v.id);
+      case 'receipt': return receiptHTML(v.id, v.values);
       case 'alert': return alertHTML(v.html);
       case 'track': return trackHTML();
       default: return '';
@@ -1092,12 +1119,16 @@
         return;
       }
       const surface = card.closest('.af-result-stack') || card;
-      const shadow = getComputedStyle(surface).boxShadow;
-      const base = shadow === 'none' ? '' : `${shadow}, `;
-      const quiet = {boxShadow: `${base}inset 0 0 0 1px transparent, 0 0 14px transparent`};
-      const lit = {boxShadow: `${base}inset 0 0 0 1px color-mix(in srgb, var(--field-active) 36%, transparent), 0 0 14px color-mix(in srgb, var(--field-active) 15%, transparent)`};
-      const frames = reduceChatMotion.matches ? [lit, lit] : [quiet, {...lit, offset: .23}, quiet];
-      surface.animate?.(frames, {duration: 900, easing: 'ease-out'});
+      // Capa propia por encima del contenido: una sombra interna quedaría tapada por el mapa del seguimiento.
+      surface.querySelector(':scope > .af-focus-ring')?.remove();
+      const ring = document.createElement('i');
+      ring.className = 'af-focus-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      if (getComputedStyle(surface).position === 'static') surface.style.position = 'relative';
+      surface.append(ring);
+      const frames = reduceChatMotion.matches ? [{opacity: 1}, {opacity: 1}] : [{opacity: 0}, {opacity: 1, offset: .25}, {opacity: 1, offset: .55}, {opacity: 0}];
+      const flash = ring.animate?.(frames, {duration: 1400, easing: 'ease-in-out', fill: 'forwards'});
+      if (flash) flash.onfinish = () => ring.remove(); else setTimeout(() => ring.remove(), 1400);
     }
     requestAnimationFrame(highlight);
   }
@@ -1166,6 +1197,7 @@
     animateAmount(block);
     block.querySelectorAll('[data-quote-range]').forEach(el => el.style.setProperty('--quote-progress', `${100 * (Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))}%`));
     block.querySelectorAll('[data-declared-range]').forEach(updateDeclaredRange);
+    block.querySelectorAll('[data-declared-input]').forEach(fitDeclaredInput);
     block.querySelectorAll('.af-car').forEach(setupCarousel);
     syncVivo(block);
     S.busy = false;
@@ -1340,7 +1372,7 @@
     }
     if (S.d.serviceIndex == null) {
       const valueInput = [...conv.querySelectorAll('[data-declared-input]')].at(-1);
-      if (valueInput) valueInput.value = fmt(S.d.value);
+      if (valueInput) { valueInput.value = fmt(S.d.value).slice(1); fitDeclaredInput(valueInput); }
       S.step = 4;
       return agent(ask.svc, [], [{t: 'services'}]);
     }
@@ -1467,7 +1499,7 @@
     t.picking = rest.length > 0;
     spin(); await wait(1200);
     const msg = t.role === 'remitente' ? 'Le avisaremos al destinatario y te confirmaremos por WhatsApp cuando el cambio quede aplicado.' : 'Te avisaremos por WhatsApp apenas el cambio quede confirmado. También le avisaremos al remitente.';
-    agent(`<b>¡Listo, recibimos tu solicitud!</b> ${msg}`, [], [{t: 'receipt', id}, ...(rest.length ? [{t: 'agent', html: '¿Quieres hacer otro cambio? Puedes ajustar otros datos de tu guía:'}, {t: 'opts', rest: true}] : [])]);
+    agent(`<b>¡Listo, recibimos tu solicitud!</b> ${msg}`, [], [{t: 'receipt', id, values: {...V}}, ...(rest.length ? [{t: 'agent', html: '¿Quieres hacer otro cambio? Puedes ajustar otros datos de tu guía:'}, {t: 'opts', rest: true}] : [])]);
     if (currentCard('.af-trk')) publishTrack(false);
     publishChange();
   }
@@ -1927,6 +1959,7 @@
     if ((pick || skipBtn) && !(pick || skipBtn).disabled && S.tr && S.tr.form) {
       const frm = (pick || skipBtn).closest('.af-frm');
       if (frm.dataset.form !== S.tr.form) return;
+      const paidBefore = S.tr.vals?.[4];
       if (pick) {
         if (S.tr.form === 'reprog' && pick.dataset.pick === '0' && S.tr.vals[0] !== pick.dataset.v) delete S.tr.vals[1];
         S.tr.vals[pick.dataset.pick] = pick.dataset.v;
@@ -1934,6 +1967,14 @@
       else S.tr.skip[skipBtn.dataset.skip] = true;
       const fresh = refreshForm(frm);
       if (pick && S.tr.form === 'reprog') fresh.querySelector('[data-pick="' + pick.dataset.pick + '"][aria-pressed="true"]')?.focus({preventScroll: true});
+      const chosen = pick && fresh.querySelector('[data-pick="' + pick.dataset.pick + '"][aria-pressed="true"]');
+      if (chosen && !reduceChatMotion.matches) chosen.animate?.([{transform: 'scale(.97)', opacity: .7}, {transform: 'scale(1)', opacity: 1}], {duration: 200, easing: 'cubic-bezier(.22,1,.36,1)'});
+      // La pastilla del medio de pago se desliza desde la opción anterior.
+      if (pick?.dataset.pick === '4' && paidBefore && paidBefore !== pick.dataset.v && !reduceChatMotion.matches) {
+        const seg = fresh.querySelector('.af-rp-segment'), second = !!seg.querySelector('.af-pick:nth-child(2)[aria-pressed="true"]');
+        const at = x => ({ transform: `translateX(${x ? 'calc(100% + 4px)' : '0px'})` });
+        seg.animate([at(!second), at(second)], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::before' });
+      }
       updateComposerLabel();
       return;
     }
@@ -1960,7 +2001,7 @@
     if (errEl) errEl.hidden = true;
     field.disabled = true;
     valueForm.querySelector('[data-declared-range]').disabled = true;
-    field.value = fmt(raw);
+    field.value = fmt(raw).slice(1); fitDeclaredInput(field);
     if (S.step > 3) {
       S.d.value = raw;
       collapseQuoteCard(card);
@@ -1972,6 +2013,7 @@
   });
   const onField = e => {
     if (e.target.matches('[data-declared-input]')) {
+      fitDeclaredInput(e.target);
       const errEl = e.target.closest('.af-value-card')?.querySelector('[data-value-error]');
       if (errEl) errEl.hidden = true;
       const range = e.target.closest('[data-value-form]')?.querySelector('[data-declared-range]');
@@ -1984,6 +2026,7 @@
     if (e.target.matches('[data-declared-range]')) {
       const form = e.target.closest('[data-value-form]');
       form.querySelector('[data-declared-input]').value = fmt(Number(e.target.value)).slice(1);
+      fitDeclaredInput(form.querySelector('[data-declared-input]'));
       form.querySelector('[data-value-error]')?.setAttribute('hidden', '');
       updateDeclaredRange(e.target);
       return;

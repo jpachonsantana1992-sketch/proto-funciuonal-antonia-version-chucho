@@ -1292,3 +1292,176 @@ html[data-theme="light"] .af-checkout-avatar { color: #604b91; }
   mask: var(--option-icon) center / contain no-repeat;
 }
 .af-svc-card .af-option-symbol i { width: 14px; height: 14px; }
+
+/* Reprogramar entrega · rediseño CAOS (16 dic).
+   Encabezado con Avatar icon, pasos numerados (Stepper) a la izquierda y resumen fijo a la derecha.
+   Un solo patrón de selección: la opción elegida se invierte (relleno claro, texto oscuro). Escala 4/8/12/16/24/32. */
+.af-frm.af-rp { width: min(100%, 800px); gap: 32px; }
+.af-rp-head { display: flex; align-items: center; gap: 16px; }
+.af-rp-avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(var(--ink, 255 255 255) / .08); color: var(--af-white); }
+.af-rp-head h3 { margin: 0; color: var(--af-white); font: 600 24px/30px Prospero, var(--font, sans-serif); }
+.af-rp-head p { margin: 4px 0 0; color: var(--af-txt-gray); font: 400 13px/18px var(--font, sans-serif); }
+.af-rp-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+
+/* Reprogramar entrega · izquierda como el cotizador (Entregas PRO): opciones flotando, sin tarjeta contenedora,
+   divisor punteado, selección en fila con check y campo negro con trazo suave. */
+.af-frm.af-rp { --rp-surface: #2e3033; --rp-surface-2: #45484d; --rp-line: #727780; --rp-ink: #fefefe; --rp-ink-3: #b4b9c0; --rp-field: #000; }
+html[data-theme="light"] .af-frm.af-rp { --rp-surface: #f6f7f8; --rp-surface-2: #f1f2f4; --rp-line: #18191a; --rp-ink: #18191a; --rp-ink-3: #727780; --rp-field: #fefefe; }
+.af-rp-summary { border: .5px solid rgb(var(--ink, 255 255 255) / .14); border-radius: 24px; box-sizing: border-box; }
+.af-rp-form { display: flex; flex-direction: column; min-width: 0; padding: 8px 0; }
+.af-rp-section { display: grid; gap: 12px; }
+.af-rp-section + .af-rp-section { margin-top: 24px; }
+.af-rp-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.af-rp-section-head h4 { margin: 0; color: var(--rp-ink); font: 600 14px/20px var(--font, sans-serif); }
+.af-rp-hint { margin: 0; color: var(--rp-ink-3); font: 400 14px/20px var(--font, sans-serif); }
+.af-rp-dates.af-parcel-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.conversation .af-rp-dates .af-parcel-row.af-rp-day { flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-width: 0; min-height: 64px; padding: 12px 4px; border-radius: 16px; text-align: center; }
+.af-rp-day strong { color: var(--tx-fefefe, #fefefe); font: 600 16px/20px var(--font, sans-serif); }
+.af-rp-day span { color: var(--tx-adb0b4, #adb0b4); font: 400 12px/16px var(--font, sans-serif); }
+.af-rp .af-option-symbol i { width: 20px; height: 20px; }
+
+.af-rp-field { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--rp-line); border-radius: 12px; background: var(--rp-field); cursor: text; }
+.af-rp-field > span { display: flex; justify-content: space-between; gap: 8px; color: var(--rp-ink-3); font: 400 12px/16px var(--font, sans-serif); }
+.af-rp-field small { font: inherit; }
+.af-rp textarea { box-sizing: border-box; width: 100%; height: 48px; padding: 0; resize: none; outline: none; border: 0; background: transparent; color: var(--rp-ink); font: 400 16px/24px var(--font, sans-serif); }
+.af-rp-field:focus-within { border-color: #2977cc; }
+
+/* Resumen con el mismo lenguaje de «Sigue tu envío»: guía, ruta, línea de servicio y línea de tiempo. */
+.af-rp-summary {
+  display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px;
+  background: radial-gradient(ellipse 70% 60% at 4% -6%, rgb(255 255 255 / var(--panel-shine, .1)), transparent 100%), rgb(var(--al-101012, 16 16 18) / var(--panel-fill, .58));
+}
+.af-rp-summary .af-trk-title-row strong { font: 600 22px/28px 'Prospero', var(--font, sans-serif); }
+.af-rp-summary .af-track-meta { display: flex; flex-flow: row wrap; gap: 2px 6px; font-size: 14px; line-height: 20px; }
+.af-rp-summary .af-trk-stops { gap: 0; }
+.af-rp-summary .af-trk-stops li { gap: 4px; }
+.af-rp-summary .af-trk-stops li:not(:last-child) { padding-bottom: 22px; }
+.af-rp-summary .af-trk-stops li:not(:last-child)::after { bottom: 2px; }
+.af-rp-summary .af-trk-stops .is-now > span { color: var(--af-white); font-size: 14px; line-height: 20px; font-weight: 500; }
+.af-rp-summary .af-trk-stops .is-now > small { font-size: 12px; line-height: 16px; }
+.af-rp-cost { margin: 0; padding-top: 16px; border-top: .5px solid rgb(var(--ink, 255 255 255) / .12); color: var(--af-txt-body); font: 400 13px/18px var(--font, sans-serif); }
+.af-rp-pay { display: grid; gap: 8px; }
+.af-rp-label { color: var(--af-white); font: 600 14px/18px var(--font, sans-serif); }
+.af-rp-segment { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 48px; background: rgb(var(--ink, 255 255 255) / .07); }
+.af-rp-segment::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 48px; background: rgb(var(--ink, 255 255 255) / .16); opacity: 0; }
+.af-rp-segment:has(.af-pick[aria-pressed="true"])::before { opacity: 1; }
+.af-rp-segment:has(.af-pick:nth-child(2)[aria-pressed="true"])::before { transform: translateX(calc(100% + 4px)); }
+.af-frm.af-rp .af-rp-segment .af-pick { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; height: 40px; margin: 0; padding: 0 12px; border: 0; border-radius: 48px; background: transparent; color: var(--af-white); font: 500 14px/18px var(--font, sans-serif); cursor: pointer; }
+html[data-theme="light"] .af-rp-segment::before { background: #fefefe; box-shadow: inset 0 0 0 1px #1d1c1c; }
+html[data-theme="light"] .af-frm.af-rp .af-rp-segment .af-pick { background: transparent; }
+.af-rp-foot { display: grid; gap: 16px; margin-top: auto; }
+.af-rp-foot .af-frm-consent { margin: 0; padding: 0; }
+.af-frm.af-rp .af-frm-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; }
+.af-frm.af-rp .af-frm-ok { width: 100%; min-height: 48px; padding: 0 16px; font-size: 15px; }
+.af-frm.af-rp .af-frm-ok:disabled { opacity: .4; }
+.af-frm.af-rp .af-frm-cancel { justify-self: center; font-size: 14px; }
+@container (max-width: 620px) { .af-rp-body { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .af-rp-summary { padding: 16px; }
+  .af-rp-head h3 { font-size: 22px; line-height: 28px; }
+}
+.af-rp-avatar .af-option-symbol { display: grid; place-items: center; }
+/* Valor declarado: $, cifra y COP juntos; progreso blanco que se desvanece al acercarse al control. */
+.af-value-amount .af-value-input { flex: none; min-width: 0; max-width: 100%; text-align: left; }
+.af-value-amount .af-value-currency { margin-left: 4px; }
+.af-value-slider input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--af-white) 0, var(--af-white) calc(var(--quote-progress, 0%) * .4), var(--af-border-field) var(--quote-progress, 0%));
+}
+.af-value-slider input[type="range"]::-moz-range-progress { background: linear-gradient(to right, var(--af-white) 40%, var(--af-border-field)); }
+/* Luz de foco al llegar desde «Ver en el chat» (cotización, seguimiento y cambios). */
+.af-focus-ring {
+  position: absolute; inset: 0; z-index: 40; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--field-active) 70%, transparent), inset 0 0 22px color-mix(in srgb, var(--field-active) 28%, transparent), 0 0 24px color-mix(in srgb, var(--field-active) 30%, transparent);
+}
+
+/* ---------- Escala de movimiento y medidas (CAOS) ---------- */
+:root {
+  --motion-fast: 120ms; --motion-base: 200ms; --motion-slow: 320ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1); --ease-enter: cubic-bezier(.22, 1, .36, 1);
+  --press-scale: .97;
+}
+/* Días de entrega: opciones iguales en rejilla, ícono arriba y texto abajo, con el mismo padding en todas. */
+.af-svc-cards, #field-summary[data-summary-kind="quote"] .af-svc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.af-svc-card, #field-summary[data-summary-kind="quote"] .af-svc-card {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; box-sizing: border-box;
+  min-width: 0; height: 64px; padding: 0 8px; border-radius: 16px; font-size: 12px; line-height: 16px;
+}
+.af-svc-card .af-option-symbol { flex: none; width: 18px; height: 18px; border: 0; margin: 0; }
+.af-svc-card .af-option-symbol i { width: 18px; height: 18px; }
+.af-svc-card > span:last-child { white-space: nowrap; }
+.af-row-chip, .af-row-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; box-sizing: border-box; }
+
+/* ---------- Micro interacciones ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .conversation :is(button, .af-parcel-row, .af-service-row, .af-change-item, .af-bubble-chip, .af-pick, .af-svc-card, .af-cta, .af-frm-ok, textarea, input, .af-checkbox-control),
+  #field-summary :is(button, .af-svc-card), .header-nav a {
+    transition: background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard),
+      box-shadow var(--motion-base) var(--ease-standard), opacity var(--motion-base) var(--ease-standard), transform var(--motion-fast) var(--ease-standard), filter var(--motion-base) var(--ease-standard);
+  }
+  .conversation :is(.af-parcel-row, .af-service-row, .af-change-item, .af-bubble-chip, .af-pick, .af-svc-card, .af-cta, .af-frm-ok, .af-value-confirm, [data-role]):active:not(:disabled),
+  #field-summary .af-svc-card:active { transform: scale(var(--press-scale)); }
+  .conversation .af-change-arrow { transition: transform var(--motion-base) var(--ease-enter); }
+  .conversation .af-change-item:hover:not(:disabled) .af-change-arrow { transform: translateX(3px); }
+  /* Aparición de cada respuesta y de los bloques que cambian dentro de una tarjeta. */
+  .conversation .message-user { animation: af-enter var(--motion-slow) var(--ease-enter) both; }
+  .af-rp-summary .is-now > :is(span, small) { animation: af-fade var(--motion-slow) var(--ease-standard) both; }
+}
+@keyframes af-enter { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes af-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Foco por teclado dentro de la lista agrupada: anillo interior neutro, sin recortarse. */
+.af-frm.af-rp .af-pick:focus-visible { outline: 2px solid rgb(var(--ink, 255 255 255) / .5); outline-offset: -3px; }
+@media (max-width: 600px) { .af-rp-day span { font-size: 11px; } }
+
+/* ---------- Botón principal · hover líquido (del cotizador) ---------- */
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@keyframes af-liquid {
+  0% { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
+  25% { transform: translate3d(6%,-8%,0) rotate(70deg) scale(1.12); }
+  50% { transform: translate3d(-4%,6%,0) rotate(180deg) scale(.96); }
+  75% { transform: translate3d(-7%,-4%,0) rotate(260deg) scale(1.1); }
+  100% { transform: translate3d(0,0,0) rotate(360deg) scale(1); }
+}
+html :is(.af-cta, .af-frm-ok, .af-value-confirm) {
+  position: relative; isolation: isolate; overflow: hidden;
+  transition: --mx 700ms cubic-bezier(.22,1,.36,1), --my 700ms cubic-bezier(.22,1,.36,1), background 200ms ease, color 200ms ease, transform var(--motion-fast) var(--ease-standard);
+}
+:is(.af-cta, .af-frm-ok, .af-value-confirm)::after {
+  content: ""; position: absolute; z-index: -1; inset: -20%; pointer-events: none;
+  background: radial-gradient(circle 46px at var(--mx) var(--my), rgba(226,229,232,.95), rgba(226,229,232,.35) 55%, rgba(226,229,232,0) 100%);
+  filter: blur(10px); opacity: 0; transition: opacity 300ms ease-out;
+}
+:is(.af-cta, .af-frm-ok, .af-value-confirm)::before {
+  content: ""; position: absolute; z-index: -1; left: -40%; right: -40%; top: -140%; bottom: -140%; pointer-events: none;
+  background:
+    radial-gradient(closest-side at 32% 38%, #d2d5d9, rgba(210,213,217,0) 100%),
+    radial-gradient(closest-side at 70% 64%, #6e737a, rgba(110,115,122,0) 100%),
+    radial-gradient(closest-side at 58% 28%, #b4b9c0, rgba(180,185,192,0) 100%),
+    radial-gradient(closest-side at 26% 72%, #7e838a, rgba(126,131,138,0) 100%),
+    #8f9399;
+  filter: blur(12px); opacity: 0; transition: opacity 300ms ease-out;
+  animation: af-liquid 7s cubic-bezier(.45,0,.55,1) infinite; animation-play-state: paused;
+}
+@media (hover: hover) {
+  html :is(.af-cta, .af-frm-ok, .af-value-confirm):not(:disabled):hover { color: #fefefe !important; }
+  :is(.af-cta, .af-frm-ok, .af-value-confirm):not(:disabled):hover::before { opacity: 1; animation-play-state: running; }
+  :is(.af-cta, .af-frm-ok, .af-value-confirm):not(:disabled):hover::after { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.af-cta, .af-frm-ok, .af-value-confirm)::before { animation: none; } }
+
+/* ---------- Resumen de un cambio (chat y panel del input) ---------- */
+.af-card.af-rcp { display: flex; flex-direction: column; gap: 24px; text-align: left; }
+.af-rcp-head { display: flex; align-items: center; gap: 16px; }
+.af-rcp-head > div { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.af-rcp-head h4 { margin: 0; color: var(--tx-fefefe, #fefefe); font: 600 20px/24px Prospero, var(--font, sans-serif); }
+.af-rcp-status { display: inline-flex; align-items: center; min-height: 24px; padding: 0 12px; border-radius: 48px; font: 500 12px/16px var(--font, sans-serif); }
+.af-rcp-status.is-pay { background: #ffebc4; color: #664400; }
+.af-rcp-status.is-review { background: #d6ecff; color: #0b4a80; }
+.af-rcp-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 16px; border-radius: 16px; background: rgb(var(--ink, 255 255 255) / .05); }
+.af-rcp-detail .is-wide { grid-column: 1 / -1; }
+.af-rcp-detail dt { color: var(--tx-adb0b4, #adb0b4); font: 400 12px/16px var(--font, sans-serif); }
+.af-rcp-detail dd { margin: 4px 0 0; color: var(--tx-fefefe, #fefefe); font: 600 16px/20px var(--font, sans-serif); overflow-wrap: anywhere; }
+.af-rcp-next { margin: 0; color: var(--tx-dbdde0, #dbdde0); font: 400 14px/20px var(--font, sans-serif); }
+.af-rcp-guide { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; padding-top: 16px; border-top: .5px solid rgb(var(--ink, 255 255 255) / .12); color: var(--tx-adb0b4, #adb0b4); font: 400 12px/16px var(--font, sans-serif); }
+.af-rcp-head .af-option-symbol i { width: 20px; height: 20px; }
+@media (max-width: 420px) { .af-rcp-detail { grid-template-columns: 1fr; } }

@@ -107,3 +107,5 @@ html[data-theme="light"] .af-trk { --tab-on: 254 254 254; --tab-on-a: 1; }
 html[data-theme="light"] .af-trk:not(.af-trk-island) { --af-reply-surface: #f6f8f9; }
 html[data-theme="light"] .af-map-pin.destination img { filter: none; }
 html[data-theme="light"] .af-map-pin .pin-body { fill: #1d1c1c; stroke: #fefefe; }
+/* Reprogramar entrega: el resumen va blanco sobre claro. */
+html[data-theme="light"] .af-rp-summary { background: #fefefe; }

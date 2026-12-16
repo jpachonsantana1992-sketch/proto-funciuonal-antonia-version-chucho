@@ -696,19 +696,23 @@
     agentMessage(msg);
   }
   const resumen = (id, V) => campos(id).map((f, i) => f[0] === 'ro' ? [f[1], f[2]] : ['in', 'dd', 'ta'].includes(f[0]) && String(V[i] || '').trim() ? [f[1], V[i]] : null).filter(Boolean);
-  // Resumen de un cambio: primero qué pediste y en qué estado va; después el detalle, el siguiente paso y la guía.
-  const receiptHTML = (id, values = {}) => {
+  // Resumen de un cambio: guía y ruta como en «Sigue tu envío», luego el cambio con su estado y, en gris, el dato nuevo.
+  // `before` solo trae los valores anteriores que el prototipo conoce; lo demás se muestra sin comparación.
+  const receiptHTML = (id, values = {}, before = {}) => {
     const paid = Boolean(COBRA[id]), route = demoShipments[Math.max(0, [...trackedGuides.keys()].indexOf(S.tr.guia))]?.route;
+    let method = '';
     const detail = campos(id).map(([type, label], i) => {
       const value = String(values[i] || '').trim();
-      if (!value || type === 'ro' || type === 'note') return '';
-      return `<div class="${type === 'ta' ? 'is-wide' : ''}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+      if (label === 'Medio de pago') { method = value; return ''; }
+      if (!value || type === 'ro' || type === 'note' || type === 'h') return '';
+      const old = before[label] && before[label] !== value ? `<dd class="is-before"><span class="af-sr">Antes: </span><s>${esc(before[label])}</s></dd>` : '';
+      return `<div class="${type === 'ta' ? 'is-wide' : ''}"><dt>${esc(label)}</dt>${old}<dd>${esc(value)}</dd></div>`;
     }).join('');
     return `<div class="af-card af-rcp" data-change-guide="${esc(S.tr.guia)}">
-      <div class="af-rcp-head">${optionSymbol(id)}<div><h4>${esc(CAMBIOS[id])}</h4><span class="af-rcp-status ${paid ? 'is-pay' : 'is-review'}">${paid ? 'Pendiente de pago' : 'En revisión'}</span></div></div>
+      <div class="af-rcp-top"><span>Guía ${esc(S.tr.guia)}</span>${route ? `<strong>${esc(route)}</strong>` : ''}</div>
+      <div class="af-rcp-head">${optionSymbol(id)}<h4>${esc(CAMBIOS[id])}</h4><span class="af-rcp-status ${paid ? 'is-pay' : 'is-review'}">${paid ? 'Pendiente de pago' : 'En revisión'}</span></div>
       ${detail ? `<dl class="af-rcp-detail">${detail}</dl>` : ''}
-      <p class="af-rcp-next">${paid ? 'Te enviaremos el valor y el enlace de pago por WhatsApp.' : 'Te avisaremos por WhatsApp cuando el cambio quede confirmado.'}</p>
-      <p class="af-rcp-guide"><span>Guía ${esc(S.tr.guia)}</span>${route ? `<span>${esc(route)}</span>` : ''}</p>
+      <p class="af-rcp-next">${paid ? `Te enviaremos por WhatsApp el valor y el enlace para pagar${method ? ` con ${esc(method)}` : ''}.` : 'Te avisaremos por WhatsApp cuando el cambio quede confirmado.'}</p>
     </div>`;
   };
   const alertHTML = html => `<div class="af-alert"><img src="${A}info-circle-20.svg" width="20" height="20" alt=""><p>${html}</p></div>`;
@@ -787,7 +791,7 @@
       case 'services': return servicesHTML();
       case 'opts': return optsHTML(v.rest);
       case 'form': return formHTML();
-      case 'receipt': return receiptHTML(v.id, v.values);
+      case 'receipt': return receiptHTML(v.id, v.values, v.before);
       case 'alert': return alertHTML(v.html);
       case 'track': return trackHTML();
       default: return '';
@@ -1492,6 +1496,12 @@
     const t = S.tr, id = t.form, V = t.vals, F = FORMS[id];
     const H = t.hechos || (t.hechos = {}); H[id] = (H[id] || 0) + 1;
     const val = l => { const i = F.f.findIndex(f => f[1] === l); return i < 0 ? '' : String(V[i] || '').trim(); };
+    // Valores anteriores conocidos, antes de sobrescribirlos.
+    const shipment = demoShipments[Math.max(0, [...trackedGuides.keys()].indexOf(t.guia))];
+    const before = {
+      dir: {'Dirección': t.addr}, ciudad: {Ciudad: shipment?.route.split('→')[1]?.trim(), 'Dirección': t.addr},
+      punto: {'Punto Inter': shipment?.delivery}, valor: {'Nuevo valor a cobrar': F.f.find(f => f[1] === 'Valor actual')?.[2]}
+    }[id] || {};
     if (id === 'dir') t.addr = [val('Dirección'), val('Complemento de la dirección'), val('Barrio') && 'Barrio ' + val('Barrio')].filter(Boolean).join(', ') + ', Abejorral';
     if (id === 'ciudad') t.addr = [val('Dirección'), val('Barrio') && 'Barrio ' + val('Barrio')].filter(Boolean).join(', ') + ', ' + val('Ciudad');
     t.form = null; t.vals = null; t.errors = null; t.changeDone = true;
@@ -1499,7 +1509,7 @@
     t.picking = rest.length > 0;
     spin(); await wait(1200);
     const msg = t.role === 'remitente' ? 'Le avisaremos al destinatario y te confirmaremos por WhatsApp cuando el cambio quede aplicado.' : 'Te avisaremos por WhatsApp apenas el cambio quede confirmado. También le avisaremos al remitente.';
-    agent(`<b>¡Listo, recibimos tu solicitud!</b> ${msg}`, [], [{t: 'receipt', id, values: {...V}}, ...(rest.length ? [{t: 'agent', html: '¿Quieres hacer otro cambio? Puedes ajustar otros datos de tu guía:'}, {t: 'opts', rest: true}] : [])]);
+    agent(`<b>¡Listo, recibimos tu solicitud!</b> ${msg}`, [], [{t: 'receipt', id, values: {...V}, before}, ...(rest.length ? [{t: 'agent', html: '¿Quieres hacer otro cambio? Puedes ajustar otros datos de tu guía:'}, {t: 'opts', rest: true}] : [])]);
     if (currentCard('.af-trk')) publishTrack(false);
     publishChange();
   }

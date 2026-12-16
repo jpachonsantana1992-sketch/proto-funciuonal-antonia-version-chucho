@@ -486,24 +486,21 @@ body:has(#home.is-chat) { overflow: hidden; }
 #home:not(.is-chat) > :is(.intro, .interaction) { position: relative; top: 0; }
 
 #page-title {
-  --title-base-size: 28px;
+  --title-base-size: 48px;
   width: 100%;
   margin: 0;
   font-family: "Prospero", var(--font);
-  font-size: var(--title-fitted-size, calc(var(--title-base-size) - 2pt));
-  line-height: 32px;
-  font-weight: 600;
+  font-size: var(--title-fitted-size, var(--title-base-size));
+  line-height: 1.15;
+  font-weight: 700;
   white-space: nowrap;
 }
-.title-measure { position: absolute; inset-inline-start: 0; visibility: hidden; pointer-events: none; }
-.title-rotator.is-welcome-transition { transition: none; }
-
-/* RotatingText · flip por letra. El ancho se adapta y text-align centra la frase completa. */
-/* La máscara incluye 0,25em extra arriba/abajo para descendentes como g.
-   Los márgenes compensan ese espacio y conservan la altura y alineación del título. */
-.title-rotator { display: inline-block; position: relative; vertical-align: bottom; padding-block: .25em; margin-block: -.25em; overflow: clip; white-space: nowrap; text-align: left; transition: width 405ms cubic-bezier(.22, 1, .36, 1); }
-.title-word { display: inline-flex; vertical-align: bottom; white-space: nowrap; }
-.title-letter { display: inline-block; transform-origin: 50% 50% -.45em; backface-visibility: hidden; }
+/* Frases rotativas como texto de ejemplo del campo, solo en el inicio y con el campo vacío. */
+.field > .ph-rotator { position: absolute; z-index: 3; top: 22px; left: 22px; color: var(--text-field-label-secondary); font-size: var(--composer-text-size); line-height: var(--composer-text-line-height); white-space: nowrap; pointer-events: none; }
+.ph-word { display: inline-flex; }
+.ph-letter { display: inline-block; transform-origin: 50% 50% -.45em; backface-visibility: hidden; }
+#home.is-chat .ph-rotator, #message-field:is(.filled, .invalid, .is-summary, .is-dictating, .is-voice-closing, :has(textarea:disabled)) > .ph-rotator { display: none; }
+#home:not(.is-chat) #message-field:not(.filled, .invalid, .is-summary, .is-dictating, .is-voice-closing, :has(textarea:disabled)) > label { visibility: hidden; }
 
 .intro p {
   margin: 8px 0 0;
@@ -1229,7 +1226,7 @@ dialog p {
   }
   #home:not(.is-chat) > :is(.intro, .interaction) { top: 0; }
   .intro { gap: 12px; }
-  #page-title { --title-base-size: clamp(24px, 7vw, 32px); }
+  #page-title { --title-base-size: clamp(32px, 9.6vw, 40px); }
   .suggestions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1242,6 +1239,7 @@ dialog p {
   #home.is-chat.is-otp-entry::after { display: none; }
   #home.is-otp-entry > .interaction { display: none; }
   .field > label { left: 22px; right: 22px; }
+  .field > .ph-rotator { left: 22px; }
   .field textarea { padding-inline: 22px; }
   .field > .input-add { left: 6px; width: 44px; height: 44px; }
   .voice-capture { inset: 0; gap: 0; padding: 0; }
@@ -1256,7 +1254,7 @@ dialog p {
 @media (max-width: 1024px) and (max-height: 500px) {
   .intro-logo { flex-basis: 40px; width: 40px; height: 40px; }
   main { padding-block: 16px calc(16px + env(safe-area-inset-bottom)); gap: 16px; }
-  #page-title { --title-base-size: 24px; }
+  #page-title { --title-base-size: 32px; }
 }
 </style>
 <style>
@@ -2011,8 +2009,7 @@ html, body { overflow-x: clip; }
 <section class="intro" aria-labelledby="page-title">
   <!-- Logo Inter del estado inicial · Figma 2520:34790 -->
   <img class="intro-logo" src="data:image/svg+xml;base64,PCEtLSBJbnRlciDCtyBGaWdtYSAyNzE5OjY0MDggwrcgTG9nby9JY29uL2xnL0xpZ2h0IC0tPgo8c3ZnIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgdmlld0JveD0iMCAwIDU2IDU2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMzUuNTMwNiAxNi45MTg4QzM4LjAyNDUgMTYuOTE4OCA0MC4wNDY5IDE0LjkyMTkgNDAuMDQ2OSAxMi40NTk0QzQwLjA0NjkgOS45OTY5NSAzOC4wMjQ1IDggMzUuNTMwNiA4QzMzLjAzNjggOCAzMS4wMTQ0IDkuOTk2OTUgMzEuMDE0NCAxMi40NTk0QzMxLjAxNDQgMTQuOTIxOSAzMy4wMzY4IDE2LjkxODggMzUuNTMwNiAxNi45MTg4WiIgZmlsbD0iI0ZFRkVGRSIvPgo8cGF0aCBkPSJNMzguNjQ4IDI5LjQ4MzJDMzcuOTk2MiAyOS40ODMyIDM3LjM0MTggMjkuMjUxNyAzNi44MjE0IDI4Ljc4MzZDMzMuMTUwMiAyNS40ODQyIDI4LjgwOTEgMjMuNjE3IDIzLjkxNDIgMjMuMjMyOUMyMC4xNzM0IDIyLjk0MDMgMTcuNDg4OSAyMy42NjUzIDE3LjQ2MDUgMjMuNjczQzE2LjAyMDQgMjQuMDgyNSAxNC41MjEgMjMuMjYwOCAxNC4xMDYyIDIxLjgzODhDMTMuNjkxNCAyMC40MTY4IDE0LjUyODcgMTguOTI4NiAxNS45Njg5IDE4LjUxOTFDMTYuNTEyNSAxOC4zNjM5IDI5LjM4ODggMTQuODUwOCA0MC40NzcyIDI0LjgyMDJDNDEuNTg1IDI1LjgxNzQgNDEuNjY0OCAyNy41MTE3IDQwLjY1NzUgMjguNjA1NUM0MC4xMjE2IDI5LjE4NTUgMzkuMzg3NCAyOS40ODA2IDM4LjY1MDYgMjkuNDgwNkwzOC42NDggMjkuNDgzMloiIGZpbGw9IiNGRUZFRkUiLz4KPHBhdGggZD0iTTM5LjI4MTggNDcuOTk5OUMzNy45MjE1IDQ3Ljk5OTkgMzYuNzQ5MyA0Ni45OTI2IDM2LjU4OTUgNDUuNjI2NUMzNS45NDU1IDQwLjEzNDMgMzMuNjI2OCAzNi4yNTIzIDI5LjY5MjggMzQuMDkyNUMyNi42NTc5IDMyLjQyMzggMjMuNzAyOSAzMi4zODU2IDIzLjY3NDYgMzIuMzg1NkMyMi4xODI5IDMyLjM4ODEgMjAuOTYxNyAzMS4yMDAxIDIwLjk1NCAyOS43MTk2QzIwLjk0NjMgMjguMjM5MSAyMi4xNjIzIDI3LjAzMzMgMjMuNjYxNyAyNy4wMjU2QzIzLjgzNjkgMjcuMDI1NiAyNy44NDMgMjcuMDMwNyAzMi4wNzMzIDI5LjI2OTNDMzUuOTk0NCAzMS4zNDUxIDQwLjg5NzEgMzUuNzU4OCA0MS45ODE3IDQ1LjAxMDlDNDIuMTU0MyA0Ni40ODEyIDQxLjA4NTIgNDcuODExNyAzOS41OTYxIDQ3Ljk4MjFDMzkuNDkwNSA0Ny45OTQ5IDM5LjM4NDggNDcuOTk5OSAzOS4yODE4IDQ3Ljk5OTlaIiBmaWxsPSIjRkVGRUZFIi8+CjxwYXRoIGQ9Ik0yOC40MTc1IDM4LjAxMjdDMjYuNDAyOSAzNi42MzEzIDIzLjg5MSAzNS44Mzc2IDIxLjUyNTkgMzUuODM3NkMxOS43NTYgMzUuODM3NiAxOC4xNDg0IDM2LjI1NzQgMTYuNzQ2OSAzNy4wODQxQzE1LjgxNjkgMzcuNjMxMSAxNS40MTc1IDM4LjYwNzkgMTUuNzAzNSAzOS42MzA2QzE2LjAwNDkgNDAuNzA2NiAxNi45MjQ3IDQxLjQ1NzEgMTcuOTQyMyA0MS40NTcxQzE4LjM0NjggNDEuNDU3MSAxOC43NDYxIDQxLjM0MDEgMTkuMTM1MSA0MS4xMTExQzE5LjIzMDUgNDEuMDU1MSAxOS40MjExIDQwLjk3ODggMTkuNTAxIDQwLjk0ODNDMTkuNTEzOCA0MC45NDMyIDE5LjUyOTMgNDAuOTM4MSAxOS41NDczIDQwLjkyOEMyMC4xNjA1IDQwLjczNDYgMjAuNjI2OCA0MC42MDc0IDIwLjg2MTIgNDAuNTYxNkMyMC45MTUzIDQwLjU1OTEgMjEuMDMxMyA0MC41NDY0IDIxLjEyOTIgNDAuNTM4N0MyMS4xOTM2IDQwLjUzMzcgMjEuMjUwMyA0MC41MjYgMjEuMjY4MyA0MC41MjZDMjEuNDMwNiA0MC41MTU4IDIxLjU5NTUgNDAuNTEwOCAyMS43NjA0IDQwLjUxMDhDMjEuODE5NiA0MC41MTA4IDIxLjg4MTUgNDAuNTEwOCAyMS45NDA3IDQwLjUxMDhDMjIuMzYwNiA0MC41MjA5IDIyLjYxNTcgNDAuNTQ4OSAyMi45ODY3IDQwLjYzMDNDMjMuOTg2MyA0MC44NDkxIDI0LjkxNjMgNDEuMjc5IDI1Ljk5NTggNDIuMDE5M0MyNi4zMjA0IDQyLjI0MzEgMjYuNzE0NiA0Mi4zNjAyIDI3LjEzNzEgNDIuMzYwMkMyNy45ODQ3IDQyLjM2MDIgMjguODM0OSA0MS44OTIxIDI5LjI0NzEgNDEuMTkyNUMyOS44ODM0IDQwLjExNjUgMjkuNTM1NiAzOC43Nzg0IDI4LjQxNDkgMzguMDEwMUwyOC40MTc1IDM4LjAxMjdaIiBmaWxsPSIjRkVGRUZFIi8+Cjwvc3ZnPgo=" alt="Inter Rapidísimo" width="56" height="56">
-  <h1 id="page-title" aria-label="Bienvenidos a Inter Rapidísimo"><span aria-hidden="true"><span id="title-prefix" hidden>Hola, ¿qué quieres </span><span class="title-rotator" id="title-rotator"><span class="title-word">Bienvenidos a Inter Rapidísimo</span></span></span></h1>
-  <template id="title-words"><span>hacer?</span><span>enviar?</span><span>rastrear?</span><span>cotizar?</span><span>seguir?</span></template>
+  <h1 id="page-title">Bienvenidos a<br>Inter Rapidísimo</h1>
 </section>
 <section class="conversation" id="conversation" aria-label="Conversación" aria-live="polite" hidden></section>
 <!-- Contenedor del Input y acciones sugeridas -->
@@ -2024,6 +2021,7 @@ html, body { overflow-x: clip; }
 <div class="field" id="message-field">
 <span class="input-aura" aria-hidden="true"></span>
 <label id="message-label" for="message" aria-live="polite">Cuéntame qué necesitas</label>
+<span class="ph-rotator" aria-hidden="true">¿Qué quieres <span class="ph-word">hacer?</span></span>
 <textarea id="message" name="message" rows="1" enterkeyhint="send" required maxlength="2000" aria-describedby="message-error"></textarea>
 <button class="round-button send" type="submit" aria-label="Enviar mensaje"><img src="assets/send.svg" alt="" width="16" height="16"></button>
 <button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-nodes.svg" alt="" width="22" height="22"></button>
@@ -2409,192 +2407,64 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   }
 })();
 </script>
-<script data-source="js/rotating-title.js">
-// RotatingText adaptado a HTML/CSS/JS: flip ascendente, sin React ni dependencias.
+<script data-source="js/placeholder-rotator.js">
 (() => {
   'use strict';
-  const title = document.querySelector('#page-title');
-  const rotator = document.querySelector('#title-rotator');
-  const intro = document.querySelector('.intro');
-  const main = document.querySelector('#home');
-  const input = document.querySelector('#message');
-  const words = [...document.querySelector('#title-words').content.children].map(word => word.textContent);
-  const prefixNode = document.querySelector('#title-prefix');
-  const prefix = prefixNode.textContent;
-  const welcome = rotator.textContent;
-  const fittedWords = new Set([...words, ...Array.from(document.querySelectorAll('[data-title-word]'), chip => chip.dataset.titleWord)]);
+  const slot = document.querySelector('.ph-word');
+  const home = document.querySelector('#home'), field = document.querySelector('#message-field'), input = document.querySelector('#message');
+  const words = ['hacer?', 'enviar?', 'rastrear?', 'cotizar?', 'seguir?'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('es', {granularity: 'grapheme'}) : null;
   const hold = 2500, stagger = 31.5, enterDuration = 540, exitDuration = 288;
-  let index = 0, timer = 0, due = 0, remaining = hold, running = false, swapping = false, generation = 0;
-  let currentWord = welcome, lockedWord = null;
-  let animations = [];
+  let index = 0, timer = 0, swapping = false;
 
-  // Cada grafema tiene su propio elemento para el giro escalonado.
-  function makeWord(text) {
-    const word = document.createElement('span'); word.className = 'title-word';
-    const letters = segmenter ? [...segmenter.segment(text)].map(part => part.segment) : Array.from(text);
-    for (const letter of letters) {
-      const span = document.createElement('span'); span.className = 'title-letter'; span.textContent = letter === ' ' ? '\u00a0' : letter; word.append(span);
-    }
-    return word;
+  const visible = () => !document.hidden && !home.classList.contains('is-chat') && !input.value && !field.matches('.is-summary, .is-dictating');
+
+  function render(word) {
+    slot.replaceChildren(...Array.from(word, letter => {
+      const span = document.createElement('span'); span.className = 'ph-letter'; span.textContent = letter; return span;
+    }));
   }
 
-  function renderWord() {
-    prefixNode.hidden = currentWord === welcome;
-    rotator.replaceChildren(makeWord(currentWord));
-    title.setAttribute('aria-label', (prefixNode.hidden ? '' : prefix) + currentWord);
-    if (title.clientWidth) rotator.style.maxWidth = `${Math.max(0, title.clientWidth - prefixNode.getBoundingClientRect().width - 1)}px`;
-    fitWidth();
-  }
-
-  // Se mide solo el contenido: al animar el ancho, la frase sigue centrada en cada fotograma.
-  function fitWidth() {
-    const word = rotator.firstElementChild;
-    if (word) rotator.style.width = `${word.getBoundingClientRect().width}px`;
-  }
-
-  // La frase más larga determina un tamaño común para todas las palabras animadas.
-  function fitTitle() {
-    const available = title.clientWidth;
-    if (!available) return;
-    title.style.removeProperty('--title-fitted-size');
-    const size = parseFloat(getComputedStyle(title).fontSize);
-    const measure = document.createElement('span');
-    measure.className = 'title-measure';
-    measure.setAttribute('aria-hidden', 'true');
-    title.append(measure);
-    measure.replaceChildren(makeWord(welcome));
-    let widest = measure.getBoundingClientRect().width;
-    for (const word of fittedWords) {
-      measure.replaceChildren(makeWord(prefix), makeWord(word));
-      widest = Math.max(widest, measure.getBoundingClientRect().width);
-    }
-    measure.remove();
-    if (widest > available - 2) {
-      title.style.setProperty('--title-fitted-size', `${size * (available - 2) / widest}px`);
-    }
-    rotator.style.maxWidth = `${Math.max(0, available - prefixNode.getBoundingClientRect().width - 1)}px`;
-    fitWidth();
-  }
-
-  // Giro y stagger un 10% más rápidos que el adjunto; la pausa visible se calcula aparte.
-  async function flip(entering, wholeTitle = false) {
-    const letters = (wholeTitle && entering ? title : rotator).querySelectorAll('.title-letter');
-    const letterDelay = wholeTitle ? Math.min(stagger, 340 / Math.max(1, letters.length - 1)) : stagger;
-    animations = [...letters].map((letter, position) => letter.animate([
+  // Giro por letra, igual al que tenía el título.
+  function flip(entering) {
+    return Promise.allSettled([...slot.children].map((letter, position) => letter.animate([
       {transform: `perspective(480px) rotateX(${entering ? -90 : 0}deg)`, opacity: entering ? 0 : 1},
       {transform: `perspective(480px) rotateX(${entering ? 0 : 90}deg)`, opacity: entering ? 1 : 0}
     ], {
       duration: entering ? enterDuration : exitDuration,
-      delay: position * letterDelay,
+      delay: position * stagger,
       easing: entering ? 'cubic-bezier(.34, 1.4, .64, 1)' : 'cubic-bezier(.5, 0, .75, 0)',
-      fill: 'both'
-    }));
-    const active = animations;
-    if (!running) active.forEach(animation => animation.pause());
-    await Promise.allSettled(active.map(animation => animation.finished));
-    return active;
+      fill: entering ? 'backwards' : 'forwards'
+    }).finished));
   }
 
-  function schedule(delay = hold) {
-    clearTimeout(timer); timer = 0; remaining = delay;
-    if (!running || swapping || lockedWord) return;
-    due = performance.now() + delay;
-    timer = setTimeout(() => { timer = 0; void nextWord(); }, delay);
-  }
-
-  // Invalida transiciones anteriores: en clics rápidos siempre gana el último chip.
-  function cancelSwap() {
-    generation++; clearTimeout(timer); timer = 0;
-    animations.forEach(animation => animation.cancel()); animations = [];
-    rotator.classList.remove('is-welcome-transition');
-    swapping = false; remaining = hold;
-  }
-
-  // El giro del chip conserva el mismo movimiento, stagger y ajuste de ancho del ciclo.
-  async function swapTo(word) {
-    cancelSwap();
-    const run = generation;
-    if (word === currentWord || !running) {
-      currentWord = word; renderWord(); schedule(); return;
-    }
-    const leavingWelcome = currentWord === welcome;
+  async function next() {
+    timer = 0;
+    if (!visible() || reduced.matches) return sync();
     swapping = true;
-    const exited = await flip(false, leavingWelcome);
-    if (run !== generation) return;
-    exited.forEach(animation => animation.cancel());
-    if (leavingWelcome) rotator.classList.add('is-welcome-transition');
-    currentWord = word;
-    renderWord();
-    const entered = await flip(true, leavingWelcome);
-    if (run !== generation) return;
-    entered.forEach(animation => animation.cancel()); animations = [];
-    rotator.classList.remove('is-welcome-transition');
-    swapping = false;
-    // Mantiene la palabra completamente visible durante 2,5s después de terminar su entrada.
-    schedule();
-  }
-
-  // Sin selección de chip se mantiene la secuencia original de palabras.
-  function nextWord() {
-    if (!running || swapping || lockedWord) return;
-    if (currentWord === welcome) { void swapTo(words[index]); return; }
+    await flip(false);
     index = (index + 1) % words.length;
-    void swapTo(words[index]);
+    render(words[index]);
+    await flip(true);
+    swapping = false;
+    sync();
   }
 
-  // El handler del compositor ya rellenó el input cuando el clic llega a document.
-  document.addEventListener('click', event => {
-    const chip = event.target.closest('#suggestions [data-title-word]');
-    if (!chip || chip.disabled || !input.value.trim()) return;
-    lockedWord = chip.dataset.titleWord;
-    const selectedIndex = words.indexOf(lockedWord);
-    if (selectedIndex >= 0) index = selectedIndex;
-    void swapTo(lockedWord);
-  });
-  input.addEventListener('input', syncPlayback);
-
-  // Pausa al entrar al chat o esconder la pestaña; no consume ciclos detrás de la conversación.
-  function syncPlayback() {
-    // Borrar el mensaje, enviarlo o volver al Home libera la palabra fijada.
-    if (lockedWord && !input.value.trim()) {
-      lockedWord = null; cancelSwap();
-    }
-    const visible = !document.hidden && !intro.hidden && !main.classList.contains('is-chat');
-    const shouldRun = visible && !reduced.matches;
-    if (shouldRun === running) {
-      if (running && !swapping && !lockedWord && !timer) schedule(remaining);
-      return;
-    }
-    running = shouldRun;
-    if (!running) {
-      if (timer) remaining = Math.max(0, due - performance.now());
-      clearTimeout(timer); timer = 0;
-      animations.forEach(animation => animation.pause());
-    } else {
-      animations.forEach(animation => animation.play());
-      if (!swapping) schedule(remaining);
-    }
+  // Solo consume ciclos mientras el texto de ejemplo está a la vista.
+  function sync() {
+    const run = visible() && !reduced.matches;
+    if (!run) { clearTimeout(timer); timer = 0; }
+    else if (!timer && !swapping) timer = setTimeout(next, hold);
   }
 
-  // Movimiento reducido muestra una frase estable; al desactivarlo se reinicia el ciclo limpio.
-  reduced.addEventListener('change', () => {
-    cancelSwap(); running = false;
-    currentWord = lockedWord || words[index];
-    renderWord(); syncPlayback();
-  });
-  new MutationObserver(syncPlayback).observe(main, {attributes: true, attributeFilter: ['class']});
-  new MutationObserver(() => {
-    if (!intro.hidden) fitTitle();
-    syncPlayback();
-  }).observe(intro, {attributes: true, attributeFilter: ['hidden']});
-  document.addEventListener('visibilitychange', syncPlayback);
-  window.addEventListener('resize', fitTitle, {passive: true});
-  document.fonts.ready.then(fitTitle);
-  prefixNode.replaceChildren(makeWord(prefix));
-  renderWord(); fitTitle(); syncPlayback();
-  if (reduced.matches) setTimeout(() => { if (currentWord === welcome) void swapTo(words[0]); }, hold);
+  input.addEventListener('input', sync);
+  // Las sugerencias y el envío cambian el valor sin disparar «input».
+  document.addEventListener('click', () => setTimeout(sync));
+  new MutationObserver(sync).observe(home, {attributes: true, attributeFilter: ['class']});
+  new MutationObserver(sync).observe(field, {attributes: true, attributeFilter: ['class']});
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', () => { if (reduced.matches) { index = 0; render(words[0]); } sync(); });
+  render(words[0]); sync();
 })();
 </script>
 <script data-source="script.js">

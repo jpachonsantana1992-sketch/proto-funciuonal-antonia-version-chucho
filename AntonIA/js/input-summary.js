@@ -120,7 +120,7 @@
     field.style.height = to ? `${to}px` : '';
     const end = field.getBoundingClientRect().height;
     if (reduce.matches || !field.animate || Math.abs(end - from) < 1) { done?.(); return; }
-    motion = field.animate([{height: `${from}px`}, {height: `${end}px`}], {duration: to ? 560 : 440, easing: to ? 'cubic-bezier(.25, 1.1, .35, 1)' : 'cubic-bezier(.4, 0, .15, 1)'});
+    motion = field.animate([{height: `${from}px`}, {height: `${end}px`}], {duration: to ? 460 : 320, easing: 'cubic-bezier(.22, 1, .36, 1)'});
     motion.onfinish = () => { motion = null; done?.(); };
   }
   // Al abrir, el final del chat sube hasta quedar justo encima del panel; al cerrar vuelve a donde estaba.

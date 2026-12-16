@@ -64,7 +64,7 @@
   --card-radius: 24px;
   --font: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --ds-primitives-typography-family-primary: "Roboto", sans-serif;
-  --transition: 180ms ease;
+  --transition: 200ms cubic-bezier(.2, 0, 0, 1);
   /* CAOS · Home 2372:8286: superficies, espaciado y escala tipográfica. */
   --background-container-surface-opacity: #00000099;
   --background-icon-low-contrast: #2e3033;
@@ -3605,7 +3605,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261216-scroll1">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261216-mov2">
     <link rel="stylesheet" href="theme-light.css?v=20261216-cotiz1">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
 <script src="js/antonia-map.js?v=20261216-rutas-distintas"></script>
@@ -3614,9 +3614,10 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <script src="js/antonia-flujos.js?v=20261216-aire1"></script>
 <script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261216-scroll1"></script>
+<script src="js/input-summary.js?v=20261216-mov1"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
 <script src="js/chat-end.js?v=20261216-scroll2"></script>
+<script src="js/chat-motion.js?v=20261216-mov2"></script>
 <script src="js/omar-trailer.js?v=20261214-1"></script>
 <script src="js/home-parallax.js?v=20261214-3"></script>
 <script src="js/theme.js?v=20261214-1"></script>

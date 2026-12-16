@@ -7,6 +7,16 @@
   const TIME = {duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)'}, SHIFT = 14;
   const chosen = list => list?.querySelector('[role="tab"][aria-selected="true"]');
   const order = list => [...list.querySelectorAll('[role="tab"]')].indexOf(chosen(list));
+  // Mantiene la selección encuadrada y deja asomar las opciones contiguas si la fila desborda.
+  function revealNeighborTabs(list, smooth = true) {
+    if (!list?.isConnected || list.clientWidth === 0 || list.scrollWidth <= list.clientWidth + 1) return;
+    const active = list.querySelector(':scope > :is([aria-selected="true"], [aria-pressed="true"])');
+    if (!active) return;
+    const bounds = list.getBoundingClientRect(), tab = active.getBoundingClientRect();
+    const target = list.scrollLeft + tab.left - bounds.left - list.clientLeft - (list.clientWidth - tab.width) / 2;
+    const left = Math.max(0, Math.min(target, list.scrollWidth - list.clientWidth));
+    list.scrollTo({left, behavior: smooth && !reduce.matches ? 'smooth' : 'instant'});
+  }
   // Posición dentro de la lista; si el cambio anterior sigue en curso, parte de donde va la marca.
   function spot(list, element) {
     const base = list.getBoundingClientRect(), box = element.getBoundingClientRect();
@@ -39,5 +49,5 @@
       nextContent.animate([{opacity: 0, transform: `translateX(${SHIFT * side}px)`}, {opacity: 0, transform: `translateX(${SHIFT * side}px)`, offset: .2}, {opacity: 1, transform: 'none'}], TIME);
     };
   }
-  window.AntoniaTabs = Object.freeze({capture});
+  window.AntoniaTabs = Object.freeze({capture, reveal: revealNeighborTabs});
 })();

@@ -1653,8 +1653,8 @@ dialog p {
 .summary-scroll::-webkit-scrollbar { display: none; }
 .summary-actions:not([hidden]) { flex: none; display: flex; padding: 4px var(--summary-gutter, 28px) 16px; }
 .summary-open-chat {
-  display: inline-flex; align-self: flex-start; align-items: center; gap: 6px;
-  min-height: 44px; padding: 0; border: 0; border-radius: 4px;
+  display: inline-flex; align-self: stretch; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 999px;
   background: transparent; color: var(--tx-cfd1d5, #cfd1d5); font: 500 14px/18px var(--sum-text);
   cursor: pointer; text-underline-offset: 3px; transition: color 180ms ease;
 }
@@ -1811,7 +1811,43 @@ html[data-theme="light"] #field-summary { --summary-content-surface: #f0f2f4; }
 #field-summary[data-summary-kind="quote"] .af-quote-result {
   background: transparent;
 }
-#field-summary[data-summary-kind="quote"] .af-quote-result { border: 0; padding-inline: 0; }
+#field-summary[data-summary-kind="quote"] .af-quote-result {
+  border: 0; padding: 28px 24px 24px; gap: 28px;
+}
+#field-summary[data-summary-kind="quote"] .af-qcard-head {
+  flex-wrap: wrap; gap: 6px 14px; font-size: 22px; line-height: 28px;
+}
+#field-summary[data-summary-kind="quote"] .af-qcard-head > strong {
+  white-space: normal; overflow: visible; text-overflow: clip;
+}
+#field-summary[data-summary-kind="quote"] .af-result-detail { gap: 24px; }
+#field-summary[data-summary-kind="quote"] .af-lbl {
+  color: var(--tx-adb0b4, #adb0b4); font-size: 16px; line-height: 24px;
+}
+#field-summary[data-summary-kind="quote"] :is(.af-val, .af-strong, .af-result-payment > span) {
+  font-size: 18px; line-height: 26px;
+}
+#field-summary[data-summary-kind="quote"] .af-f { gap: 3px; }
+#field-summary[data-summary-kind="quote"] .af-svc-cards { flex-wrap: wrap; gap: 8px; }
+#field-summary[data-summary-kind="quote"] .af-svc-card {
+  flex: 1 1 112px; min-width: 104px; height: 36px; padding: 0 8px;
+  font-size: 14px; line-height: 18px;
+}
+#field-summary[data-summary-kind="quote"] .af-quote-result .af-fees { gap: 12px; }
+#field-summary[data-summary-kind="quote"] .af-quote-result .af-fees .af-pair span {
+  font-size: 16px; line-height: 22px;
+}
+#field-summary[data-summary-kind="quote"] .af-quote-result .af-total > span:first-child {
+  font-size: 18px; line-height: 24px;
+}
+#field-summary[data-summary-kind="quote"] .af-quote-result .af-total .af-total-value {
+  font-size: 46px; line-height: 52px;
+}
+@media (max-width: 600px) {
+  #field-summary[data-summary-kind="quote"] .af-quote-result { padding: 20px 16px; gap: 22px; }
+  #field-summary[data-summary-kind="quote"] .af-quote-result .af-total { flex-wrap: wrap; }
+  #field-summary[data-summary-kind="quote"] .af-quote-result .af-total .af-total-value { font-size: 36px; line-height: 42px; }
+}
 #field-summary[data-summary-kind="track"] {
   --tracking-gap: 16px;
   --tracking-tabs-height: 44px;
@@ -1837,7 +1873,7 @@ html[data-theme="light"] #field-summary { --summary-content-surface: #f0f2f4; }
 #field-summary[data-summary-kind="track"] > .summary-tabs:not([hidden]) {
   position: relative; z-index: 3; height: var(--tracking-tabs-height); margin-top: var(--tracking-gap);
 }
-#field-summary .af-trk-panel .summary-open-chat { margin-top: -8px; }
+#field-summary .af-trk-panel .summary-open-chat { margin-top: 0; }
 #field-summary .summary-open-chat[hidden] { display: none; }
 @media (max-width: 760px) {
   #field-summary[data-summary-kind="track"] .af-trk-panel {
@@ -3569,16 +3605,16 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261215-pestanas-compartidas">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261216-valor-checkout-caos">
     <link rel="stylesheet" href="theme-light.css?v=20261215-pestanas-compartidas">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
-<script src="js/antonia-map.js?v=20261215-mapa-resumen"></script>
+<script src="js/antonia-map.js?v=20261216-rutas-distintas"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
-<script src="js/tab-glide.js?v=20261214-1"></script>
-<script src="js/antonia-flujos.js?v=20261215-pestanas-compartidas"></script>
+<script src="js/tab-glide.js?v=20261216-vecinas"></script>
+<script src="js/antonia-flujos.js?v=20261216-cambios-conversacionales"></script>
 <script src="js/input-liquid.js?v=20261214-15"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261215-pestanas-compartidas"></script>
+<script src="js/input-summary.js?v=20261216-vecinas"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
 <script src="js/omar-trailer.js?v=20261214-1"></script>
 <script src="js/home-parallax.js?v=20261214-3"></script>

@@ -37,9 +37,12 @@
   }
   function renderCards() {
     const item = items.get(current);
+    const previousAmount = scroll.querySelector('[data-amount]')?.dataset.amount;
+    const previousNumber = scroll.querySelector('.af-amount-number')?.textContent;
     panel.dataset.summaryKind = current;
     const previousMap = scroll.querySelector('.af-trk[data-tracking-guide] .af-map');
     const previousGuide = previousMap?.closest('.af-trk').dataset.trackingGuide;
+    let reusedMap;
     const keptTop = scroll.scrollTop;
     const keptGuideScroll = scroll.querySelector('.af-guide-bar')?.scrollLeft || 0;
     const turn = document.createElement('div');
@@ -47,13 +50,22 @@
     item?.getCards().forEach((source, index) => {
       if (!source) return;
       const card = source.cloneNode(true);
+      card.querySelectorAll('.af-total-value').forEach(value => {
+        const number = value.querySelector('.af-amount-number');
+        const accessible = value.querySelector('.af-amount-sr');
+        if (number && accessible) number.textContent = accessible.textContent;
+      });
       card.dataset.summaryCardIndex = index;
       card.removeAttribute('tabindex');
-      card.querySelectorAll('.tab-ghost, .tab-mark').forEach(node => node.remove());
+      card.querySelectorAll('.tab-ghost, .tab-mark, .guide-selection-mark').forEach(node => node.remove());
+      card.querySelector('.is-sliding')?.classList.remove('is-sliding');
       card.querySelector('.is-gliding')?.classList.remove('is-gliding');
       item.prepareCard?.(card);
       const map = card.querySelector('.af-map');
-      if (map && previousMap && previousGuide === card.dataset.trackingGuide) map.replaceWith(previousMap);
+      if (map && previousMap && !reusedMap && card.dataset.trackingGuide) {
+        map.replaceWith(previousMap);
+        reusedMap = previousMap;
+      }
       else if (map) {
         const surface = document.createElement('div');
         surface.className = 'af-map';
@@ -68,9 +80,19 @@
     (trackingPanel || actions).append(openChat);
     openChat.hidden = !item?.openChat;
     scroll.replaceChildren(turn);
+    const nextAmount = scroll.querySelector('[data-amount]')?.dataset.amount;
+    if (opened && previousAmount != null && nextAmount != null && previousAmount !== nextAmount) {
+      window.AntoniaAmountMotion?.animate(turn, Number(previousAmount));
+    } else if (opened && previousAmount === nextAmount && previousNumber && previousNumber !== scroll.querySelector('.af-amount-number')?.textContent) {
+      window.AntoniaAmountMotion?.animate(turn, Number(previousNumber.replace(/\D/g, '')));
+    }
+    if (reusedMap && previousGuide !== reusedMap.closest('.af-trk').dataset.trackingGuide) {
+      reusedMap.dispatchEvent(new Event('antonia:guide'));
+    }
     scroll.scrollTop = keptTop;
     const guideBar = turn.querySelector('.af-guide-bar');
     if (guideBar) guideBar.scrollLeft = keptGuideScroll;
+    window.AntoniaTabs?.reveal(guideBar);
     actions.hidden = Boolean(trackingPanel) || !item?.openChat;
   }
   function render() {
@@ -78,10 +100,12 @@
     tabs.hidden = items.size < 2;
     if (tabs.hidden) { tabs.replaceChildren(); return; }
     tabs.innerHTML = [...items.keys()].map(kind => `<button type="button" role="tab" data-summary="${kind}" tabindex="${kind === current ? 0 : -1}" aria-selected="${kind === current}"><i class="sum-icon" style="--icon:url('assets/${TAB_ICONS[kind]}.svg')" aria-hidden="true"></i>${KINDS[kind]}</button>`).join('');
-    const selected = tabs.querySelector('[aria-selected="true"]');
-    if (selected) tabs.scrollLeft = Math.max(0, selected.offsetLeft + selected.offsetWidth - tabs.clientWidth, Math.min(tabs.scrollLeft, selected.offsetLeft));
+    window.AntoniaTabs?.reveal(tabs);
   }
-  const limit = () => Math.round(Math.min(650, (window.visualViewport?.height || innerHeight) * .72));
+  const limit = () => {
+    const viewport = window.visualViewport?.height || innerHeight;
+    return Math.round(current === 'track' ? Math.min(650, viewport * .72) : Math.min(900, viewport * .86));
+  };
   function natural() {
     if (current === 'track') return limit();
     const content = scroll.firstElementChild?.offsetHeight || 0;
@@ -106,7 +130,7 @@
     render(); label();
     field.classList.add('is-summary'); void field.offsetWidth; field.classList.add('is-summary-open');
     scroll.scrollTop = 0;
-    grow(natural());
+    grow(natural(), () => { if (opened) window.AntoniaAmountMotion?.animate(scroll); });
   }
   function close(focus = false, done) {
     if (!opened) return;
@@ -133,8 +157,10 @@
     const original = items.get(current)?.getCards()[index]?.querySelector(selector);
     if (!original || original.disabled) return;
     if (attribute === 'data-modify') { close(false, () => original.click()); return; }
+    const selection = attribute === 'data-track-guide' ? window.AntoniaGuideMotion?.capture(action.closest('.af-trk')) : null;
     original.click();
     renderCards();
+    if (selection) window.AntoniaGuideMotion?.play(scroll.querySelector('.af-trk'), selection);
     scroll.querySelector(selector)?.focus({preventScroll: true});
     grow(natural());
   });
@@ -149,6 +175,7 @@
     const tab = event.target.closest('[data-summary]');
     if (!tab || tab.dataset.summary === current) return;
     current = tab.dataset.summary; render(); scroll.scrollTop = 0;
+    window.AntoniaAmountMotion?.animate(scroll);
     tabs.querySelector(`[data-summary="${current}"]`)?.focus({preventScroll: true});
     if (!reduce.matches) {
       scroll.firstElementChild?.animate([{opacity: .45}, {opacity: 1}], {duration: 240, easing: 'ease-out'});

@@ -116,10 +116,9 @@
 
   // Deja la ruta en la zona que el panel no tapa: a su derecha en escritorio, encima en móvil.
   function framing(el) {
-    const panel = el.closest('.af-trk')?.querySelector('.af-trk-panel'), wide = el.clientWidth >= 620;
+    const panel = el.closest('.af-trk')?.querySelector('.af-trk-panel');
     if (!panel) return {top: 40, right: 40, bottom: 40, left: 40};
-    return wide ? {top: 84, right: 84, bottom: 64, left: Math.min(panel.offsetWidth + 56, el.clientWidth * .6)}
-      : {top: 64, right: 56, bottom: Math.min(panel.offsetHeight + 44, el.clientHeight * .78), left: 56};
+    return {top: 72, right: 72, bottom: Math.min(panel.offsetHeight + 40, el.clientHeight * .7), left: 72};
   }
   function frameRoute(map, el, route, duration) {
     const bounds = route.reduce((b, point) => b.extend(point), new maplibregl.LngLatBounds(route[0], route[0]));
@@ -210,10 +209,12 @@
       });
       map.on('error', () => { el.dataset.mapError = 'true'; });
       el.addEventListener('antonia:panel', () => { if (!touched && ready) frameRoute(map, el, route, 600); }, options);
-      let width = el.clientWidth;
+      let width = el.clientWidth, height = el.clientHeight, settle = 0;
       const observer = 'ResizeObserver' in window ? new ResizeObserver(() => {
         map.resize();
         if (el.clientWidth !== width) { width = el.clientWidth; if (!touched && ready) frameRoute(map, el, route, 0); }
+        // Al contraerse o expandirse la sección, la ruta se reencuadra cuando la altura se asienta.
+        if (el.clientHeight !== height) { height = el.clientHeight; clearTimeout(settle); settle = setTimeout(() => { if (!touched && ready) frameRoute(map, el, route, 320); }, 160); }
       }) : null;
       observer?.observe(el);
       activeMaps.set(el, () => {

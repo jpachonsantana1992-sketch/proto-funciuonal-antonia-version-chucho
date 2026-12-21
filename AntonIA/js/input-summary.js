@@ -103,7 +103,7 @@
     window.AntoniaTabs?.reveal(tabs);
   }
   const limit = () => {
-    const viewport = window.visualViewport?.height || innerHeight;
+    const viewport = (window.visualViewport?.height || innerHeight) - (window.AntoniaFakeKeyboard?.inset || 0) - base;
     return Math.round(current === 'track' ? Math.min(650, viewport * .72) : Math.min(900, viewport * .86));
   };
   function natural() {
@@ -114,6 +114,10 @@
     const gap = parseFloat(getComputedStyle(organism).marginTop);
     return Math.max(160, Math.min(limit(), content + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + header + gap + actions.offsetHeight + 2));
   }
+  // El resumen vive encima del input: el campo crece el alto del panel y el input sigue visible y usable debajo.
+  let base = 118;
+  // El campo conserva su alto; la tarjeta crece por encima. follow() deja el chat justo encima de la tarjeta.
+  function total() { const h = natural(); field.style.setProperty('--sum-h', `${h}px`); return h + base + 12; }
   function grow(to, done) {
     const from = field.getBoundingClientRect().height;
     motion?.cancel(); motion = null;
@@ -134,29 +138,39 @@
     if (space > parseFloat(getComputedStyle(conversation).paddingBottom)) conversation.style.setProperty('--chat-bottom-space', `${space}px`);
     scrollChat(Math.max(0, conversation.scrollTop + last.getBoundingClientRect().bottom - edge));
   }
+  // Lo que queda del chat detrás de la tarjeta se desvanece: así nada se asoma por la muesca ni tapa el cierre.
+  function shade() {
+    const top = opened ? panel.getBoundingClientRect().top - 8 : Infinity;
+    [...conversation.children].forEach(child => child.classList.toggle('under-summary', child.getBoundingClientRect().bottom > top));
+  }
+  conversation.addEventListener('scroll', () => { if (opened) shade(); }, {passive: true});
   function open() {
     if (opened || !items.size || input.disabled) return;
     if (!items.has(current)) current = [...items.keys()].at(-1);
-    opened = true; notify(false); panel.hidden = false; input.blur(); input.inert = true;
+    opened = true; notify(false); panel.hidden = false; input.blur();
+    base = field.getBoundingClientRect().height; field.style.setProperty('--sum-base', `${base}px`);
     render(); label();
     field.classList.add('is-summary'); void field.offsetWidth; field.classList.add('is-summary-open');
     scroll.scrollTop = 0;
     saved ||= {top: conversation.scrollTop, count: conversation.childElementCount, space: conversation.style.getPropertyValue('--chat-bottom-space')};
-    follow(natural());
-    grow(natural(), () => { if (opened) window.AntoniaAmountMotion?.animate(scroll); });
+    follow(total());
+    grow(0, () => { if (opened) window.AntoniaAmountMotion?.animate(scroll); });
+    shade(); setTimeout(shade, 600);
   }
   function close(focus = false, done) {
     if (!opened) return;
-    opened = false; input.inert = false; label();
+    opened = false; label(); shade();
     field.classList.remove('is-summary-open');
     // Con un destino propio (ver en el chat, modificar) o con mensajes nuevos no se vuelve a la posición anterior.
     const back = saved && saved.count === conversation.childElementCount ? saved : null;
     if (back && !done) scrollChat(back.top);
-    grow(0, () => {
+    // La tarjeta se va con su propia transición (baja hacia el input y se recorta); se desmonta cuando termina.
+    const leave = finish => reduce.matches ? finish() : setTimeout(finish, 360);
+    leave(() => {
       if (opened) return;
       if (back) conversation.style.setProperty('--chat-bottom-space', back.space);
       saved = null;
-      field.classList.remove('is-summary');
+      field.classList.remove('is-summary'); field.style.removeProperty('--sum-h'); field.style.removeProperty('--sum-base');
       panel.hidden = true;
       scroll.replaceChildren();
       done?.();
@@ -164,8 +178,9 @@
     if (focus) toggle.focus({preventScroll: true});
   }
   toggle.addEventListener('click', () => opened ? close() : open());
+  input.form?.addEventListener('submit', () => { if (opened) close(false, () => {}); }, true);
   openChat.addEventListener('click', () => close(false, items.get(current)?.openChat));
-  const cardActions = ['data-track-guide', 'data-track-history', 'data-trk-handle', 'data-modify', 'data-svc-card', 'data-toggle-fees', 'data-artifact-cod'];
+  const cardActions = ['data-trk-detail', 'data-track-guide', 'data-track-history', 'data-trk-handle', 'data-modify', 'data-svc-card', 'data-toggle-fees', 'data-artifact-cod'];
   scroll.addEventListener('click', event => {
     const action = event.target.closest(cardActions.map(attribute => `[${attribute}]`).join(','));
     if (!action || !scroll.contains(action)) return;
@@ -176,11 +191,19 @@
     if (!original || original.disabled) return;
     if (attribute === 'data-modify') { close(false, () => original.click()); return; }
     const selection = attribute === 'data-track-guide' ? window.AntoniaGuideMotion?.capture(action.closest('.af-trk')) : null;
+    // Compacto ⇄ detalle de "Sigue tu envío": la hoja se transforma de una forma a la otra (tamaño, posición y contenido) en vez de saltar.
+    if (attribute === 'data-trk-detail' && document.startViewTransition && !reduce.matches) {
+      document.documentElement.classList.add('is-sheet-morph');
+      const morph = document.startViewTransition(() => { original.click(); renderCards(); });
+      morph.finished.finally(() => document.documentElement.classList.remove('is-sheet-morph'));
+      morph.updateCallbackDone.then(() => scroll.querySelector('[data-trk-detail]')?.focus({preventScroll: true}));
+      return;
+    }
     original.click();
     renderCards();
     if (selection) window.AntoniaGuideMotion?.play(scroll.querySelector('.af-trk'), selection);
     scroll.querySelector(selector)?.focus({preventScroll: true});
-    grow(natural()); follow(natural());
+    total(); follow(total()); setTimeout(shade, 500);
   });
   scroll.addEventListener('click', event => {
     const trigger = event.target.closest('[data-quote-info]');
@@ -198,7 +221,7 @@
     if (!reduce.matches) {
       scroll.firstElementChild?.animate([{opacity: .45}, {opacity: 1}], {duration: 240, easing: 'ease-out'});
     }
-    grow(natural()); follow(natural());
+    total(); follow(total()); setTimeout(shade, 500);
   });
   panel.addEventListener('keydown', event => {
     const tab = event.target.closest('button[role="tab"]');
@@ -213,7 +236,7 @@
   });
   document.addEventListener('pointerdown', event => { if (opened && !field.contains(event.target) && !event.target.closest('.chat-to-end')) close(); }, true);
   document.addEventListener('keydown', event => { if (opened && event.key === 'Escape') { event.preventDefault(); close(true); } });
-  window.addEventListener('resize', () => { if (opened) { motion?.cancel(); field.style.height = `${natural()}px`; follow(natural()); } });
+  window.addEventListener('resize', () => { if (opened) { motion?.cancel(); follow(total()); } });
   new MutationObserver(() => { if (!home.classList.contains('is-chat')) close(); }).observe(home, {attributes: true, attributeFilter: ['class']});
   new MutationObserver(() => { if (!conversation.children.length) { items.clear(); current = null; notify(false); close(); sync(); } }).observe(conversation, {childList: true});
 
@@ -223,13 +246,14 @@
   label();
   window.AntoniaSummary = Object.freeze({
     // show: false actualiza el contenido sin cambiar la pestaña que se abrirá.
+    open(kind) { if (items.has(kind)) { if (opened && current !== kind) { current = kind; render(); total(); follow(total()); setTimeout(shade, 500); return; } current = kind; open(); } },
     set(kind, getCards, {show = true, openChat, prepareCard} = {}) {
       if (!KINDS[kind] || !getCards) return;
       items.set(kind, {getCards, openChat, prepareCard});
       if (show || !current) current = kind;
       sync();
       if (show && !opened) notify(true);
-      if (opened) { render(); grow(natural()); follow(natural()); }
+      if (opened) { render(); total(); follow(total()); setTimeout(shade, 500); }
     }
   });
 })();

@@ -41,7 +41,7 @@ html[data-theme="light"] {
   --color-ds-background-field-active-high-contrast: #2e3033; --color-ds-background-container-default-on-canva: #fefefe; --color-ds-background-container-hover-on-canva: #eaedef;
   --color-ds-background-container-default-on-card: #e4e7ea; --color-ds-background-icon-default-on-card: #eaedef; --color-ds-background-tab-select-on-canva: #eaedef;
 }
-html[data-theme="light"] :is(.af-turn, .af-spin, .af-scrim, .af-sheet, .af-vivo, .af-pin) {
+html[data-theme="light"] :is(.af-turn, .af-spin, .af-scrim, .af-sheet, .af-vivo, .af-pin, .field-dock) {
   --af-surface: #fefefe; --af-on-canvas: #fefefe; --af-on-card: #f0f2f4; --af-gray-6: #e4e7ea; --af-gray-5: #adb0b4; --af-gray-4: #5e6165;
   --af-white: #1d1c1c; --af-txt-gray: #45484d; --af-txt-body: #45484d; --af-txt-gray-2: #5e6165; --af-txt-disabled: #5e6165; --af-field-label: #2e3033;
   --af-border-field: #dbdde0; --af-border-high: #cfd1d5; --af-border-chip: #cfd1d5; --af-btn-dark: #fefefe; --af-accent-soft: #4d2bd6;
@@ -70,7 +70,11 @@ html[data-theme="light"] #home .field.is-summary {
 /* Íconos SVG blancos: se invierten conservando el tono de los que tienen color. */
 html[data-theme="light"] :is(.site-header, .conversation, .composer, .interaction, .float-island, .portal-footer, .af-city-popup, .af-sheet) img[src$=".svg"],
 html[data-theme="light"] .intro-logo { filter: invert(1) hue-rotate(180deg); }
-html[data-theme="light"] .field :is(.send, .expand) img { filter: brightness(0) !important; }
+html[data-theme="light"] .field .fan img { filter: brightness(0) !important; }
+/* CTA principal en claro: relleno oscuro con ícono blanco, para que se distinga del fondo del campo. */
+html[data-theme="light"] .field > :is(.send, .expand) { background: #1d1c1c; }
+html[data-theme="light"] .field > :is(.send, .expand):hover { background: #45484d; }
+html[data-theme="light"] .field :is(.send, .expand) img { filter: brightness(0) invert(1) !important; }
 html[data-theme="light"] :is(.af-parcel-row, .af-service-row, .af-island-option) img[src*="rate-"] { filter: grayscale(1) brightness(1.1); }
 html[data-theme="light"] .af-track-place img { filter: brightness(0) opacity(.8); }
 

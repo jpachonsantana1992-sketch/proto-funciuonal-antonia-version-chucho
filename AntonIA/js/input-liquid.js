@@ -77,7 +77,7 @@
     // y cuando habla AntonIA late con otro tono y ritmo.
     if (list.contains('is-dictating')) {
       const light = Math.max(0, body.level.value);
-      const voice = {base: -6 + light * 4, wave: 2.5 + light * 1.5, glow: .3 + light * .2, pace: .6 + light * .5, trail: 12};
+      const voice = {base: -3 + light * 2.5, wave: 1.5 + light * 1, glow: .42 + light * .12, pace: .6 + light * .4, trail: 14};
       if (list.contains('is-ai-speaking')) return {...voice, level: .5 + .34 * Math.sin(clock * 2.9)};
       // La voz normal ocupa la parte baja del medidor: la curva la sube para que se note sin tener que gritar.
       if (list.contains('is-listening')) return {...voice, level: .06 + .94 * Math.pow(Math.min(1, Math.max(0, signal.level)), .55)};
@@ -148,12 +148,24 @@
     if (!ctx || !width) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const voice = field.classList.contains('is-dictating'), light = document.documentElement.dataset.theme === 'light';
-    ctx.lineWidth = voice ? 1.25 : 1; const strength = Math.min(voice ? .9 : .75, body.glow.value * (voice ? 2.4 : 1.7)) * Math.max(0, Math.min(1, body.trail.value / 9));
+    ctx.lineWidth = voice ? 1.5 : 1; const strength = Math.min(voice ? .55 : .75, body.glow.value * (voice ? 1.6 : 1.7)) * Math.max(0, Math.min(1, body.trail.value / 9));
     // Todo el borde gana intensidad con la voz.
     const lift = voice ? Math.max(0, Math.min(1, body.level.value)) : 0;
-    if (lift > .02) {
+    if (voice) {
+      // Voz: contorno completo en el tono de acento, más nítido con la voz, y dos reflejos blancos que lo recorren en lados opuestos.
+      const open = Math.min(1, body.glow.value / .6);
       ctx.beginPath(); points.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x - p.nx * .5, p.y - p.ny * .5)); ctx.closePath();
-      ctx.strokeStyle = tone(light ? 0 : .3, 255, lift * .85); ctx.stroke();
+      ctx.lineWidth = 1.25 + lift * .35; ctx.strokeStyle = tone(0, 255, open * (.72 + lift * .1)); ctx.stroke();
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < n; i++) {
+        const a = points[i], b = points[(i + 1) % n];
+        const g1 = ((a.s - tour + 1.5) % 1) - .5, g2 = ((a.s - tour + 1) % 1) - .5, s1 = g1 > 0 ? .03 : .08, s2 = g2 > 0 ? .03 : .08;
+        const alpha = open * .7 * Math.min(1, Math.exp(-(g1 * g1) / (2 * s1 * s1)) + Math.exp(-(g2 * g2) / (2 * s2 * s2)));
+        if (alpha < .02) continue;
+        ctx.beginPath(); ctx.moveTo(a.x - a.nx * .5, a.y - a.ny * .5); ctx.lineTo(b.x - b.nx * .5, b.y - b.ny * .5);
+        ctx.strokeStyle = light ? tone(0, 0, alpha) : tone(.92, 255, alpha); ctx.stroke();
+      }
+      return;
     }
     if (strength <= .01) return;
     for (let i = 0; i < n; i++) {
@@ -186,14 +198,20 @@
     if (!raf && !reduce.matches && !document.hidden && visible) raf = requestAnimationFrame(tick);
   }
 
-  new ResizeObserver(() => {
+  function layout() {
     if (!field.offsetWidth) return;
     const radius = parseFloat(getComputedStyle(field).borderRadius) || 16, width = field.offsetWidth, height = field.offsetHeight, dpr = Math.min(3, devicePixelRatio || 1);
     measure(halo, field.clientWidth, field.clientHeight, radius, PAD);
-    Object.assign(sheen, {width, height, points: outline(width, height, radius, 480)});
+    // Con la muesca de esquina, el resplandor sigue el mismo contorno (el lienzo del halo parte 1px dentro por el borde).
+    const haloCount = Math.round(Math.min(200, Math.max(96, (field.clientWidth + field.clientHeight) / 7)));
+    const notchHalo = window.AntoniaNotch?.points(field, haloCount, 1, 1);
+    if (notchHalo) halo.points = notchHalo;
+    Object.assign(sheen, {width, height, points: window.AntoniaNotch?.points(field, 480) || outline(width, height, radius, 480)});
     sheen.canvas.width = Math.round(width * dpr); sheen.canvas.height = Math.round(height * dpr);
     if (raf) { paint(halo); paintSheen(); } // Cambiar el tamaño borra el lienzo: se repinta en el mismo cuadro.
-  }).observe(field);
+  }
+  new ResizeObserver(layout).observe(field);
+  field.addEventListener('antonia:notch', layout);
   new MutationObserver(readColor).observe(field, {attributes: true, attributeFilter: ['class']});
   new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; wake(); }, {rootMargin: '80px'}).observe(field);
   document.addEventListener('visibilitychange', wake);

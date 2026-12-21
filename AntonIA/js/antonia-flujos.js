@@ -9,6 +9,62 @@
   const composerLabel = document.querySelector('#message-label');
   const conv = document.querySelector('#conversation');
   const home = document.querySelector('#home');
+  // Campo dinámico: el valor declarado y el código OTP se escriben en el propio campo, sin un segundo input en la interfaz.
+  // La tarjeta activa vive dentro del campo mientras se llena y vuelve al chat, ya resumida, cuando el paso termina.
+  const fieldEl = document.querySelector('#message-field');
+  const dockEl = document.createElement('div');
+  dockEl.className = 'field-dock'; dockEl.hidden = true; fieldEl.append(dockEl);
+  const dock = {
+    card: null, turn: null,
+    measure() { fieldEl.style.setProperty('--dock-h', `${dockEl.offsetHeight}px`); },
+    mount(card, turn) {
+      this.release();
+      this.card = card; this.turn = turn;
+      card.classList.add('is-docked');
+      if (card.dataset.sumKind) turn?.classList.add('sum-docked');
+      window.AntoniaNotch?.attach(fieldEl);
+      const close = document.createElement('button');
+      close.type = 'button'; close.className = 'field-dock-close'; close.setAttribute('aria-label', 'Cerrar y escribir otra cosa'); close.title = 'Cerrar (Esc)';
+      close.innerHTML = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+      close.addEventListener('click', () => this.dismiss());
+      if (card.dataset.sumKind) { const wrap = document.createElement('div'); wrap.className = 'af-turn summary-card-turn'; wrap.append(card); dockEl.replaceChildren(wrap, close); }
+      else dockEl.replaceChildren(card, close);
+      dockEl.classList.toggle('conversation', Boolean(card.dataset.sumKind)); dockEl.hidden = false;
+      fieldEl.dataset.dock = card.matches('[data-sum-kind]') ? 'summary' : card.matches('[data-track-card="otp"]') ? 'otp' : card.matches('.af-route-card') ? 'route' : 'value';
+      this.measure(); fieldEl.classList.add('is-docked');
+      card.querySelectorAll('[data-declared-range]').forEach(updateDeclaredRange);
+      card.querySelectorAll('[data-declared-input]').forEach(fitDeclaredInput);
+      setTimeout(() => {
+        if (this.card !== card) return;
+        const first = card.querySelector('[data-declared-input], [data-otp-digit], [data-route-city]');
+        if (first?.matches('[data-route-city]')) { if (cityLayer.hidden && !matchMedia('(max-width: 600px)').matches) openCityPicker(first); return; } first?.focus({preventScroll: true}); if (first?.matches('[data-declared-input]')) first.select();
+      }, 700);
+    },
+    // Cierra el modo interactivo sin avanzar el flujo: la tarjeta vuelve al chat y el campo de texto queda libre.
+    dismiss() {
+      if (!this.card) return;
+      closeCityPicker?.(true);
+      this.release();
+      updateComposerLabel();
+      setTimeout(() => { input.focus({preventScroll: true}); syncChatSpacing(); }, 120);
+    },
+    release() {
+      const card = this.card;
+      if (!card) return;
+      this.card = null;
+      card.classList.remove('is-docked');
+      this.turn?.classList.remove('sum-docked');
+      (this.turn?.isConnected ? this.turn : conv).append(card);
+      if (card.matches('.af-value-card')) collapseQuoteCard(card);
+      fieldEl.classList.remove('is-docked'); delete fieldEl.dataset.dock;
+      window.AntoniaNotch?.detach(fieldEl);
+      dockEl.hidden = true; fieldEl.style.removeProperty('--dock-h');
+      this.turn = null;
+    }
+  };
+  fieldEl.addEventListener('transitionend', e => { if (dock.card && e.target === fieldEl && /height|width/.test(e.propertyName) && !cityLayer.hidden) positionCityPopup(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.card && cityLayer.hidden && !e.defaultPrevented) { e.preventDefault(); dock.dismiss(); } });
+  new ResizeObserver(() => { if (dock.card) { dock.measure(); requestAnimationFrame(() => syncChatSpacing()); } }).observe(dockEl);
   if (!form || !input || !conv || !home) return;
   const A = 'assets/flujos/';
 
@@ -281,15 +337,38 @@
     }
     return h + '</div>';
   }
+  // Ciudad y departamento por separado: «Medellín» / «Antioquia». Los homónimos llegan como «Ciudad, Departamento».
+  function cityParts(value) {
+    if (!value) return {name: '', dept: ''};
+    const comma = value.indexOf(', ');
+    if (comma > 0) return {name: value.slice(0, comma), dept: value.slice(comma + 2)};
+    const matches = (window.AntoniaMunicipios || []).filter(city => norm(city.name) === norm(value));
+    return {name: value, dept: (matches.find(city => norm(cityRegions[city.name] || '') === norm(city.department)) || matches[0])?.department || ''};
+  }
+  function routeLineText(route) {
+    const o = cityParts(route?.o), d = cityParts(route?.d);
+    return o.name && d.name ? `${o.name}${o.dept ? ', ' + o.dept : ''} → ${d.name}${d.dept ? ', ' + d.dept : ''}` : '';
+  }
+  function paintCity(button, key, value) {
+    if (!button) return;
+    const {name, dept} = cityParts(value), label = button.querySelector('.af-route-value'), region = button.querySelector('.af-route-dept');
+    label.value = name || ''; delete button.dataset.typed;
+    region.textContent = dept || 'Escribe o elige'; region.classList.toggle('af-placeholder', !dept);
+  }
+  function paintRouteLine(card, route) {
+    const line = card?.querySelector('[data-route-line]');
+    if (line) line.textContent = routeLineText(route);
+  }
   function routeCard(route) {
     if (route) return `<div class="af-card af-progress af-quote-card af-route-summary">${quoteCardHead(`${route.o} → ${route.d}`, {collapsible: true, collapsed: true})}</div>`;
     const city = (key, label) => {
       const value = route?.[key] || routeDraft[key];
-      const content = `<span class="af-route-value${value ? '' : ' af-placeholder'}">${value ? esc(value) : `Ciudad de ${label.toLowerCase()}`}</span><img src="assets/chevron-down.svg" width="16" height="16" alt="">`;
-      return `<button type="button" class="af-route-field af-route-choice" data-route-city="${key}" aria-label="Seleccionar ciudad de ${label.toLowerCase()}" aria-haspopup="listbox" aria-expanded="false">${content}</button>`;
+      const {name, dept} = cityParts(value);
+      const content = `<input type="text" class="af-route-value" value="${name ? esc(name) : ''}" placeholder="${label.charAt(0).toUpperCase() + label.slice(1)}" aria-label="Ciudad de ${label.toLowerCase()}" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="af-route-dept${dept ? '' : ' af-placeholder'}">${dept ? esc(dept) : 'Escribe o elige'}</span>`;
+      return `<div class="af-route-field af-route-choice" data-route-city="${key}">${content}</div>`;
     };
     const label = routeDraft.o && routeDraft.d ? `${routeDraft.o} → ${routeDraft.d}` : routeDraft.o ? `${routeDraft.o} → Destino` : routeDraft.d ? `Origen → ${routeDraft.d}` : 'Origen → Destino';
-    return `<div class="af-card af-progress af-quote-card af-route-card" data-quote-step="1">${quoteCardHead(label, {collapsible: true})}<div class="af-qcard-body"><div class="af-route-fields">${city('o', 'origen')}<button type="button" class="af-route-swap" data-route-swap aria-label="Intercambiar origen y destino"><img src="assets/city-swap.svg" width="16" height="16" alt=""></button>${city('d', 'destino')}</div></div></div>`;
+    return `<div class="af-card af-progress af-quote-card af-route-card" data-quote-step="1">${quoteCardHead(label, {collapsible: true})}<div class="af-qcard-body"><div class="af-route-fields">${city('o', 'origen')}<button type="button" class="af-route-swap" data-route-swap aria-label="Intercambiar origen y destino"><img src="assets/city-swap.svg" width="16" height="16" alt=""></button>${city('d', 'destino')}</div><p class="af-route-line" data-route-line>${routeLineText(routeDraft)}</p></div></div>`;
   }
   function progressHTML(showControls = false) {
     const d = S.d;
@@ -352,12 +431,54 @@
   function cardChevronButton() {
     return '<span class="af-qcard-summary"></span><button type="button" class="af-qcard-toggle" data-toggle-card aria-expanded="true" aria-label="Desplegar o contraer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   }
+  /* Resumen de flujo: al terminar, el componente grande del flujo (mapa y resumen, cotización o cambio) se acopla al input,
+     con su cierre y muesca. En el chat queda una fila simplificada; al tocarla, el componente grande vuelve al input. */
+  const SUMMARY = {quote: 'Ver cotización', track: 'Ver envío', change: 'Ver cambio'};
+  const txt = (root, sel) => root?.querySelector(sel)?.textContent.trim() || '';
+  function summaryBig(kind) {
+    return kind === 'track' ? currentCard('.af-trk') : kind === 'quote' ? currentCard('.af-quote-result') : [...conv.querySelectorAll('.af-rcp'), ...dockEl.querySelectorAll('.af-rcp')].at(-1) || null;
+  }
+  const SUMMARY_TAG = {quote: 'Cotización', track: 'Seguimiento', change: 'Cambios'};
+  function summaryMiniHTML(kind, big) {
+    let title = '';
+    if (kind === 'track') title = txt(big, '.af-live-title') || 'Tu envío';
+    else if (kind === 'quote') title = S.d?.route ? `${S.d.route.o} → ${S.d.route.d}` : 'Cotización';
+    else title = txt(big, '.af-rcp-change h4') || 'Cambio de tu envío';
+    const chevron = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    // El dato que más importa de cada flujo: el costo en la cotización y el estado en seguimiento y cambios.
+    const value = kind === 'quote' ? txt(big, '.af-total-value .af-amount-sr') || txt(big, '.af-total-value') : kind === 'track' ? txt(big, '.af-live-pill') : txt(big, '.af-rcp-status');
+    const valueHTML = value ? `<span class="af-sum-mini-value${kind === 'quote' ? ' is-price' : ''}">${kind === 'quote' ? '<span class="af-sr">Costo aproximado: </span>' : ''}${esc(value)}</span>` : '';
+    return `<div class="af-card af-quote-card af-sum-card af-sum-mini" data-sum-kind="${kind}"><div class="af-qcard-head"><strong>${esc(title)}</strong>${changesTagHTML(SUMMARY_TAG[kind])}${valueHTML}<button type="button" class="af-sum-mini-cta" aria-label="${SUMMARY[kind]}">${chevron}</button></div></div>`;
+  }
+  function dockSummary(kind, big = summaryBig(kind)) {
+    const turn = big?.closest('.af-turn') || dock.turn;
+    if (!big || !turn || !SUMMARY[kind]) return;
+    turn.classList.add('has-sum');
+    big.dataset.sumKind = kind;
+    turn.querySelector(`.af-sum-mini[data-sum-kind="${kind}"]`)?.remove();
+    turn.insertAdjacentHTML('beforeend', summaryMiniHTML(kind, big));
+    requestAnimationFrame(() => syncChatSpacing());
+    openSummary(kind);
+  }
+  // El resumen grande se abre solo sobre el input (panel del input), cuando el input vuelve a estar disponible.
+  function openSummary(kind, tries = 0) {
+    const field = document.querySelector('#message');
+    if ((field?.disabled || dock.card) && tries < 40) { setTimeout(() => openSummary(kind, tries + 1), 150); return; }
+    window.AntoniaSummary?.open(kind);
+  }
+  document.addEventListener('click', e => {
+    const mini = e.target.closest('.af-sum-mini');
+    if (!mini) return;
+    const kind = mini.dataset.sumKind, turn = mini.closest('.af-turn');
+    e.preventDefault();
+    openSummary(kind);
+  });
   function roleCardHTML() {
     return `<div class="af-card af-quote-card" data-track-card="role"><div class="af-qcard-head"><strong>Medellín → Abejorral</strong>${changesTagHTML('Cambios')}${cardChevronButton()}</div><div class="af-qcard-body"><p class="af-track-card-title">Tipo de usuario</p><div class="af-chips" role="group" aria-label="Selecciona tu rol"><button type="button" class="af-pick" data-role="remitente">Remitente</button><button type="button" class="af-pick" data-role="destinatario">Destinatario</button></div></div></div>`;
   }
   function otpCardHTML() {
     const digits = Array.from({length: 6}, (_, i) => `<input class="af-otp-digit" type="text" inputmode="numeric" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Dígito ${i + 1} de 6" data-otp-digit>`).join('');
-    return `<div class="af-card af-quote-card" data-track-card="otp"><div class="af-qcard-head"><strong>Medellín → Abejorral</strong>${changesTagHTML('Cambios')}${cardChevronButton()}</div><div class="af-qcard-body"><p class="af-track-card-title">Código de seguridad OTP</p><form class="af-otp" data-otp-form><div class="af-otp-digits" role="group" aria-label="Código de verificación de 6 dígitos">${digits}</div><p class="af-otp-error" role="alert" hidden></p></form></div></div>`;
+    return `<div class="af-card af-quote-card" data-track-card="otp"><div class="af-qcard-head"><strong>Medellín → Abejorral</strong>${changesTagHTML('Cambios')}${cardChevronButton()}</div><div class="af-qcard-body"><p class="af-track-card-title">Código de seguridad OTP</p><form class="af-otp" data-otp-form><div class="af-otp-digits" role="group" aria-label="Código de verificación de 6 dígitos">${digits}</div><p class="af-otp-status" role="status" aria-live="polite" hidden></p><p class="af-otp-error" role="alert" hidden></p></form></div></div>`;
   }
   // Vectores de línea de CAOS disponibles en los recursos del prototipo.
   const optionIcons = Object.fromEntries(['dir', 'ciudad', 'reprog', 'nuevo', 'dest', 'vecino', 'punto', 'tercero', 'factura', 'origen', 'pago', 'valor', 'retener',
@@ -769,14 +890,25 @@
       ? `<div class="af-guide-bar" role="group" aria-label="Guías en seguimiento">${[...trackedGuides.keys()].map(guide => `<button type="button" data-track-guide="${esc(guide)}" aria-pressed="${guide === t.guia}" aria-label="Guía ${esc(guide)}"><i aria-hidden="true"></i><span>Guía ${esc(guide)}</span></button>`).join('')}</div>`
       : '';
     const historyLabel = expanded ? 'Contraer historial' : 'Ver historial completo';
-    return `<div class="af-trk" data-tracking-guide="${esc(t.guia)}" data-route-variant="${variant}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}${guidePicker}
+    // Vista principal minimalista y horizontal: ruta, estado actual y progreso. El detalle (mapa, datos e historial) queda al tocar.
+    const idx = shipment.current ?? trackStepIndex(), lastIdx = TRACK_STEPS.length - 1, pct = Math.round(idx / lastIdx * 100);
+    const [fromCity, toCity] = shipment.route.split(' → ');
+    const stateName = shipment.current == null ? estado()[0] : TRACK_STEPS[idx].title;
+    const live = `<div class="af-live" style="--p:${pct}%">
+        <div class="af-live-top"><strong class="af-live-title">${esc(shipment.route)}</strong><span class="af-live-pill">${esc(stateName)}</span><button type="button" class="af-live-link" data-trk-detail aria-label="Ver detalle del envío">Ver envío<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div class="af-live-bar" role="progressbar" aria-label="Progreso del envío" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(stateName)}"><i class="af-live-fill"></i><b class="af-live-start"></b><b class="af-live-now"></b><b class="af-live-end"></b></div>
+        <div class="af-live-actions"><button type="button" class="af-cta" data-modify>Modificar envío</button></div>
+      </div>`;
+    return `<div class="af-trk${t.detail ? ' is-detail' : ''}" data-tracking-guide="${esc(t.guia)}" data-route-variant="${variant}"${t.sheetClosed ? ' data-sheet="closed"' : ''}>${mapHTML(false)}${guidePicker}
       <section class="af-trk-panel" aria-label="Detalle de la guía ${esc(t.guia)}">
-        <button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>${head}
+        <button type="button" class="af-trk-handle" data-trk-handle aria-expanded="${!t.sheetClosed}" aria-label="Mostrar u ocultar el detalle del envío"></button>
+        <button type="button" class="af-close-btn af-panel-toggle" data-trk-detail aria-expanded="${Boolean(t.detail)}" aria-label="${t.detail ? 'Ocultar detalle' : 'Ver detalle'}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.92 8.95l-6.52 6.52c-.77.77-2.03.77-2.8 0L4.08 8.95"/></svg></button>
+        <div class="af-panel-body">${live}
+        <div class="af-trk-detail">${head}
         <div class="af-trk-history">
           <button type="button" class="af-trk-history-toggle" data-track-history aria-expanded="${expanded}" aria-label="${historyLabel}" title="${historyLabel}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
-          <div class="af-trk-history-scroll" role="region" tabindex="0" aria-label="Estados del envío">${trackTimeline(shipment, expanded)}</div>
-        </div>
-        <button type="button" class="af-cta" data-modify>Modificar envío</button>
+          <div class="af-trk-history-scroll" role="region" tabindex="0" aria-label="Estados del envío">${trackTimeline(shipment, expanded || Boolean(t.detail))}</div>
+        </div></div></div>
       </section>
     </div>`;
   }
@@ -804,6 +936,12 @@
   const cityRegions = {'Bogotá':'Cundinamarca', 'Barranquilla':'Atlántico', 'Bucaramanga':'Santander', 'Cali':'Valle del Cauca', 'Cartagena':'Bolívar', 'Medellín':'Antioquia', 'Cúcuta':'Norte de Santander', 'Pereira':'Risaralda', 'Santa Marta':'Magdalena', 'Manizales':'Caldas', 'Barrancabermeja':'Santander', 'Neiva':'Huila', 'Villavicencio':'Meta', 'Ibagué':'Tolima', 'Pasto':'Nariño', 'Abejorral':'Antioquia', 'Aracataca':'Magdalena', 'Tunja':'Boyacá', 'Armenia':'Quindío', 'Popayán':'Cauca', 'Valledupar':'Cesar', 'Montería':'Córdoba', 'Sincelejo':'Sucre', 'Riohacha':'La Guajira', 'Quibdó':'Chocó', 'Florencia':'Caquetá', 'Yopal':'Casanare', 'Mocoa':'Putumayo', 'Leticia':'Amazonas', 'San Andrés':'San Andrés y Providencia', 'Arauca':'Arauca', 'Inírida':'Guainía', 'Mitú':'Vaupés', 'Puerto Carreño':'Vichada', 'San José del Guaviare':'Guaviare', 'Soledad':'Atlántico', 'Soacha':'Cundinamarca', 'Bello':'Antioquia', 'Envigado':'Antioquia', 'Palmira':'Valle del Cauca', 'Buenaventura':'Valle del Cauca', 'Dosquebradas':'Risaralda'};
   // DIVIPOLA conserva municipios homónimos como opciones distintas por departamento.
   const originalCities = Object.keys(cityRegions);
+  // Código corto de cada ciudad (el del aeropuerto en las principales; en las demás, las tres primeras letras).
+  const cityCodesMain = {'Bogotá':'BOG', 'Medellín':'MDE', 'Cali':'CLO', 'Barranquilla':'BAQ', 'Cartagena':'CTG', 'Bucaramanga':'BGA', 'Cúcuta':'CUC', 'Pereira':'PEI', 'Santa Marta':'SMR', 'Manizales':'MZL', 'Barrancabermeja':'EJA', 'Neiva':'NVA', 'Villavicencio':'VVC', 'Ibagué':'IBE', 'Pasto':'PSO', 'Armenia':'AXM', 'Popayán':'PPN', 'Valledupar':'VUP', 'Montería':'MTR', 'Sincelejo':'CZU', 'Riohacha':'RCH', 'Quibdó':'UIB', 'Florencia':'FLA', 'Yopal':'EYP', 'Leticia':'LET', 'San Andrés':'ADZ', 'Arauca':'AUC', 'Tunja':'TUN', 'Mocoa':'MOC'};
+  const cityCode = city => (cityRegions[city.name] === city.department && cityCodesMain[city.name]) || norm(city.name).replace(/[^a-z]/g, '').slice(0, 3).toUpperCase();
+  const escapeCity = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+  // Resalta lo buscado dentro del nombre, sin importar tildes ni mayúsculas.
+  const markCity = (text, search) => { const at = search ? norm(text).indexOf(search) : -1; return at < 0 ? escapeCity(text) : `${escapeCity(text.slice(0, at))}<mark>${escapeCity(text.slice(at, at + search.length))}</mark>${escapeCity(text.slice(at + search.length))}`; };
   const cityOptions = (window.AntoniaMunicipios || []).slice();
   cityOptions.sort((a, b) => {
     const rank = city => { const index = originalCities.findIndex(n => norm(n) === norm(city.name) && norm(cityRegions[n]) === norm(city.department)); return index < 0 ? originalCities.length : index; };
@@ -813,10 +951,36 @@
   const cityCounts = cityOptions.reduce((counts, city) => (counts[norm(city.name)] = (counts[norm(city.name)] || 0) + 1, counts), {});
   let routeDraft = {o: '', d: ''}, cityTrigger = null;
   const cityLayer = document.createElement('div'); cityLayer.className = 'af-city-layer'; cityLayer.hidden = true;
-  cityLayer.innerHTML = `<div class="af-city-backdrop"></div><section class="af-city-popup" role="dialog" aria-label="Seleccionar ciudad"><div class="af-city-handle" aria-hidden="true"></div><label class="af-city-search"><img src="assets/city-search.svg" width="16" height="16" alt=""><input type="search" placeholder="Buscar" aria-label="Buscar ciudad" autocomplete="off"></label><div class="af-city-options"><div class="af-city-list" role="listbox" aria-label="Ciudades"></div><div class="af-city-scroll" aria-hidden="true"><div class="af-city-thumb"></div></div></div></section>`;
+  cityLayer.innerHTML = `<div class="af-city-backdrop"></div><section class="af-city-popup" role="dialog" aria-label="Seleccionar ciudad"><div class="af-city-handle" aria-hidden="true"></div><header class="af-city-head"><div><h2 class="af-city-title">Ciudad de origen</h2><p class="af-city-sub">Escribe el nombre o el código.</p></div><button type="button" class="af-city-close" aria-label="Cerrar"><img src="assets/modal-close.svg" width="24" height="24" alt=""></button></header><label class="af-city-search"><img src="assets/city-search.svg" width="16" height="16" alt=""><input type="search" placeholder="Buscar ciudad" aria-label="Buscar ciudad" autocomplete="off"></label><div class="af-city-options"><div class="af-city-list" role="listbox" aria-label="Ciudades"></div><div class="af-city-scroll" aria-hidden="true"><div class="af-city-thumb"></div></div></div><button type="button" class="af-city-confirm" disabled>Confirmar</button></section>`;
   home.append(cityLayer);
   const cityPopup = cityLayer.querySelector('.af-city-popup'), cityList = cityLayer.querySelector('.af-city-list'), citySearch = cityLayer.querySelector('input');
   const cityTrack = cityLayer.querySelector('.af-city-scroll'), cityThumb = cityLayer.querySelector('.af-city-thumb');
+  const cityConfirm = cityLayer.querySelector('.af-city-confirm');
+  cityConfirm.addEventListener('click', () => {
+    const chosen = cityList.querySelector('.af-city-option[aria-selected="true"]');
+    if (!chosen) return;
+    chosen.dataset.confirming = '1'; chosen.click();
+  });
+  let cityClosing = 0, cityPicking = 0;
+  // Celular: la hoja se cierra tocando la barrita o arrastrándola hacia abajo.
+  const cityHandleZone = cityLayer.querySelector('.af-city-handle');
+  let citySheetDrag = null;
+  cityPopup.addEventListener('pointerdown', e => {
+    if (!matchMedia('(max-width: 600px)').matches || !e.target.closest('.af-city-handle, .af-city-head')) return;
+    citySheetDrag = {y: e.clientY, dy: 0, id: e.pointerId}; cityPopup.setPointerCapture(e.pointerId); cityPopup.style.transition = 'none';
+  });
+  cityPopup.addEventListener('pointermove', e => {
+    if (!citySheetDrag || e.pointerId !== citySheetDrag.id) return;
+    citySheetDrag.dy = Math.max(0, e.clientY - citySheetDrag.y); cityPopup.style.transform = `translateY(${citySheetDrag.dy}px)`;
+  });
+  const endSheetDrag = e => {
+    if (!citySheetDrag || e.pointerId !== citySheetDrag.id) return;
+    const {dy} = citySheetDrag; citySheetDrag = null;
+    cityPopup.style.removeProperty('transition'); cityPopup.style.removeProperty('transform');
+    if (dy > 80 || (dy < 6 && e.target.closest?.('.af-city-handle'))) closeCityPicker(true);
+  };
+  cityPopup.addEventListener('pointerup', endSheetDrag); cityPopup.addEventListener('pointercancel', endSheetDrag);
+  cityHandleZone.setAttribute('role', 'button'); cityHandleZone.setAttribute('aria-label', 'Cerrar'); cityHandleZone.removeAttribute('aria-hidden');
   function syncCityScroll() {
     const range = cityList.scrollHeight - cityList.clientHeight;
     cityTrack.hidden = range <= 0;
@@ -833,7 +997,7 @@
     if (cityLayer.hidden || matchMedia('(max-width: 600px)').matches) { cityPopup.style.removeProperty('left'); cityPopup.style.removeProperty('top'); cityPopup.style.removeProperty('bottom'); cityPopup.style.removeProperty('width'); return; }
     const card = cityTrigger?.closest('.af-route-card');
     if (card) {
-      const rect = card.getBoundingClientRect();
+      const rect = (dock.card ? fieldEl : card).getBoundingClientRect();
       const width = Math.min(rect.width, innerWidth - 32);
       const spaceBelow = innerHeight - rect.bottom - 16;
       cityPopup.style.width = `${width}px`;
@@ -853,31 +1017,57 @@
     cityPopup.style.bottom = `${Math.max(16, innerHeight - rect.top + 16)}px`;
   }
   function closeCityPicker(restoreFocus = false) {
-    cityLayer.hidden = true;
+    if (!cityLayer.hidden && document.activeElement === citySearch) { citySearch.blur(); window.AntoniaFakeKeyboard?.hide?.(); }
+    if (!cityLayer.hidden && matchMedia('(max-width: 600px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // La hoja baja y el fondo se desvanece antes de ocultarse.
+      cityLayer.classList.add('is-closing'); clearTimeout(cityClosing);
+      cityClosing = setTimeout(() => { cityLayer.hidden = true; cityLayer.classList.remove('is-closing'); }, 320);
+    } else cityLayer.hidden = true;
     if (typeof updateComposerLabel === 'function') updateComposerLabel();
     cityTrigger?.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && cityTrigger?.isConnected) cityTrigger.focus({preventScroll: true});
+    const closing = cityTrigger, closingInput = closing?.querySelector('.af-route-value');
+    closingInput?.setAttribute('aria-expanded', 'false');
+    if (closing?.dataset.typed) {
+      const key = closing.dataset.routeCity, model = (S.step > 1 && S.d.route) ? S.d.route : routeDraft;
+      paintCity(closing, key, model[key]);
+    }
+    if (restoreFocus && closing?.isConnected && !closingInput) closing.focus({preventScroll: true});
     cityTrigger = null;
   }
   function renderCities() {
-    const search = norm((matchMedia('(max-width: 600px)').matches ? citySearch.value : input.value).trim());
-    const matches = cityOptions.filter(city => norm(`${city.name}, ${city.department}`).includes(search));
+    const field = cityTrigger?.querySelector('.af-route-value');
+    const mobile = matchMedia('(max-width: 600px)').matches;
+    // En desktop se escribe directamente en la mitad (ciudad); en celular, en el buscador de la hoja.
+    const search = norm((mobile ? citySearch.value : field ? (cityTrigger.dataset.typed ? field.value : '') : input.value).trim());
+    const matches = cityOptions.filter(city => norm(`${city.name}, ${city.department}`).includes(search) || (mobile && search.length <= 3 && norm(cityCode(city)).startsWith(search)));
     cityList.replaceChildren();
     matches.forEach(city => {
       const option = document.createElement('button'); option.type = 'button'; option.className = 'af-city-option'; option.setAttribute('role', 'option');
       const label = `${city.name}, ${city.department}`;
       const selectedCity = cityCounts[norm(city.name)] > 1 ? label : city.name;
       option.setAttribute('aria-selected', String(routeDraft[cityTrigger.dataset.routeCity] === selectedCity));
-      option.textContent = label;
+      option.setAttribute('aria-label', label);
+      option.innerHTML = `<span class="af-city-code">${cityCode(city)}</span><span class="af-city-name"><strong>${markCity(city.name, mobile ? search : '')}</strong><small>${escapeCity(city.department)}</small></span><span class="af-city-check" aria-hidden="true"></span>`;
+      option.dataset.city = selectedCity;
       option.addEventListener('click', () => {
         if (!cityTrigger) return closeCityPicker();
+        // En celular se elige y luego se confirma con el botón de la hoja, sin avanzar solo.
+        if (matchMedia('(max-width: 600px)').matches && !option.dataset.confirming) {
+          // En celular: se marca con el check y, tras un instante, la hoja baja y el flujo sigue.
+          if (cityPicking) return;
+          cityList.querySelectorAll('.af-city-option').forEach(o => o.setAttribute('aria-selected', String(o === option)));
+          citySearch.blur(); window.AntoniaFakeKeyboard?.hide?.();
+          cityPicking = setTimeout(() => { cityPicking = 0; if (option.isConnected && cityTrigger) { option.dataset.confirming = '1'; option.click(); } }, 260);
+          return;
+        }
+        delete option.dataset.confirming;
         const card = cityTrigger.closest('.af-progress'), key = cityTrigger.dataset.routeCity;
         const editingEarlier = S.step > 1;
         const targetRoute = editingEarlier ? {...(S.d.route || routeDraft)} : routeDraft;
         targetRoute[key] = selectedCity;
         if (!editingEarlier) routeDraft[key] = selectedCity;
         updateComposerLabel();
-        const value = cityTrigger.querySelector('.af-route-value'); value.textContent = selectedCity; value.classList.remove('af-placeholder');
+        paintCity(cityTrigger, key, selectedCity); paintRouteLine(card, targetRoute);
         const headRoute = card?.querySelector('.af-qcard-head strong');
         if (headRoute) headRoute.textContent = targetRoute.o && targetRoute.d ? `${targetRoute.o} → ${targetRoute.d}` : targetRoute.o ? `${targetRoute.o} → Destino` : `Origen → ${targetRoute.d}`;
         closeCityPicker(true);
@@ -892,6 +1082,9 @@
           userBubble(`Envío ${route.o} → ${route.d}`); completeRoute(route, card);
         } else {
           paintVivo();
+          // Tras elegir el origen, abre el destino con foco para seguir escribiendo (en celular, la persona lo toca).
+          const next = dock.card?.querySelector(`[data-route-city="${key === 'o' ? 'd' : 'o'}"]`);
+          if (next && !routeDraft[next.dataset.routeCity] && !matchMedia('(max-width: 600px)').matches) setTimeout(() => { if (dock.card && cityLayer.hidden) openCityPicker(next); }, 260);
         }
       });
       cityList.append(option);
@@ -905,15 +1098,39 @@
     if (composerLabel) composerLabel.textContent = `Busca la ciudad de ${trigger.dataset.routeCity === 'o' ? 'origen' : 'destino'}`;
     if (cityTrigger === trigger && !cityLayer.hidden) return closeCityPicker(true);
     closeCityPicker(); cityTrigger = trigger; cityTrigger.setAttribute('aria-expanded', 'true');
+    const field = trigger.querySelector('.af-route-value'), mobile = matchMedia('(max-width: 600px)').matches;
+    field?.setAttribute('aria-expanded', 'true'); if (field) field.readOnly = mobile;
+    delete trigger.dataset.typed;
+    clearTimeout(cityClosing); clearTimeout(cityPicking); cityPicking = 0; cityLayer.classList.remove('is-closing');
+    cityConfirm.disabled = true; cityConfirm.textContent = `Confirmar ${trigger.dataset.routeCity === 'o' ? 'origen' : 'destino'}`;
+    cityLayer.querySelector('.af-city-title').textContent = `Ciudad de ${trigger.dataset.routeCity === 'o' ? 'origen' : 'destino'}`;
     citySearch.value = ''; cityLayer.hidden = false; renderCities(); positionCityPopup();
-    if (matchMedia('(max-width: 600px)').matches) citySearch.focus({preventScroll: true});
+    if (mobile) citySearch.focus({preventScroll: true});
+    else if (field) { field.focus({preventScroll: true}); field.select(); }
     else input.focus({preventScroll: true});
   }
   citySearch.addEventListener('input', renderCities);
+  // Escribir directamente en cada mitad: filtra, Enter elige la primera coincidencia, Esc cierra.
+  for (const host of [conv, dockEl]) {
+    host.addEventListener('input', e => {
+      const field = e.target.closest?.('.af-route-value'); if (!field) return;
+      const trigger = field.closest('[data-route-city]');
+      trigger.dataset.typed = '1';
+      if (cityLayer.hidden || cityTrigger !== trigger) openCityPicker(trigger); 
+      trigger.dataset.typed = '1'; renderCities(); positionCityPopup();
+    });
+    host.addEventListener('keydown', e => {
+      const field = e.target.closest?.('.af-route-value'); if (!field) return;
+      if (e.key === 'Enter') { e.preventDefault(); cityList.querySelector('.af-city-option')?.click(); }
+      else if (e.key === 'Escape' && !cityLayer.hidden) { e.preventDefault(); e.stopPropagation(); closeCityPicker(); field.blur(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); cityList.querySelector('.af-city-option')?.focus(); }
+    });
+  }
   input.addEventListener('input', () => { if (!cityLayer.hidden && !matchMedia('(max-width: 600px)').matches) renderCities(); });
   form.addEventListener('submit', () => { if (!cityLayer.hidden) closeCityPicker(); }, true);
   cityLayer.querySelector('.af-city-backdrop').addEventListener('click', () => closeCityPicker(true));
-  document.addEventListener('pointerdown', e => { if (!cityLayer.hidden && !cityPopup.contains(e.target) && !e.target.closest('[data-route-city]') && !form.contains(e.target)) closeCityPicker(); });
+  cityLayer.querySelector('.af-city-close').addEventListener('click', () => closeCityPicker(true));
+  document.addEventListener('pointerdown', e => { if (!cityLayer.hidden && !cityPopup.contains(e.target) && !e.target.closest('[data-route-city]') && !e.composedPath().some(n => n.classList?.contains('fake-kb')) && !form.contains(e.target)) closeCityPicker(); });
   document.addEventListener('keydown', e => {
     if (cityLayer.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); closeCityPicker(true); }
@@ -949,8 +1166,8 @@
     card.querySelector('[data-toggle-card]')?.setAttribute('aria-expanded', 'false');
   }
   // La cotización y el rastreo viven en el chat: solo la tarjeta vigente se actualiza.
-  const currentCard = selector => [...conv.querySelectorAll(`${selector}:not(.is-past)`)].at(-1) || null;
-  const trackingCard = guide => [...conv.querySelectorAll('.af-trk[data-tracking-guide]')].findLast(card => card.dataset.trackingGuide === guide);
+  const currentCard = selector => [...conv.querySelectorAll(`${selector}:not(.is-past)`), ...dockEl.querySelectorAll(`${selector}:not(.is-past)`)].at(-1) || null;
+  const trackingCard = guide => [...conv.querySelectorAll('.af-trk[data-tracking-guide]'), ...dockEl.querySelectorAll('.af-trk[data-tracking-guide]')].findLast(card => card.dataset.trackingGuide === guide);
   function retireCards(selector) {
     conv.querySelectorAll(`${selector}:not(.is-past)`).forEach(card => {
       card.classList.add('is-past');
@@ -1055,7 +1272,7 @@
   function recalculateQuoteFromEdit() {
     if (S.quote) S.quote.p = price(S.quote.svc, S.d);
     const routeLabel = S.d.route ? `${S.d.route.o} → ${S.d.route.d}` : 'Origen → Destino';
-    conv.querySelectorAll('.af-quote-card:not([data-track-card]):not(.is-past) .af-qcard-head strong').forEach(el => { el.textContent = routeLabel; });
+    home.querySelectorAll('.af-quote-card:not([data-track-card]):not(.is-past) .af-qcard-head strong').forEach(el => { el.textContent = routeLabel; });
     conv.querySelectorAll('[data-svc]').forEach(btn => {
       const pEl = btn.querySelector('.af-row-value');
       if (pEl) pEl.textContent = fmt(price(SERVICES[Number(btn.dataset.svc)], S.d).total);
@@ -1068,8 +1285,8 @@
     paintVivo();
   }
   function syncOtpComposer() {
-    const isOtpMobile = window.matchMedia('(max-width: 760px)').matches && S.tr?.auth === 'otp';
-    home.classList.toggle('is-otp-entry', isOtpMobile);
+    // El código se escribe en el propio campo: ya no se oculta en celular.
+    home.classList.remove('is-otp-entry');
   }
 
   function updateComposerLabel() {
@@ -1169,7 +1386,7 @@
   }
   // Las tarjetas interactivas de turnos anteriores quedan como registro.
   function freeze() {
-    conv.querySelectorAll('.af-turn [data-svc], .af-turn [data-opt], .af-turn [data-route-city], .af-turn [data-route-swap], .af-turn [data-parcel-size], .af-turn [data-declared-input], .af-turn [data-declared-range], .af-turn [data-value-submit]').forEach(b => { b.disabled = true; });
+    conv.querySelectorAll('.af-turn [data-svc], .af-turn [data-opt], .af-turn [data-route-city] input, .af-turn [data-route-swap], .af-turn [data-parcel-size], .af-turn [data-declared-input], .af-turn [data-declared-range], .af-turn [data-value-submit]').forEach(b => { b.disabled = true; });
     conv.querySelectorAll('.af-turn .af-frm').forEach(f => f.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = true; }));
   }
   function agentMessage(html) {
@@ -1189,6 +1406,7 @@
     speak(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
   }
   function agent(html, pre = [], extra = []) {
+    dock.release();
     updateComposerLabel();
     spinEl?.remove(); spinEl = null;
     freeze();
@@ -1197,9 +1415,17 @@
     }
     const block = document.createElement('div');
     block.className = 'af-turn';
-    block.innerHTML = [...pre, {t: 'agent', html}, ...extra].map(itemHTML).join('');
+    const docked = [];
+    block.innerHTML = [...pre, {t: 'agent', html}, ...extra].map(item => {
+      if (item.t === 'quote-controls' || item.t === 'otp' || item.t === 'route-empty') { docked.push(item); return ''; }
+      return itemHTML(item);
+    }).join('');
     markProgramScroll(1200);
     conv.append(block); revealReply();
+    docked.forEach(item => {
+      const holder = document.createElement('template'); holder.innerHTML = itemHTML(item).trim();
+      dock.mount(holder.content.firstElementChild, block);
+    });
     animateAmount(block);
     block.querySelectorAll('[data-quote-range]').forEach(el => el.style.setProperty('--quote-progress', `${100 * (Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))}%`));
     block.querySelectorAll('[data-declared-range]').forEach(updateDeclaredRange);
@@ -1312,6 +1538,7 @@
         agent('Aquí tienes el seguimiento de tu envío. ¿Necesitas hacer algún cambio?', [], [{t: 'track'}]);
       }
       publishTrack();
+      dockSummary('track');
       return;
     }
     if (S.step === 4) {
@@ -1344,14 +1571,14 @@
     const serviceIndex = parseServiceIndex(text);
     const cod = parseCodDirective(text);
     if (route && S.step === 1) {
-      const emptyRoute = [...conv.querySelectorAll('.af-progress.af-quote-card')].reverse().find(el => el.querySelector('[data-route-city]'));
+      const emptyRoute = [...home.querySelectorAll('.af-progress.af-quote-card')].reverse().find(el => el.querySelector('[data-route-city]'));
       if (emptyRoute) return completeRoute(route, emptyRoute);
     }
     if (route) S.d.route = route;
     if (item) S.d.item = item;
     if (value && (value.v < 45000 || value.v > 2000000)) {
       S.step = 3;
-      return [...conv.querySelectorAll('.af-value-card')].at(-1) ? agentMessage('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.') : agent('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.', [], [{t: 'quote-controls'}]);
+      return [...home.querySelectorAll('.af-value-card')].at(-1) ? agentMessage('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.') : agent('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.', [], [{t: 'quote-controls'}]);
     }
     if (value) S.d.value = value.v;
     if (cod != null) S.d.cod = cod;
@@ -1368,16 +1595,16 @@
     conv.querySelectorAll('[data-parcel-options] button').forEach(button => { button.disabled = true; });
     if (S.d.value == null) {
       S.step = 3;
-      return [...conv.querySelectorAll('.af-value-card')].at(-1)
+      return [...home.querySelectorAll('.af-value-card')].at(-1)
         ? agentMessage('Indica el valor declarado en pesos (entre $45.000 y $2.000.000).')
         : agent(ask.value, [], [{t: 'quote-controls'}]);
     }
     if (S.d.value < 45000 || S.d.value > 2000000) {
       S.step = 3;
-      return [...conv.querySelectorAll('.af-value-card')].at(-1) ? agentMessage('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.') : agent('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.', [], [{t: 'quote-controls'}]);
+      return [...home.querySelectorAll('.af-value-card')].at(-1) ? agentMessage('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.') : agent('El valor declarado debe estar entre $45.000 y $2.000.000. Indica un valor dentro de ese rango.', [], [{t: 'quote-controls'}]);
     }
     if (S.d.serviceIndex == null) {
-      const valueInput = [...conv.querySelectorAll('[data-declared-input]')].at(-1);
+      const valueInput = [...home.querySelectorAll('[data-declared-input]')].at(-1);
       if (valueInput) { valueInput.value = fmt(S.d.value).slice(1); fitDeclaredInput(valueInput); }
       S.step = 4;
       return agent(ask.svc, [], [{t: 'services'}]);
@@ -1395,6 +1622,7 @@
     retireCards('.af-quote-result');
     agent('Listo, esta es tu cotización. <b>¿Con qué otro servicio quieres que te ayude?</b>', [], [{t: 'result'}]);
     publishQuote();
+    dockSummary('quote');
   }
   async function modify(bubble = true) {
     if (S.busy || !S.tr) return;
@@ -1458,8 +1686,21 @@
       return agent('Enviamos un código de 6 dígitos al 314 *** **45.', [], [{t: 'otp'}, {t: 'alert', html: 'Si ya no usas este celular ni este correo, puedes llamarnos al 601 123456.'}]);
     }
     const code = (text.match(/\d[\d\s]{4,}\d/) || [''])[0].replace(/\s/g, '');
+    // Feedback de confirmación: verificando → verificado (o error) antes de seguir.
+    const otpForm = [...home.querySelectorAll('[data-otp-form]')].at(-1), otpStatus = otpForm?.querySelector('.af-otp-status');
+    const setOtpState = (state, message) => {
+      if (!otpForm) return;
+      otpForm.classList.remove('is-verifying', 'is-verified'); if (state) otpForm.classList.add(`is-${state}`);
+      otpStatus.hidden = !message; otpStatus.textContent = message || '';
+    };
+    if (otpForm && code.length === 6) {
+      otpForm.querySelectorAll('[data-otp-digit]').forEach(input => { input.disabled = true; });
+      setOtpState('verifying', 'Verificando código…'); await wait(900);
+    }
     if (code === '123456') {
-      conv.querySelectorAll('[data-otp-form]').forEach(form => form.querySelectorAll('input, button').forEach(el => { el.disabled = true; }));
+      setOtpState('verified', 'Código verificado'); await wait(1000);
+      home.querySelectorAll('[data-otp-form]').forEach(form => form.querySelectorAll('input, button').forEach(el => { el.disabled = true; }));
+      dock.release();
       conv.querySelectorAll('[data-track-card="otp"]').forEach(card => collapseTrackingCard(card, 'Verificado'));
       t.auth = 'ok';
       if (t.want) {
@@ -1470,15 +1711,15 @@
       return showOpts();
     }
     t.tries--;
-    const otp = [...conv.querySelectorAll('[data-otp-form]')].at(-1);
+    const otp = [...home.querySelectorAll('[data-otp-form]')].at(-1);
     if (!otp) { S.busy = false; return; }
     const digits = [...otp.querySelectorAll('[data-otp-digit]')], error = otp.querySelector('.af-otp-error');
     S.busy = true;
-    otp.classList.add('is-error');
+    setOtpState(null, ''); otp.classList.add('is-error');
     digits.forEach(input => { input.disabled = true; input.setAttribute('aria-invalid', 'true'); });
     error.hidden = false;
     error.textContent = t.tries <= 0 ? 'Superaste el número de intentos. Vuelve a intentarlo más tarde o llámanos al 601 123456.' : `${code.length === 6 ? 'El código no coincide.' : 'El código tiene 6 dígitos.'} Te ${t.tries === 1 ? 'queda 1 intento' : 'quedan ' + t.tries + ' intentos'}.`;
-    if (t.tries <= 0) { t.auth = 'none'; S.busy = false; syncOtpComposer(); return; }
+    if (t.tries <= 0) { t.auth = 'none'; S.busy = false; syncOtpComposer(); dock.release(); return; }
     await wait(1500);
     if (S.tr !== t || t.auth !== 'otp') { S.busy = false; return; }
     digits.forEach(input => { input.value = ''; input.disabled = false; input.removeAttribute('aria-invalid'); });
@@ -1514,6 +1755,7 @@
     agent(`<b>¡Listo, recibimos tu solicitud!</b> ${msg}`, [], [{t: 'receipt', id, values: {...V}, before}, ...(rest.length ? [{t: 'agent', html: '¿Quieres hacer otro cambio? Puedes ajustar otros datos de tu guía:'}, {t: 'opts', rest: true}] : [])]);
     if (currentCard('.af-trk')) publishTrack(false);
     publishChange();
+    dockSummary('change');
   }
 
   /* ======== Tu envío · en vivo ========
@@ -1823,7 +2065,7 @@
     setTimeout(() => handle(text), 0);
   });
   form.addEventListener('genui:voice-submit', () => { S.voicePending = true; });
-  conv.addEventListener('click', async e => {
+  for (const host of [conv, dockEl]) host.addEventListener('click', async e => {
     if (e.target.closest('[data-cancel-change]')) return cancelChangeForm();
     const cardToggle = e.target.closest('[data-toggle-card]');
     if (cardToggle) {
@@ -1868,7 +2110,7 @@
       return finishParcel(item);
     }
     const routeCity = e.target.closest('[data-route-city]');
-    if (routeCity) return openCityPicker(routeCity);
+    if (routeCity) { if (e.target.closest('.af-route-value') && cityTrigger === routeCity && !cityLayer.hidden) return; return openCityPicker(routeCity); }
     const swap = e.target.closest('[data-route-swap]');
     if (swap && S.step >= 1) {
       closeCityPicker();
@@ -1876,20 +2118,16 @@
         [S.d.route.o, S.d.route.d] = [S.d.route.d, S.d.route.o];
         routeDraft = {...S.d.route};
         const card = swap.closest('.af-route-card');
-        for (const key of ['o', 'd']) {
-          const field = card.querySelector(`[data-route-city="${key}"] .af-route-value`);
-          if (field) { field.textContent = S.d.route[key]; field.classList.remove('af-placeholder'); }
-        }
+        for (const key of ['o', 'd']) paintCity(card.querySelector(`[data-route-city="${key}"]`), key, S.d.route[key]);
+        paintRouteLine(card, S.d.route);
         collapseQuoteCard(card);
         recalculateQuoteFromEdit();
         return;
       }
       [routeDraft.o, routeDraft.d] = [routeDraft.d, routeDraft.o];
-      for (const key of ['o', 'd']) {
-        const field = swap.closest('.af-route-card').querySelector(`[data-route-city="${key}"] .af-route-value`);
-        field.textContent = routeDraft[key] || `Ciudad de ${key === 'o' ? 'origen' : 'destino'}`;
-        field.classList.toggle('af-placeholder', !routeDraft[key]);
-      }
+      const routeCardEl = swap.closest('.af-route-card');
+      for (const key of ['o', 'd']) paintCity(routeCardEl.querySelector(`[data-route-city="${key}"]`), key, routeDraft[key]);
+      paintRouteLine(routeCardEl, routeDraft);
       updateComposerLabel();
       return;
     }
@@ -1960,6 +2198,16 @@
       refreshTrackCard(tracking)?.querySelector('[data-track-history]')?.focus({preventScroll: true});
       return;
     }
+    const detailToggle = e.target.closest('[data-trk-detail]');
+    if (detailToggle) {
+      const card = detailToggle.closest('.af-trk'), tracking = trackedGuides.get(card.dataset.trackingGuide);
+      if (!tracking || card !== currentCard('.af-trk')) return;
+      tracking.detail = !tracking.detail;
+      const fresh = refreshTrackCard(tracking);
+      fresh?.querySelector('.af-map')?.dispatchEvent(new Event('antonia:guide'));
+      fresh?.querySelector('[data-trk-detail]')?.focus({preventScroll: true});
+      return;
+    }
     if (e.target.closest('[data-trk-handle]') && S.tr?.guia) {
       S.tr.sheetClosed = !S.tr.sheetClosed;
       refreshTrackCard()?.querySelector('[data-trk-handle]')?.focus({preventScroll: true});
@@ -1997,7 +2245,7 @@
       modify();
     }
   });
-  conv.addEventListener('submit', e => {
+  for (const host of [conv, dockEl]) host.addEventListener('submit', e => {
     const valueForm = e.target.closest('[data-value-form]');
     if (!valueForm || S.step < 3 || S.busy) return;
     e.preventDefault();
@@ -2081,20 +2329,20 @@
     frm.querySelector('.af-frm-ok').disabled = !formOk();
     updateComposerLabel();
   };
-  conv.addEventListener('input', onField);
-  conv.addEventListener('change', onField);
-  conv.addEventListener('focusout', e => {
+  for (const host of [conv, dockEl]) host.addEventListener('input', onField);
+  for (const host of [conv, dockEl]) host.addEventListener('change', onField);
+  for (const host of [conv, dockEl]) host.addEventListener('focusout', e => {
     if (!e.target.matches('[data-declared-input]')) return;
     const digits = e.target.value.replace(/\D/g, '');
     if (digits) e.target.value = Number(digits).toLocaleString('es-CO');
   });
-  conv.addEventListener('keydown', e => {
+  for (const host of [conv, dockEl]) host.addEventListener('keydown', e => {
     if (!e.target.matches('[data-otp-digit]') || e.key !== 'Backspace' || e.target.value) return;
     const digits = [...e.target.closest('[data-otp-form]').querySelectorAll('[data-otp-digit]')];
     const previous = digits[digits.indexOf(e.target) - 1];
     if (previous) { previous.focus(); previous.value = ''; e.preventDefault(); }
   });
-  conv.addEventListener('paste', e => {
+  for (const host of [conv, dockEl]) host.addEventListener('paste', e => {
     if (!e.target.matches('[data-otp-digit]')) return;
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '');
     if (!pasted) return;
@@ -2110,7 +2358,7 @@
     const code = inputs.map(input => input.value).join('');
     if (inputs.every(input => !input.disabled && /^\d$/.test(input.value)) && S.tr?.auth === 'otp' && !S.busy) otpStep(code);
   }
-  conv.addEventListener('submit', e => {
+  for (const host of [conv, dockEl]) host.addEventListener('submit', e => {
     if (e.target.matches('[data-otp-form]')) {
       e.preventDefault();
       verifyCompletedOtp(e.target);

@@ -700,6 +700,18 @@ body:has(#home.is-chat) { overflow: hidden; }
 }
 .field > :is(.send, .expand):hover { background: var(--color-ds-primitives-color-primary-g04, #eaedef); border-color: transparent; }
 .field > :is(.send, .expand) img { width: 20px; height: 20px; filter: brightness(0); }
+/* CTA secundario: el abanico. Va a la izquierda del principal (micrófono o enviar) y no se esconde al escribir. */
+.field > .fan {
+  position: absolute; z-index: 3; right: 60px; bottom: 12px; display: grid; place-items: center;
+  width: 40px; height: 40px; padding: 0; border: 1px solid rgb(var(--ink, 255 255 255) / .28); border-radius: 50%;
+  background: transparent; cursor: pointer;
+  transition: right 420ms var(--focus-ease, ease), opacity 320ms ease, visibility 0s, background var(--transition), border-color var(--transition);
+}
+.field > .fan:hover { background: rgb(var(--ink, 255 255 255) / .12); border-color: rgb(var(--ink, 255 255 255) / .4); }
+.field > .fan:focus-visible { outline: 2px solid var(--field-active); outline-offset: 2px; }
+.field > .fan img { width: 22px; height: 22px; filter: brightness(0) invert(1); }
+.field:is(.is-dictating, .is-summary-open) > .fan, #home .field.is-compact > .fan { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .field > .fan { transition: none; } }
 
 .field.is-dictating > :is(label, textarea) { visibility: hidden; }
 .field.is-dictating > .input-add {
@@ -1571,7 +1583,8 @@ dialog p {
 }
 @media (hover: none) { .attachment-menu:popover-open::backdrop { opacity: .5; } }
 @media (prefers-reduced-motion: no-preference) {
-  .field > .expand[aria-expanded="true"] img { rotate: 135deg; }
+  .field > .fan img { transform-origin: center; transition: rotate 600ms var(--focus-ease, cubic-bezier(.2, .8, .2, 1)); }
+  .field > .fan[aria-expanded="true"] img { rotate: 135deg; }
   .attachment-menu { transition: display 420ms allow-discrete, overlay 420ms allow-discrete; }
   .attachment-menu::backdrop { transition: opacity 320ms ease, display 420ms allow-discrete, overlay 420ms allow-discrete; }
   /* Al cerrar se recogen en orden inverso. */
@@ -2024,7 +2037,8 @@ html, body { overflow-x: clip; }
 <span class="ph-rotator" aria-hidden="true">¿Qué quieres <span class="ph-word">hacer?</span></span>
 <textarea id="message" name="message" rows="1" enterkeyhint="send" required maxlength="2000" aria-describedby="message-error"></textarea>
 <button class="round-button send" type="submit" aria-label="Enviar mensaje"><img src="assets/send.svg" alt="" width="16" height="16"></button>
-<button class="round-button expand" id="expand" type="button" popovertarget="attachment-menu" aria-label="Hablar o adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-nodes.svg" alt="" width="22" height="22"></button>
+<button class="round-button fan" id="fan" type="button" popovertarget="attachment-menu" aria-label="Adjuntar" aria-haspopup="menu" aria-expanded="false" aria-controls="attachment-menu"><img src="assets/input-nodes.svg" alt="" width="22" height="22"></button>
+<button class="round-button expand" id="expand" type="button" aria-label="Hablar con AntonIA" aria-pressed="false"><img src="assets/input-voice-wave.svg?v=1" alt="" width="22" height="22"></button>
 <!-- Controles CAOS del modo voz: micrófono, adjuntar, sonido de IA y terminar. -->
 <div class="voice-capture" id="voice-capture" role="group" aria-label="Controles de conversación por voz" hidden>
   <button class="round-button voice-action" id="voice-delete" type="button" aria-label="Eliminar grabación" title="Eliminar grabación"><img src="assets/caos-voice-speaker.svg" alt="" width="16" height="16"></button>
@@ -2039,11 +2053,10 @@ html, body { overflow-x: clip; }
 </div>
 </div>
 <!-- Menú del botón principal: se mantiene dentro del viewport al abrirse. -->
-<div class="attachment-menu" id="attachment-menu" popover="auto" role="menu" aria-label="Hablar o adjuntar">
-  <button type="button" role="menuitem" data-voice aria-label="Hablar con AntonIA" data-label="Hablar" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
-  <button type="button" role="menuitem" data-camera aria-label="Tomar foto con la cámara" data-label="Cámara" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5 9.5 4.5h5l1.5 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
-  <button type="button" role="menuitem" data-accept="image/*" aria-label="Adjuntar imagen" data-label="Imagen" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg></button>
-  <button type="button" role="menuitem" data-accept="application/pdf,.pdf" aria-label="Adjuntar PDF" data-label="PDF" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.2-8.6 8.6a5.4 5.4 0 0 1-7.7-7.7l8.6-8.6a3.6 3.6 0 0 1 5.1 5.1l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
+<div class="attachment-menu" id="attachment-menu" popover="auto" role="menu" aria-label="Adjuntar">
+  <button type="button" role="menuitem" data-camera aria-label="Tomar foto con la cámara" data-label="Cámara" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5 9.5 4.5h5l1.5 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
+  <button type="button" role="menuitem" data-accept="image/*" aria-label="Adjuntar imagen" data-label="Imagen" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg></button>
+  <button type="button" role="menuitem" data-accept="application/pdf,.pdf" aria-label="Adjuntar PDF" data-label="PDF" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.2-8.6 8.6a5.4 5.4 0 0 1-7.7-7.7l8.6-8.6a3.6 3.6 0 0 1 5.1 5.1l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
 </div>
 <p class="error" id="message-error" role="alert" hidden><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJjbG9zZS1jaXJjbGUiPgo8cGF0aCBpZD0iX3ZlY3RvciIgZD0iTTcgMS4xNjY2N0MxMC4yMTQyIDEuMTY2NjcgMTIuODMzMyAzLjc4NTgzIDEyLjgzMzMgN0MxMi44MzMzIDEwLjIxNDIgMTAuMjE0MiAxMi44MzMzIDcgMTIuODMzM0MzLjc4NTgzIDEyLjgzMzMgMS4xNjY2NyAxMC4yMTQyIDEuMTY2NjcgN0MxLjE2NjY3IDMuNzg1ODMgMy43ODU4MyAxLjE2NjY3IDcgMS4xNjY2N1pNOC45NjAyMSA1LjAzOThDOC43OTEwNSA0Ljg3MDY0IDguNTEwNzIgNC44NzA2NyA4LjM0MTU1IDUuMDM5OEw3IDYuMzgxOTJMNS42NTg0NSA1LjAzOThDNS40ODkyOCA0Ljg3MDY3IDUuMjA4OTUgNC44NzA2NCA1LjAzOTggNS4wMzk4QzQuODcwNjQgNS4yMDg5NSA0Ljg3MDY3IDUuNDg5MjggNS4wMzk4IDUuNjU4NDVMNi4zODE5MiA3TDUuMDM5OCA4LjM0MTU1QzQuODcwNjcgOC41MTA3MiA0Ljg3MDY0IDguNzkxMDUgNS4wMzk4IDguOTYwMjFDNS4xMjcyOCA5LjA0NzY5IDUuMjM4MyA5LjA4ODM3IDUuMzQ5MTIgOS4wODgzOEM1LjQ1OTk0IDkuMDg4MzggNS41NzA5NSA5LjA0NzY3IDUuNjU4NDUgOC45NjAyMUw3IDcuNjE4MDhMOC4zNDE1NSA4Ljk2MDIxQzguNDI5MDUgOS4wNDc2NyA4LjU0MDA3IDkuMDg4MzggOC42NTA4OCA5LjA4ODM4QzguNzYxNyA5LjA4ODM3IDguODcyNzIgOS4wNDc2OSA4Ljk2MDIxIDguOTYwMjFDOS4xMjkzNiA4Ljc5MTA1IDkuMTI5MzMgOC41MTA3MiA4Ljk2MDIxIDguMzQxNTVMNy42MTgwOCA3TDguOTYwMjEgNS42NTg0NUM5LjEyOTMzIDUuNDg5MjggOS4xMjkzNiA1LjIwODk1IDguOTYwMjEgNS4wMzk4WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNGNTYyNjIiLz4KPC9nPgo8L3N2Zz4K" alt="" width="14" height="14"><span>Escribe un mensaje para continuar.</span></p>
 <div class="attachments" id="attachments" data-remove-label="Quitar " data-remove-symbol="×" hidden></div>
@@ -2388,6 +2401,15 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   document.querySelector('main')?.addEventListener('scroll', syncHeaderScrollState, {passive: true});
   document.querySelector('.conversation')?.addEventListener('scroll', syncHeaderScrollState, {passive: true});
   syncHeaderScrollState();
+  // En el home, pasado el primer viewport, el header se esconde al bajar y vuelve en cuanto se sube.
+  let lastHomeY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, delta = y - lastHomeY;
+    if (Math.abs(delta) < 6) return;
+    const inChat = document.querySelector('#home')?.classList.contains('is-chat');
+    siteHeader?.classList.toggle('is-hidden', !inChat && delta > 0 && y > window.innerHeight);
+    lastHomeY = y;
+  }, {passive: true});
 
   // La altura visible cambia con el teclado, las barras del navegador y la orientación.
   const viewport = window.visualViewport;
@@ -2395,8 +2417,10 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     const root = document.documentElement;
     const syncViewport = () => {
       const top = Math.max(0, viewport.offsetTop);
-      const bottom = Math.max(0, innerHeight - top - viewport.height);
-      root.style.setProperty('--genui-viewport-height', `${viewport.height}px`);
+      // El teclado ficticio de pruebas (solo celular) ocupa el mismo espacio que ocuparía el real.
+      const fake = window.AntoniaFakeKeyboard?.inset || 0;
+      const bottom = Math.max(fake, innerHeight - top - viewport.height);
+      root.style.setProperty('--genui-viewport-height', `${viewport.height - fake}px`);
       root.style.setProperty('--genui-viewport-top', `${top}px`);
       root.style.setProperty('--chat-viewport-inset', `${bottom}px`);
     };
@@ -2404,9 +2428,12 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     viewport.addEventListener('scroll', syncViewport, {passive: true});
     window.addEventListener('resize', syncViewport, {passive: true});
     syncViewport();
+    window.AntoniaSyncViewport = syncViewport;
   }
 })();
 </script>
+<script src="js/input-slim.js?v=20261221-s3" defer></script>
+<script src="js/fake-keyboard.js?v=20261221-k3" defer></script>
 <script data-source="js/placeholder-rotator.js">
 (() => {
   'use strict';
@@ -2570,7 +2597,7 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 
   // Dropdown de adjuntos: usa la capa superior del navegador para no recortar la aurora.
   const attachmentMenu = document.querySelector('#attachment-menu');
-  const attachmentToggle = document.querySelector('#expand');
+  const attachmentToggle = document.querySelector('#fan');
   const attachmentItems = [...attachmentMenu.querySelectorAll('[role="menuitem"]')];
   attachmentItems.forEach(item => { item.tabIndex = -1; });
 
@@ -2601,9 +2628,12 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     const secondX = radius * Math.sin(Math.PI / (2 * last));
     const shiftRight = up ? Math.max(0, fieldBox.right + half + fanGap - x - secondX) : 0;
     const lift = up ? Math.max(0, y - radius + half + fanGap - fieldBox.top) : 0;
-    const arc = x + shiftRight + reach <= right && (up ? y - lift - reach >= top : y + reach <= bottom);
+    const arc = innerWidth > 767 && x + shiftRight + reach <= right && (up ? y - lift - reach >= top : y + reach <= bottom);
     const step = size + fanGap, rowWidth = last * step;
-    const rowStart = Math.max(left + inset, Math.min(x - rowWidth, right - inset - rowWidth));
+    // En celular, con el input delgado, el botón de adjuntar flota a la izquierda: sus íconos salen encima de él,
+    // alineados a ese mismo borde. En el resto de casos la fila termina en el botón, como antes.
+    const slim = innerWidth <= 767 && attachmentToggle.getBoundingClientRect().right <= fieldBox.left;
+    const rowStart = slim ? Math.max(left + inset, anchor.left + half) : Math.max(left + inset, Math.min(x - rowWidth, right - inset - rowWidth));
     const rowCenter = up ? fieldBox.top - half - fanGap : fieldBox.bottom + half + fanGap;
     const rowY = Math.max(top + inset, Math.min(rowCenter, bottom - inset));
     fanHitRadius = size / 2 + fanMargin;
@@ -2655,12 +2685,10 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   attachmentMenu.addEventListener('focusout', event => {
     if (!attachmentMenu.contains(event.relatedTarget) && event.relatedTarget !== attachmentToggle) closeAttachmentMenu();
   });
-  // El botón principal abre el menú; la voz solo arranca desde «Hablar con AntonIA».
-  let startVoice = false;
+  // El botón secundario abre el abanico; la voz arranca desde el micrófono, el CTA principal.
   let pointer = '', hoverTimer = 0;
   attachmentToggle.addEventListener('pointerdown', event => { pointer = event.pointerType; });
   attachmentToggle.addEventListener('click', event => {
-    if (startVoice) { event.preventDefault(); return; }
     event.stopImmediatePropagation();
     if (event.detail === 0) { // Teclado: abre y deja el foco en la primera función.
       if (!attachmentMenu.matches(':popover-open')) { event.preventDefault(); openAttachmentMenu(); }
@@ -2767,10 +2795,6 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 
   attachmentItems.forEach(item => item.addEventListener('click', () => {
     closeAttachmentMenu();
-    if ('voice' in item.dataset) {
-      startVoice = true; attachmentToggle.click(); startVoice = false;
-      return;
-    }
     if ('camera' in item.dataset) { void openCamera(); return; }
     picker.accept = item.dataset.accept;
     picker.click();
@@ -3475,16 +3499,17 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261216-mov2">
-    <link rel="stylesheet" href="theme-light.css?v=20261216-cotiz1">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261221-m1">
+    <link rel="stylesheet" href="theme-light.css?v=20261217-campo1">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
-<script src="js/antonia-map.js?v=20261216-rutas-distintas"></script>
+<script src="js/antonia-map.js?v=20261218-r1"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261216-vecinas"></script>
-<script src="js/antonia-flujos.js?v=20261216-aire1"></script>
-<script src="js/input-liquid.js?v=20261214-15"></script>
+<script src="js/antonia-flujos.js?v=20261221-c5"></script>
+<script src="js/antonia-notch.js?v=20261218-n5"></script>
+<script src="js/input-liquid.js?v=20261221-l3"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
-<script src="js/input-summary.js?v=20261216-mov1"></script>
+<script src="js/input-summary.js?v=20261221-m2"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
 <script src="js/chat-end.js?v=20261216-scroll2"></script>
 <script src="js/chat-motion.js?v=20261216-mov2"></script>

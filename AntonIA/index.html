@@ -2415,11 +2415,21 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
   const viewport = window.visualViewport;
   if (viewport) {
     const root = document.documentElement;
+    let tallest = 0;
+    addEventListener('orientationchange', () => { tallest = 0; });
     const syncViewport = () => {
       const top = Math.max(0, viewport.offsetTop);
       // El teclado ficticio de pruebas (solo celular) ocupa el mismo espacio que ocuparía el real.
       const fake = window.AntoniaFakeKeyboard?.inset || 0;
       const bottom = Math.max(fake, innerHeight - top - viewport.height);
+      // Teclado abierto (ficticio o real): en iOS se ve en lo que tapa del viewport visual; en Android el
+      // contenido se encoge, así que se detecta por la caída de alto con un campo de texto enfocado.
+      tallest = Math.max(tallest, viewport.height);
+      const typing = document.activeElement?.matches?.('textarea, input[type="search"], input[type="text"]');
+      const open = fake > 0 || bottom > 80 || (typing && tallest - viewport.height > 150);
+      document.body.classList.toggle('kb-open', open);
+      if (!fake) document.body.classList.toggle('fk-open', open);
+      root.style.setProperty('--kb-h', `${bottom}px`);
       root.style.setProperty('--genui-viewport-height', `${viewport.height - fake}px`);
       root.style.setProperty('--genui-viewport-top', `${top}px`);
       root.style.setProperty('--chat-viewport-inset', `${bottom}px`);
@@ -2429,11 +2439,14 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
     window.addEventListener('resize', syncViewport, {passive: true});
     syncViewport();
     window.AntoniaSyncViewport = syncViewport;
+    // Al enfocar o soltar un campo, el teclado real tarda en aparecer o irse: se mide otra vez.
+    document.addEventListener('focusin', () => setTimeout(syncViewport, 350));
+    document.addEventListener('focusout', () => setTimeout(syncViewport, 350));
   }
 })();
 </script>
 <script src="js/input-slim.js?v=20261221-s3" defer></script>
-<script src="js/fake-keyboard.js?v=20261221-k3" defer></script>
+<script src="js/fake-keyboard.js?v=20261221-k6" defer></script>
 <script data-source="js/placeholder-rotator.js">
 (() => {
   'use strict';
@@ -3499,19 +3512,19 @@ document.getElementById('portal-home')?.addEventListener('click', (e) => {
 <!-- AntonIA · flujos de conversación (cotizador, Sigue tu envío, cambios). No modifican el home. -->
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="float-island.css?v=20261214-tema1">
-    <link rel="stylesheet" href="antonia-flujos.css?v=20261221-m1">
+    <link rel="stylesheet" href="antonia-flujos.css?v=20261221-b7">
     <link rel="stylesheet" href="theme-light.css?v=20261217-campo1">
 <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
 <script src="js/antonia-map.js?v=20261218-r1"></script>
 <script src="assets/municipios-colombia.js?v=20261129-1"></script>
 <script src="js/tab-glide.js?v=20261216-vecinas"></script>
-<script src="js/antonia-flujos.js?v=20261221-c5"></script>
+<script src="js/antonia-flujos.js?v=20261221-c6"></script>
 <script src="js/antonia-notch.js?v=20261218-n5"></script>
 <script src="js/input-liquid.js?v=20261221-l3"></script>
 <script src="js/input-dock.js?v=20261214-6"></script>
 <script src="js/input-summary.js?v=20261221-m2"></script>
 <script src="js/chat-return.js?v=20261214-4"></script>
-<script src="js/chat-end.js?v=20261216-scroll2"></script>
+<script src="js/chat-end.js?v=20261221-e1"></script>
 <script src="js/chat-motion.js?v=20261216-mov2"></script>
 <script src="js/omar-trailer.js?v=20261214-1"></script>
 <script src="js/home-parallax.js?v=20261214-3"></script>

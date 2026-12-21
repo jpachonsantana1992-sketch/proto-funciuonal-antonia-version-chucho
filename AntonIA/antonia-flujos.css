@@ -2431,7 +2431,7 @@ html[data-theme="light"] .fake-kb { --fk-bg: rgb(209 211 217 / .96); --fk-key: #
 .fake-kb { z-index: 200; }
 @media (max-width: 600px) {
   .af-city-layer:not([hidden]) .af-city-popup { transition: transform 460ms cubic-bezier(.32, .72, 0, 1), bottom 380ms cubic-bezier(.22, 1, .36, 1), max-height 380ms cubic-bezier(.22, 1, .36, 1), padding 380ms cubic-bezier(.22, 1, .36, 1); }
-  body.fk-open .af-city-layer .af-city-popup { bottom: var(--fk-inset, 0px) !important; max-height: calc(100dvh - var(--fk-inset, 0px) - 48px) !important; padding-bottom: 12px !important; gap: 16px !important; border-radius: 24px 24px 0 0; }
+  body.fk-open .af-city-layer .af-city-popup { bottom: var(--kb-h, 0px) !important; max-height: calc(var(--genui-viewport-height, 100dvh) - 48px) !important; padding-bottom: 12px !important; gap: 16px !important; border-radius: 24px 24px 0 0; }
   body.fk-open .af-city-layer .af-city-options { flex: 1 1 auto; min-height: 0; }
   body.fk-open .af-city-layer .af-city-list { max-height: none; }
 }
@@ -2505,3 +2505,91 @@ html[data-theme="light"] .fake-kb { --fk-bg: rgb(209 211 217 / .96); --fk-key: #
   .af-city-name { gap: 4px; }
   body.fk-open .af-city-layer .af-city-popup { gap: 16px !important; }
 }
+
+/* Sigue tu envío: iconos unificados. Todo botón circular lleva su icono de 20 px con trazo 1,5
+   (cerrar, contraer, controles del mapa, chevron de la tarjeta e información del mapa). */
+.af-trk :is(.af-close-btn, .af-panel-toggle) svg, .field-dock-close svg { width: 20px !important; height: 20px !important; stroke-width: 1.5; }
+.af-trk .af-map-control img { width: 20px !important; height: 20px !important; }
+#field-summary .af-trk:not(.is-detail) .af-live-link svg { width: 20px !important; height: 20px !important; padding: 8px !important; stroke-width: 1.5; }
+/* El detalle se contrae hacia abajo, hacia la tarjeta: el chevron apunta hacia abajo. */
+#field-summary .af-trk.is-detail .af-panel-toggle[aria-expanded="true"] svg { transform: none; }
+
+/* Teclado de iOS ficticio, versión pulida: proporciones, colores y gestos del teclado real. */
+.fake-kb { gap: 0 !important; padding: 0 !important; z-index: 200;
+  --fk-bg: rgb(30 30 32 / .9); --fk-key: rgb(110 110 112); --fk-mod: rgb(68 68 70); --fk-press: rgb(150 150 152); --fk-ink: #fff; --fk-shadow: rgb(0 0 0 / .55); --fk-line: rgb(255 255 255 / .16); --fk-blue: #0a84ff;
+  -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
+  font: 400 22.5px/1 -apple-system, "SF Pro Text", system-ui, sans-serif; }
+html[data-theme="light"] .fake-kb { --fk-bg: rgb(208 211 218 / .94); --fk-key: #fff; --fk-mod: rgb(171 176 187); --fk-press: rgb(171 176 187); --fk-ink: #000; --fk-shadow: rgb(0 0 0 / .32); --fk-line: rgb(0 0 0 / .14); --fk-blue: #007aff; }
+.fk-predict { display: grid !important; grid-template-columns: 1fr 1fr 1fr; height: 44px !important; flex: none; align-items: center; padding: 0 4px; }
+.fk-sug { position: relative; height: 32px; padding: 0 6px; border: 0; background: none; color: var(--fk-ink); font: 400 16.5px/32px -apple-system, "SF Pro Text", system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-radius: 6px; }
+.fk-sug + .fk-sug::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--fk-line); }
+.fk-sug.is-main { font-weight: 600; }
+.fk-sug:active { background: var(--fk-line); }
+.fk-keys { display: flex; flex-direction: column; gap: 11px; padding: 4px 3px 0; }
+.fake-kb .fk-row { display: flex; gap: 6px; padding: 0 0; height: 42px; }
+.fake-kb .fk-row:nth-child(2) { padding: 0 0; }
+.fake-kb .fk-key { flex: 1 1 0; min-width: 0; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: var(--fk-key); color: var(--fk-ink); font: inherit; box-shadow: 0 1px 0 var(--fk-shadow); cursor: default; -webkit-tap-highlight-color: transparent; transition: background 60ms linear; }
+.fake-kb .fk-mod { flex: 1.36 1 0; background: var(--fk-mod); }
+.fake-kb .fk-text { font-size: 16px; letter-spacing: -.01em; }
+.fake-kb .fk-mod.is-on { background: var(--fk-key); }
+.fake-kb .fk-char.is-down { background: var(--fk-key); }
+.fake-kb .fk-mod.is-down, .fake-kb .fk-space.is-down { background: var(--fk-press); transition: none; }
+.fake-kb .fk-mod.is-on.is-down { background: var(--fk-mod); }
+.fake-kb .fk-punct { flex: 1.45 1 0; }
+.fake-kb .fk-wide { flex: 1.3 1 0; }
+.fake-kb .fk-space { flex: 5.2 1 0; font-size: 16px; }
+.fake-kb .fk-return { flex: 2.6 1 0; }
+.fake-kb .fk-return.is-ready { background: var(--fk-blue); color: #fff; }
+.fake-kb .fk-return.is-ready.is-down { filter: brightness(.85); }
+.fake-kb .fk-gap { width: 7px; flex: none; }
+.fake-kb .fk-key svg { display: block; }
+.fake-kb .fk-bottom { display: flex; justify-content: space-between; align-items: flex-start; height: auto; flex: 1; padding: 12px 26px 0; }
+.fake-kb .fk-globe, .fake-kb .fk-mic { width: auto; height: auto; border: 0; border-radius: 0; color: var(--fk-ink); opacity: .9; }
+.fake-kb.is-compact .fk-keys { gap: 10px; padding-top: 2px; }
+.fake-kb.is-compact .fk-row, .fake-kb.is-compact .fk-key { height: 39px; }
+.fake-kb.is-compact .fk-predict { height: 40px !important; }
+/* Burbuja de la tecla: la tecla crece hacia arriba con la letra grande. */
+.fk-pop { position: fixed; z-index: 201; width: calc(var(--w) + 22px); height: 108px; transform: translate(-50%, -100%); pointer-events: none; display: grid; justify-items: center; align-items: start; padding-top: 10px; box-sizing: border-box; color: var(--fk-ink, #fff); font: 400 38px/1 -apple-system, "SF Pro Display", system-ui, sans-serif;
+  --fk-key: rgb(110 110 112); --fk-ink: #fff;
+  background: var(--fk-key); border-radius: 10px 10px 6px 6px; box-shadow: 0 2px 6px rgb(0 0 0 / .35);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, calc(50% + var(--w) / 2) 62%, calc(50% + var(--w) / 2) 100%, calc(50% - var(--w) / 2) 100%, calc(50% - var(--w) / 2) 62%, 0 50%); }
+html[data-theme="light"] .fk-pop { --fk-key: #fff; --fk-ink: #000; }
+.fk-pop[hidden] { display: none; }
+.fk-pop.is-edge-l { transform: translate(calc(-50% + 11px), -100%); }
+.fk-pop.is-edge-r { transform: translate(calc(-50% - 11px), -100%); }
+.fake-kb { transition: transform 380ms cubic-bezier(.32, .72, 0, 1) !important; }
+
+/* Detalle de Sigue tu envío: el historial se esconde arriba y abajo con el mismo blur progresivo del chat y el
+   header (glass), no con un degradado. Cada borde aparece solo cuando hay contenido escondido de ese lado. */
+#field-summary .af-trk.is-detail .af-trk-history-scroll { -webkit-mask: none !important; mask: none !important; }
+#field-summary .af-trk.is-detail .af-trk-history { position: relative; }
+#field-summary .af-trk.is-detail .af-trk-history::before, #field-summary .af-trk.is-detail .af-trk-history::after {
+  content: ""; position: absolute; left: 0; right: 0; z-index: 2; height: 56px; pointer-events: none; opacity: 0; transition: opacity 220ms ease;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+#field-summary .af-trk.is-detail .af-trk-history::before { top: 0; background: linear-gradient(180deg, rgb(20 20 22 / .22), rgb(20 20 22 / 0));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgb(0 0 0 / .7) 55%, rgb(0 0 0 / .25) 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgb(0 0 0 / .7) 55%, rgb(0 0 0 / .25) 80%, transparent 100%); }
+#field-summary .af-trk.is-detail .af-trk-history::after { bottom: 0; background: linear-gradient(0deg, rgb(20 20 22 / .28), rgb(20 20 22 / 0));
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 30%, rgb(0 0 0 / .7) 55%, rgb(0 0 0 / .25) 80%, transparent 100%); mask-image: linear-gradient(0deg, #000 0%, #000 30%, rgb(0 0 0 / .7) 55%, rgb(0 0 0 / .25) 80%, transparent 100%); }
+html[data-theme="light"] #field-summary .af-trk.is-detail .af-trk-history::before { background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0)); }
+html[data-theme="light"] #field-summary .af-trk.is-detail .af-trk-history::after { background: linear-gradient(0deg, rgb(255 255 255 / .35), rgb(255 255 255 / 0)); }
+#field-summary .af-trk.is-detail .af-trk-history.has-above::before, #field-summary .af-trk.is-detail .af-trk-history.has-below::after { opacity: 1; }
+#field-summary .af-trk.is-detail .af-trk-history-scroll { margin-bottom: 0 !important; }
+#field-summary .af-trk.is-detail .af-trk-history::before { top: -16px; height: 64px; }
+#field-summary .af-trk.is-detail .af-trk-history::after { height: 64px; }
+#field-summary .af-trk.is-detail .af-trk-history::before, #field-summary .af-trk.is-detail .af-trk-history::after { background: none !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* El panel es su propia raíz de fondo: el blur no ve el tono del panel, así que se lo da el propio borde. */
+#field-summary .af-trk.is-detail .af-trk-history::before, #field-summary .af-trk.is-detail .af-trk-history::after { background: rgb(20 20 22 / .62) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-theme="light"] #field-summary .af-trk.is-detail .af-trk-history::before, html[data-theme="light"] #field-summary .af-trk.is-detail .af-trk-history::after { background: rgb(246 248 249 / .62) !important; }
+#field-summary .af-trk.is-detail .af-trk-history::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .85) 25%, rgb(0 0 0 / .45) 60%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .85) 25%, rgb(0 0 0 / .45) 60%, transparent 100%) !important; }
+#field-summary .af-trk.is-detail .af-trk-history::after { -webkit-mask-image: linear-gradient(0deg, #000 0%, rgb(0 0 0 / .85) 25%, rgb(0 0 0 / .45) 60%, transparent 100%) !important; mask-image: linear-gradient(0deg, #000 0%, rgb(0 0 0 / .85) 25%, rgb(0 0 0 / .45) 60%, transparent 100%) !important; }
+/* Detalle: sin pie ni divisor. El historial llega hasta el borde inferior del panel y se esconde en el blur;
+   "Modificar envío" flota encima del blur. */
+#field-summary .af-trk.is-detail .af-live-actions { position: absolute; z-index: 4; left: 24px; right: 24px; bottom: 24px; padding: 0 !important; border: 0 !important; pointer-events: none; }
+#field-summary .af-trk.is-detail .af-live-actions > * { pointer-events: auto; }
+#field-summary .af-trk.is-detail .af-trk-history { margin-bottom: -24px; }
+#field-summary .af-trk.is-detail .af-trk-history-scroll { padding-bottom: 96px !important; }
+#field-summary .af-trk.is-detail .af-trk-history::after { left: -24px; right: -24px; bottom: 0; height: 128px; border-radius: 0 0 24px 24px; }
+#field-summary .af-trk.is-detail .af-trk-history::before { left: -24px; right: -24px; }
+#field-summary .af-trk.is-detail > .af-trk-panel { padding-bottom: 0 !important; }
+#field-summary .af-trk.is-detail .af-trk-history { margin-bottom: 0; }
+#field-summary .af-trk.is-detail .af-trk-history::after { height: 160px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }

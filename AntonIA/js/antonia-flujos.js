@@ -2011,6 +2011,15 @@
   window.addEventListener('scroll', placePin, {passive: true});
   window.addEventListener('resize', syncChatSpacing);
   window.visualViewport?.addEventListener('resize', syncChatSpacing);
+  // Historial con scroll: marca si hay contenido escondido arriba o abajo para mostrar el blur de ese borde.
+  const syncHistoryEdges = scroller => {
+    const box = scroller?.closest('.af-trk-history'); if (!box) return;
+    box.classList.toggle('has-above', scroller.scrollTop > 2);
+    box.classList.toggle('has-below', scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2);
+  };
+  document.addEventListener('scroll', e => { if (e.target.classList?.contains('af-trk-history-scroll')) syncHistoryEdges(e.target); }, true);
+  new MutationObserver(() => document.querySelectorAll('.af-trk-history-scroll').forEach(syncHistoryEdges)).observe(document.body, {childList: true, subtree: true});
+  window.addEventListener('resize', () => document.querySelectorAll('.af-trk-history-scroll').forEach(syncHistoryEdges), {passive: true});
   new ResizeObserver(syncChatSpacing).observe(document.querySelector('.interaction'));
   new ResizeObserver(syncChatSpacing).observe(pinEl);
   new ResizeObserver(syncChatSpacing).observe(processMenu);

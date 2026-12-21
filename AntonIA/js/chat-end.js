@@ -34,6 +34,10 @@
   button.addEventListener('click', () => {
     conversation.scrollTo({top: conversation.scrollTop + hiddenBelow() + 16, behavior: reduce.matches ? 'instant' : 'smooth'});
   });
+  // Al empezar a escribir, cuando el teclado ya subió, el chat muestra el último mensaje.
+  document.querySelector('#message')?.addEventListener('focus', () => setTimeout(() => {
+    if (home.classList.contains('is-chat') && !conversation.hidden && hiddenBelow() > 0) conversation.scrollTo({top: conversation.scrollTop + hiddenBelow() + 16, behavior: reduce.matches ? 'instant' : 'smooth'});
+  }, 400));
   conversation.addEventListener('scroll', update, {passive: true});
   conversation.addEventListener('animationend', update);
   window.addEventListener('resize', update, {passive: true});

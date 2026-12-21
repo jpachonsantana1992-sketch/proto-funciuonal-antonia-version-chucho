@@ -486,18 +486,21 @@ body:has(#home.is-chat) { overflow: hidden; }
 #home:not(.is-chat) > :is(.intro, .interaction) { position: relative; top: 0; }
 
 #page-title {
-  --title-base-size: 48px;
+  /* Escala tipográfica CAOS: 48/52 en escritorio, 40/44 en celular. */
+  --title-base-size: var(--ds-primitives-typography-size-6xl, 48px);
+  --title-line: var(--ds-primitives-typography-line-height-10xl, 52px);
   width: 100%;
   margin: 0;
   font-family: "Prospero", var(--font);
   font-size: var(--title-fitted-size, var(--title-base-size));
-  line-height: 1.15;
+  line-height: var(--title-line);
   font-weight: 600;
   white-space: nowrap;
 }
 /* Frases rotativas como texto de ejemplo del campo, solo en el inicio y con el campo vacío. */
 .field > .ph-rotator { position: absolute; z-index: 3; top: 22px; left: 22px; color: var(--text-field-label-secondary); font-size: var(--composer-text-size); line-height: var(--composer-text-line-height); white-space: nowrap; pointer-events: none; }
 .ph-word { display: inline-flex; }
+@media (max-width: 340px) { #page-title { --title-base-size: var(--ds-primitives-typography-size-4xl, 32px); --title-line: var(--ds-primitives-typography-line-height-8xl, 40px); } }
 .ph-letter { display: inline-block; transform-origin: 50% 50% -.45em; backface-visibility: hidden; }
 #home.is-chat .ph-rotator, #message-field:is(.filled, .invalid, .is-summary, .is-dictating, .is-voice-closing, :has(textarea:disabled)) > .ph-rotator { display: none; }
 #home:not(.is-chat) #message-field:not(.filled, .invalid, .is-summary, .is-dictating, .is-voice-closing, :has(textarea:disabled)) > label { visibility: hidden; }
@@ -1226,7 +1229,7 @@ dialog p {
   }
   #home:not(.is-chat) > :is(.intro, .interaction) { top: 0; }
   .intro { gap: 12px; }
-  #page-title { --title-base-size: clamp(32px, 9.6vw, 40px); }
+  #page-title { --title-base-size: var(--ds-primitives-typography-size-5xl, 40px); --title-line: var(--ds-primitives-typography-line-height-9xl, 44px); }
   .suggestions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1254,7 +1257,7 @@ dialog p {
 @media (max-width: 1024px) and (max-height: 500px) {
   .intro-logo { flex-basis: 40px; width: 40px; height: 40px; }
   main { padding-block: 16px calc(16px + env(safe-area-inset-bottom)); gap: 16px; }
-  #page-title { --title-base-size: 32px; }
+  #page-title { --title-base-size: var(--ds-primitives-typography-size-4xl, 32px); --title-line: var(--ds-primitives-typography-line-height-8xl, 40px); }
 }
 </style>
 <style>

@@ -1959,6 +1959,8 @@
       if (amount) amount.textContent = fmt(price(SERVICES[Number(button.dataset.svc)], S.d).total);
     });
     const chatCard = refreshResultCard();
+    // La fila simplificada del chat muestra el mismo costo que el resumen.
+    if (S.quote) conv.querySelectorAll('.af-sum-mini[data-sum-kind="quote"] .af-sum-mini-value').forEach(value => { value.innerHTML = `<span class="af-sr">Costo aproximado: </span>${esc(fmt(S.quote.p.total))}`; });
     const fromSheet = !!event.target.closest('.af-vs');
     paintVivo();
     ((fromChat && chatCard) || (fromSheet ? vsheet : vivoEl)).querySelector('[data-artifact-cod]')?.focus({preventScroll: true});
@@ -1966,6 +1968,12 @@
   conv.addEventListener('change', updateArtifactPayment);
   vivoEl.addEventListener('change', updateArtifactPayment);
   vsheet.addEventListener('change', updateArtifactPayment);
+  // El resumen del input es una copia de la tarjeta: su toggle de pago en casa actualiza la cotización y vuelve a quedar enfocado.
+  document.addEventListener('change', event => {
+    if (!event.target.matches?.('#field-summary [data-artifact-cod]')) return;
+    updateArtifactPayment(event);
+    requestAnimationFrame(() => document.querySelector('#field-summary [data-artifact-cod]')?.focus({preventScroll: true}));
+  });
   vivoEl.querySelector('.af-vivo-ir').addEventListener('click', irAlVivo);
   pinEl.addEventListener('click', () => {
     const items = processItems();

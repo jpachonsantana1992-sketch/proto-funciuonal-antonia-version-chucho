@@ -2593,3 +2593,7 @@ html[data-theme="light"] #field-summary .af-trk.is-detail .af-trk-history::befor
 #field-summary .af-trk.is-detail > .af-trk-panel { padding-bottom: 0 !important; }
 #field-summary .af-trk.is-detail .af-trk-history { margin-bottom: 0; }
 #field-summary .af-trk.is-detail .af-trk-history::after { height: 160px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* Resumen de cotización en el input: muestra el toggle de pago en casa entre el tipo de envío y el costo. */
+#field-summary[data-summary-kind="quote"] .af-quote-result .af-result-payment { display: flex !important; align-items: center; justify-content: space-between; min-height: 40px; }
+#field-summary[data-summary-kind="quote"] .af-quote-result .af-result-payment .af-strong { font-size: 16px; font-weight: 500; }
